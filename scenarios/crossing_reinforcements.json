@@ -1,0 +1,49 @@
+{
+  "version": 2,
+  "start": "0021-09-01",
+  "seed": 7,
+  "nodes": ["западный пост", "переправа"],
+  "edges": {
+    "западная дорога": {"nodes": ["западный пост", "переправа"]}
+  },
+  "routes": {
+    "тракт": {"edges": ["западная дорога"], "authority": "west"}
+  },
+  "wallets": {"west": 0, "east": 0},
+  "stores": {
+    "склад снаряжения": {"owner": "west", "node": "западный пост", "resource": "equipment", "grain": 4}
+  },
+  "offers": {},
+  "caravans": {},
+  "depots": {
+    "припасы поста": {"owner": "west", "node": "западный пост", "profile": "гарнизон", "stock": 4}
+  },
+  "actors": {
+    "west": {"provenance": "example", "resources": {"volunteers": 4}, "goals": [], "actions": []},
+    "east": {"provenance": "example", "resources": {}, "goals": [], "actions": []}
+  },
+  "formations": {
+    "west_guard": {"owner": "west", "node": "западный пост", "control": 2, "combat": 2, "scale": "ordinary", "provenance": "example"},
+    "east_guard": {"owner": "east", "node": "переправа", "control": 2, "combat": 2, "scale": "ordinary", "provenance": "example"}
+  },
+  "units": {
+    "west_guard": {"role": "дозор", "profile": "гарнизон", "speed": 1, "reserve": 6, "capacity": 6, "readiness": 2, "routes": ["тракт"]},
+    "east_guard": {"role": "дозор", "profile": "гарнизон", "speed": 1, "reserve": 6, "capacity": 6, "readiness": 2, "routes": ["тракт"]}
+  },
+  "reinforcement_sites": {
+    "западный пост": {
+      "store": "склад снаряжения",
+      "cost": 2,
+      "amount": 0.3,
+      "max_combat": 2,
+      "recruitment": {"actor": "west", "resource": "volunteers", "cost": 2}
+    }
+  },
+  "unit_orders": [
+    {"turn": 1, "authority": "west", "unit": "west_guard", "action": "attack", "target": "переправа", "opponent": "east"},
+    {"turn": 2, "authority": "west", "unit": "west_guard", "action": "rest"},
+    {"turn": 3, "authority": "west", "unit": "west_guard", "action": "reinforce", "target": "западный пост"},
+    {"turn": 4, "authority": "west", "unit": "west_guard", "action": "reinforce", "target": "западный пост"},
+    {"turn": 5, "authority": "west", "unit": "west_guard", "action": "rest"}
+  ]
+}

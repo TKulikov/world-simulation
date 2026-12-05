@@ -46,7 +46,7 @@ class Simulation:
                     'personalities', 'elite_kits', 'units', 'unit_orders', 'kit_orders', 'survey_results',
                     'actor_reports', 'splits', 'politics', 'political_events', 'government_profiles',
                     'council_mandate', 'house_governance', 'ground_supply_anchors',
-                    'siege_parks', 'fortification_repairs'}
+                    'siege_parks', 'fortification_repairs', 'reinforcement_sites'}
         require(isinstance(scenario, dict), 'Сценарий должен быть объектом JSON')
         require(required <= scenario.keys(), f'В сценарии отсутствуют поля: {sorted(required - scenario.keys())}')
         require(scenario.keys() <= required | optional,
@@ -118,6 +118,8 @@ class Simulation:
         require(self.surveys is not None or not scenario.get('survey_results'), 'Нет объявленных связей для разведки')
         self.units = Units(scenario, self) if 'units' in scenario else None
         require(self.units is not None or not scenario.get('unit_orders'), 'Нет объявленных формирований')
+        require(self.units is not None or 'reinforcement_sites' not in scenario,
+                'Пункты пополнения требуют формирований')
         self.allegiances = Allegiances(self, scenario)
         self.pockets = (Pockets(self, scenario['ground_supply_anchors'], owners)
                         if 'ground_supply_anchors' in scenario else None)
@@ -1440,8 +1442,6 @@ class Simulation:
             budget.dispatch(draft, self.apply_actor_order, self.defer_actor_order)
         for draft in caravan_orders:
             budget.dispatch(draft, self.apply_caravan_order, self.defer_caravan_order)
-        if self.council is not None and not self.council.balance_ok():
-            raise RuntimeError('Нарушен баланс ресурсов акторов')
         self.upkeep(orders)
         self.sync_evacuation()
         self.transfer_aid(orders)
@@ -1460,6 +1460,8 @@ class Simulation:
             self.strategy.finish()
         if self.pockets is not None:
             self.pockets.advance(self.note)
+        if self.council is not None and not self.council.balance_ok():
+            raise RuntimeError('Нарушен баланс ресурсов акторов')
         if not self.balance_ok():
             raise RuntimeError('Нарушился баланс запасов или платежей')
         self.journal.append({
@@ -1729,7 +1731,7 @@ class Simulation:
                    'permit_policy', 'evacuation', 'front_blocked', 'front_confirmation',
                    'siege_started', 'siege_ended', 'siege_prepared', 'siege_surrender',
                    'pocket_started', 'pocket_ended', 'fortification_damage', 'fortification_repaired',
-                   'park_deployed', 'park_used', 'park_folded'}
+                   'park_deployed', 'park_used', 'park_folded', 'unit_reinforced'}
         pending = {}
         for turn in self.journal:
             for entry in turn['entries']:

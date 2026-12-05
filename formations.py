@@ -5,7 +5,7 @@ from dataclasses import asdict, dataclass, field, replace
 from model import (COMBAT_SCALE, combat_points, combat_rating, combat_value, distance_graph, integer,
                    named_records, require, shortest_distances)
 from encounters import Contact, Formation
-from battles import Assault, Battles
+from battles import OCCUPATION, Assault, Battles
 from sieges import Sieges
 
 
@@ -64,6 +64,23 @@ class LocalMarch:
     path: list[str]
 
 
+@dataclass(frozen=True)
+class Recruitment:
+    actor: str
+    resource: str
+    cost: int
+    authorized: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class ReinforcementSite:
+    store: str
+    cost: int
+    amount: int | float
+    max_combat: int | float
+    recruitment: Recruitment | None = None
+
+
 class Units:
     def __init__(self, data, simulation):
         self.simulation = simulation
@@ -73,6 +90,27 @@ class Units:
         self.graph = distance_graph((edge.nodes, edge.cost) for edge in simulation.edges.values())
         self.distances = {}
         self.orders = [UnitOrder(**record) for record in data.get('unit_orders', [])]
+        self.reinforcement_sites = (
+            named_records(data, 'reinforcement_sites', ReinforcementSite) if 'reinforcement_sites' in data else {}
+        )
+        pools = simulation.council.resources if simulation.council is not None else {}
+        for node, site in self.reinforcement_sites.items():
+            require(node in simulation.nodes and isinstance(site.store, str) and site.store in simulation.stores
+                    and simulation.stores[site.store].node == node
+                    and integer(site.cost, 1) and combat_rating(site.amount) and combat_rating(site.max_combat)
+                    and 0 < site.amount <= site.max_combat,
+                    f'{node}: для пополнения нужны местный склад, стоимость, размер и предел боевой силы')
+            if site.recruitment is None:
+                continue
+            terms = named_records({'recruitment': {node: site.recruitment}}, 'recruitment', Recruitment)[node]
+            require(isinstance(terms.actor, str) and terms.actor in pools
+                    and isinstance(terms.resource, str) and terms.resource in pools[terms.actor]
+                    and integer(terms.cost, 1) and isinstance(terms.authorized, list)
+                    and all(isinstance(actor, str) and actor != terms.actor
+                            and (actor in pools or actor in simulation.wallets) for actor in terms.authorized)
+                    and len(set(terms.authorized)) == len(terms.authorized),
+                    f'{node}: для набора нужны ресурс местного актора, стоимость и допустимые стороны')
+            self.reinforcement_sites[node] = replace(site, recruitment=terms)
         self.marches: dict[str, LocalMarch] = {}
         self.battles = Battles(self)
         self.sieges = Sieges(self)
@@ -117,7 +155,7 @@ class Units:
                     and owners[order.unit] == order.authority
                     and order.action in ('move', 'retreat', 'rest', 'stop', 'split', 'merge',
                                          'attack', 'defend', 'besiege', 'prepare_siege', 'surrender',
-                                         'repair_fort', *PARK_ORDERS),
+                                         'repair_fort', 'reinforce', *PARK_ORDERS),
                     'Некорректный приказ формирования или нет полномочий')
             occurrence.add(key)
             if order.action in ('move', 'retreat', 'attack', 'defend', 'besiege', 'prepare_siege',
@@ -126,6 +164,9 @@ class Units:
             if order.action in PARK_ORDERS:
                 require(isinstance(parks, dict) and order.unit in parks,
                         'Приказу нужен осадный парк этого формирования')
+            if order.action == 'reinforce':
+                require(isinstance(order.target, str) and order.target in self.reinforcement_sites
+                        and order.share is None, 'Приказу на пополнение нужен объявленный пункт пополнения')
             require(type(order.committed) is bool and (not order.committed or order.action == 'attack')
                     and (isinstance(order.opponent, str) and order.opponent in actors
                          and order.opponent != owners[order.unit] if order.action in ('attack', 'besiege', 'surrender')
@@ -255,6 +296,8 @@ class Units:
         if order.action == 'repair_fort':
             fortifications = self.simulation.fortifications
             return fortifications is not None and fortifications.repair(key, order, note)
+        if order.action == 'reinforce':
+            return self.reinforce(key, order.target, note)
         if order.action == 'defend':
             if order.target != form.node or unit.target is not None or not unit.readiness:
                 return False
@@ -330,6 +373,42 @@ class Units:
         if order.action == 'split':
             return self.split(key, order.target, order.share)
         return self.merge(key, order.target)
+
+    def reinforce(self, key, node, note):
+        sim = self.simulation
+        form, unit = self.forms[key], self.units[key]
+        site = self.reinforcement_sites.get(node)
+        if (site is None or form.node != node or unit.target is not None or key in self.marches
+                or unit.missed_streak or sim.scales.focus.get(node) == 'pf2e'):
+            return False
+        owner = sim.map['places'][node].get('owner') if sim.map is not None else None
+        holder = self.contacts.claims.get(node, {}).get(OCCUPATION, owner)
+        store = sim.stores[site.store]
+        current = combat_points(form.combat)
+        gain = min(combat_points(site.amount), combat_points(site.max_combat) - current)
+        if store.owner != form.owner or holder not in (None, form.owner) or gain <= 0:
+            return False
+        terms = site.recruitment
+        if terms is not None:
+            council = sim.council
+            pool = council.resources[terms.actor]
+            retained = council.retained[terms.actor].get(terms.resource, 0)
+            if (form.owner != terms.actor and (holder != form.owner or form.owner not in terms.authorized)
+                    or pool[terms.resource] - retained < terms.cost):
+                return False
+        if not sim.issue_inventory(site.store, site.cost):
+            return False
+        recruitment = {}
+        if terms is not None:
+            pool[terms.resource] -= terms.cost
+            net = council.net_production
+            net[terms.resource] = net.get(terms.resource, 0) - terms.cost
+            recruitment = {'recruitment': {'actor': terms.actor, 'resource': terms.resource, 'spent': terms.cost}}
+        self.forms[key] = replace(form, combat=combat_value(current + gain))
+        note('unit_reinforced', key, 'Формирование получило пополнение', node=node,
+             store=site.store, resource=store.resource, spent=site.cost, gained=combat_value(gain),
+             combat=self.forms[key].combat, readiness=unit.readiness, **recruitment)
+        return True
 
     def split(self, key, child, share):
         form, unit = self.forms[key], self.units[key]
@@ -446,11 +525,14 @@ class Units:
         arrivals = self.recent_arrivals() if any(order.when is not None for order in orders) else set()
         surrenders = []
         repairs = []
+        reinforcements = []
         for order in orders:
             if order.action == 'surrender':
                 surrenders.append(order)
             elif order.action == 'repair_fort':
                 repairs.append(order)
+            elif order.action == 'reinforce':
+                reinforcements.append(order)
             else:
                 condition_met = order.when is None or (order.opponent, order.target) in arrivals
                 if self.resolve_order(order, note, condition_met=condition_met) and order.action == 'rest':
@@ -539,6 +621,8 @@ class Units:
         for order in surrenders:
             self.resolve_order(order, note)
         for order in sorted(repairs, key=lambda order: (order.target, order.unit)):
+            self.resolve_order(order, note)
+        for order in sorted(reinforcements, key=lambda order: (order.target, order.unit)):
             self.resolve_order(order, note)
         return occupied
 
