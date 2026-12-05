@@ -1,0 +1,90 @@
+{
+  "start": "0021-09-01",
+  "version": 2,
+  "nodes": [],
+  "edges": {},
+  "routes": {},
+  "wallets": {},
+  "stores": {},
+  "offers": {},
+  "caravans": {},
+  "depots": {},
+  "actors": {
+    "guild": {
+      "provenance": "example",
+      "resources": {
+        "grain": 0,
+        "labor": 3
+      },
+      "goals": [
+        {
+          "id": "market_stock",
+          "resource": "grain",
+          "minimum": 3,
+          "priority": 2,
+          "deadline": 6,
+          "review_every": 1
+        }
+      ],
+      "actions": [
+        {
+          "id": "mill",
+          "kind": "produce",
+          "resource": "grain",
+          "amount": 1,
+          "cost": {
+            "labor": 1
+          }
+        }
+      ],
+      "retain": {
+        "grain": 1
+      }
+    },
+    "guard": {
+      "provenance": "example",
+      "resources": {
+        "grain": 0,
+        "readiness": 0,
+        "materials": 2
+      },
+      "goals": [
+        {
+          "id": "supply_post",
+          "resource": "grain",
+          "minimum": 2,
+          "priority": 3,
+          "deadline": 6,
+          "review_every": 1
+        },
+        {
+          "id": "prepare_patrol",
+          "resource": "readiness",
+          "minimum": 2,
+          "priority": 2,
+          "deadline": 6,
+          "review_every": 1
+        }
+      ],
+      "actions": [
+        {
+          "id": "ask_guild",
+          "kind": "request",
+          "resource": "grain",
+          "amount": 2,
+          "cost": {},
+          "target": "guild"
+        },
+        {
+          "id": "practice",
+          "kind": "produce",
+          "resource": "readiness",
+          "amount": 1,
+          "cost": {
+            "materials": 1
+          }
+        }
+      ]
+    }
+  }
+}

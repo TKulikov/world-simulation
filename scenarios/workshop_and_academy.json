@@ -1,0 +1,80 @@
+{
+  "start": "0021-09-01",
+  "version": 2,
+  "nodes": [],
+  "edges": {},
+  "routes": {},
+  "wallets": {},
+  "stores": {},
+  "offers": {},
+  "caravans": {},
+  "depots": {},
+  "actors": {
+    "workshop": {
+      "provenance": "example",
+      "resources": {
+        "tools": 2,
+        "notes": 0
+      },
+      "goals": [],
+      "actions": [],
+      "retain": {
+        "tools": 2
+      }
+    },
+    "academy": {
+      "provenance": "example",
+      "resources": {
+        "tools": 0,
+        "notes": 0,
+        "time": 3
+      },
+      "goals": [
+        {
+          "id": "obtain_tools",
+          "resource": "tools",
+          "minimum": 1,
+          "priority": 3,
+          "deadline": 6,
+          "review_every": 1
+        },
+        {
+          "id": "record_trials",
+          "resource": "notes",
+          "minimum": 3,
+          "priority": 2,
+          "deadline": 6,
+          "review_every": 1
+        }
+      ],
+      "actions": [
+        {
+          "id": "ask_tools",
+          "kind": "request",
+          "resource": "tools",
+          "amount": 1,
+          "cost": {},
+          "target": "workshop"
+        },
+        {
+          "id": "study",
+          "kind": "produce",
+          "resource": "notes",
+          "amount": 1,
+          "cost": {
+            "time": 1
+          }
+        },
+        {
+          "id": "impossible",
+          "kind": "produce",
+          "resource": "tools",
+          "amount": 1,
+          "cost": {
+            "time": 4
+          }
+        }
+      ]
+    }
+  }
+}

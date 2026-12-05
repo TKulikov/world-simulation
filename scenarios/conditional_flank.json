@@ -1,0 +1,61 @@
+{
+  "version": 2,
+  "start": "0100-09-01",
+  "seed": 1,
+  "nodes": ["ложбина", "северный выступ", "южная выемка", "тыловой пост", "восточный тракт"],
+  "edges": {
+    "северный склон": {"nodes": ["ложбина", "северный выступ"], "cost": 1},
+    "южный склон": {"nodes": ["ложбина", "южная выемка"], "cost": 1},
+    "путь отхода": {"nodes": ["ложбина", "тыловой пост"], "cost": 1},
+    "вход в ложбину": {"nodes": ["ложбина", "восточный тракт"], "cost": 1}
+  },
+  "routes": {
+    "дороги ложбины": {
+      "edges": ["северный склон", "южный склон", "путь отхода", "вход в ложбину"],
+      "authority": "ridge_watch"
+    }
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "ложбина": {"label": "Ложбина", "source": "Учебная карта", "provenance": "hypothesis", "flank_bonus": 4},
+      "северный выступ": {"label": "Северный выступ", "source": "Учебная карта", "provenance": "hypothesis"},
+      "южная выемка": {"label": "Южная выемка", "source": "Учебная карта", "provenance": "hypothesis"},
+      "тыловой пост": {"label": "Тыловой пост", "source": "Учебная карта", "provenance": "hypothesis", "owner": "ridge_watch"},
+      "восточный тракт": {"label": "Восточный тракт", "source": "Учебная карта", "provenance": "hypothesis", "owner": "road_column"}
+    },
+    "links": {
+      "северный склон": {"nodes": ["ложбина", "северный выступ"], "source": "Учебная карта", "provenance": "hypothesis", "edge": "северный склон"},
+      "южный склон": {"nodes": ["ложбина", "южная выемка"], "source": "Учебная карта", "provenance": "hypothesis", "edge": "южный склон"},
+      "путь отхода": {"nodes": ["ложбина", "тыловой пост"], "source": "Учебная карта", "provenance": "hypothesis", "edge": "путь отхода"},
+      "вход в ложбину": {"nodes": ["ложбина", "восточный тракт"], "source": "Учебная карта", "provenance": "hypothesis", "edge": "вход в ложбину"}
+    }
+  },
+  "wallets": {"ridge_watch": 0, "road_column": 0},
+  "stores": {},
+  "depots": {},
+  "offers": {},
+  "caravans": {},
+  "actors": {
+    "ridge_watch": {"provenance": "example", "resources": {}, "goals": [], "actions": []},
+    "road_column": {"provenance": "example", "resources": {}, "goals": [], "actions": []}
+  },
+  "formations": {
+    "ridge_guard": {"owner": "ridge_watch", "node": "ложбина", "control": 3, "combat": 3, "scale": "ordinary", "provenance": "example"},
+    "column": {"owner": "road_column", "node": "восточный тракт", "control": 2, "combat": 2, "scale": "ordinary", "provenance": "example"}
+  },
+  "units": {
+    "ridge_guard": {"role": "стража", "profile": "полевой", "speed": 1, "reserve": 24, "capacity": 30, "readiness": 3, "upkeep": 3, "routes": ["дороги ложбины"]},
+    "column": {"role": "колонна", "profile": "полевой", "speed": 1, "reserve": 8, "capacity": 8, "readiness": 2, "routes": ["дороги ложбины"]}
+  },
+  "unit_orders": [
+    {"turn": 1, "authority": "ridge_watch", "unit": "ridge_guard", "action": "split", "target": "north", "share": {"control": 1, "combat": 1, "reserve": 7, "capacity": 8, "readiness": 1, "upkeep": 1}},
+    {"turn": 2, "authority": "ridge_watch", "unit": "ridge_guard", "action": "split", "target": "south", "share": {"control": 1, "combat": 1, "reserve": 7, "capacity": 8, "readiness": 1, "upkeep": 1}},
+    {"turn": 3, "authority": "ridge_watch", "unit": "north", "action": "move", "target": "северный выступ"},
+    {"turn": 3, "authority": "ridge_watch", "unit": "south", "action": "move", "target": "южная выемка"},
+    {"turn": 4, "authority": "ridge_watch", "unit": "ridge_guard", "action": "retreat", "target": "тыловой пост"},
+    {"turn": 4, "authority": "road_column", "unit": "column", "action": "move", "target": "ложбина"},
+    {"turn": 5, "authority": "ridge_watch", "unit": "north", "action": "attack", "target": "ложбина", "opponent": "road_column", "when": {"opponent_arrived": true}},
+    {"turn": 5, "authority": "ridge_watch", "unit": "south", "action": "attack", "target": "ложбина", "opponent": "road_column", "when": {"opponent_arrived": true}}
+  ]
+}

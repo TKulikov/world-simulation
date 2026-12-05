@@ -1,0 +1,42 @@
+{
+  "start": "0021-09-01",
+  "version": 2,
+  "seed": 3,
+  "nodes": ["передовой пост", "брод", "застава", "тыловой лагерь"],
+  "edges": {
+    "к броду": {"nodes": ["передовой пост", "брод"], "cost": 2},
+    "к заставе": {"nodes": ["брод", "застава"], "cost": 1},
+    "к лагерю": {"nodes": ["застава", "тыловой лагерь"], "cost": 1}
+  },
+  "routes": {
+    "долина": {"edges": ["к броду", "к заставе", "к лагерю"], "authority": "совет"}
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "передовой пост": {"label": "Передовой пост", "region": "долина", "provenance": "hypothesis", "source": "учебный сценарий"},
+      "брод": {"label": "Брод", "region": "долина", "provenance": "hypothesis", "source": "учебный сценарий"},
+      "застава": {"label": "Застава", "region": "долина", "provenance": "hypothesis", "source": "учебный сценарий"},
+      "тыловой лагерь": {"label": "Тыловой лагерь", "region": "долина", "provenance": "hypothesis", "source": "учебный сценарий"}
+    },
+    "links": {
+      "к броду": {"nodes": ["передовой пост", "брод"], "edge": "к броду", "provenance": "hypothesis", "source": "учебный сценарий"},
+      "к заставе": {"nodes": ["брод", "застава"], "edge": "к заставе", "provenance": "hypothesis", "source": "учебный сценарий"},
+      "к лагерю": {"nodes": ["застава", "тыловой лагерь"], "edge": "к лагерю", "provenance": "hypothesis", "source": "учебный сценарий"}
+    }
+  },
+  "wallets": {"совет": 0},
+  "stores": {},
+  "offers": {},
+  "caravans": {},
+  "depots": {},
+  "formations": {
+    "дозор": {"owner": "совет", "node": "передовой пост", "control": 2, "combat": 2, "scale": "ordinary", "provenance": "example"}
+  },
+  "units": {
+    "дозор": {"role": "дозор", "profile": "гарнизон", "speed": 1, "reserve": 8, "capacity": 8, "readiness": 2, "routes": ["долина"], "upkeep": 2}
+  },
+  "unit_orders": [
+    {"turn": 1, "authority": "совет", "unit": "дозор", "action": "retreat", "target": "тыловой лагерь", "via": ["брод", "застава"]}
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "start": "0021-09-01",
+  "version": 2,
+  "nodes": [
+    "А",
+    "Б"
+  ],
+  "edges": {
+    "переправа": {
+      "nodes": [
+        "А",
+        "Б"
+      ],
+      "cost": 2
+    }
+  },
+  "routes": {
+    "округ": {
+      "edges": [
+        "переправа"
+      ],
+      "authority": "workshop"
+    }
+  },
+  "wallets": {
+    "academy": 0,
+    "workshop": 0
+  },
+  "stores": {},
+  "offers": {},
+  "caravans": {},
+  "depots": {},
+  "actors": {
+    "workshop": {
+      "provenance": "example",
+      "resources": {
+        "tools": 2,
+        "notes": 0
+      },
+      "goals": [],
+      "actions": [],
+      "retain": {
+        "tools": 2
+      }
+    },
+    "academy": {
+      "provenance": "example",
+      "resources": {
+        "tools": 0,
+        "notes": 0,
+        "time": 3
+      },
+      "goals": [
+        {
+          "id": "obtain_tools",
+          "resource": "tools",
+          "minimum": 1,
+          "priority": 3,
+          "deadline": 6,
+          "review_every": 1
+        },
+        {
+          "id": "record_trials",
+          "resource": "notes",
+          "minimum": 3,
+          "priority": 2,
+          "deadline": 6,
+          "review_every": 1
+        }
+      ],
+      "actions": [
+        {
+          "id": "ask_tools",
+          "kind": "request",
+          "resource": "tools",
+          "amount": 1,
+          "cost": {},
+          "target": "workshop"
+        },
+        {
+          "id": "study",
+          "kind": "produce",
+          "resource": "notes",
+          "amount": 1,
+          "cost": {
+            "time": 1
+          }
+        },
+        {
+          "id": "impossible",
+          "kind": "produce",
+          "resource": "tools",
+          "amount": 1,
+          "cost": {
+            "time": 4
+          }
+        }
+      ]
+    }
+  },
+  "seed": 3,
+  "formations": {
+    "guild_watch": {
+      "owner": "workshop",
+      "node": "Б",
+      "control": 2,
+      "combat": 2,
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "academy_watch": {
+      "owner": "academy",
+      "node": "А",
+      "control": 2,
+      "combat": 2,
+      "scale": "ordinary",
+      "provenance": "example"
+    }
+  },
+  "contacts": [],
+  "units": {
+    "guild_watch": {
+      "role": "караул",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 8,
+      "capacity": 8,
+      "readiness": 2,
+      "routes": [
+        "округ"
+      ],
+      "upkeep": 2
+    },
+    "academy_watch": {
+      "role": "караул",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 8,
+      "capacity": 8,
+      "readiness": 2,
+      "routes": [
+        "округ"
+      ],
+      "upkeep": 2
+    }
+  },
+  "unit_orders": [
+    {
+      "turn": 1,
+      "authority": "workshop",
+      "unit": "guild_watch",
+      "action": "move",
+      "target": "А"
+    },
+    {
+      "turn": 1,
+      "authority": "academy",
+      "unit": "academy_watch",
+      "action": "move",
+      "target": "Б"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "unit_orders": [
+    {"turn": 2, "authority": "wardens", "unit": "siege_park", "action": "move", "target": "тракт"},
+    {"turn": 3, "authority": "wardens", "unit": "siege_park", "action": "besiege", "target": "речные ворота", "opponent": "garrison"},
+    {"turn": 4, "authority": "wardens", "unit": "siege_park", "action": "deploy_park", "target": "речные ворота"},
+    {"turn": 7, "authority": "wardens", "unit": "siege_park", "action": "use_park", "target": "речные ворота"},
+    {"turn": 8, "authority": "wardens", "unit": "approach_guard", "action": "attack", "target": "речные ворота", "opponent": "garrison"}
+  ]
+}

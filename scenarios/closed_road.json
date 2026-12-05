@@ -1,0 +1,103 @@
+{
+  "start": "0021-09-01",
+  "nodes": [
+    "А",
+    "Б",
+    "В"
+  ],
+  "wallets": {
+    "ФКО": 0,
+    "СТД": 3,
+    "ТР": 0
+  },
+  "edges": {
+    "А–Б": {
+      "nodes": [
+        "А",
+        "Б"
+      ]
+    },
+    "А–В": {
+      "nodes": [
+        "А",
+        "В"
+      ]
+    },
+    "В–Б": {
+      "nodes": [
+        "В",
+        "Б"
+      ]
+    }
+  },
+  "routes": {
+    "основной": {
+      "edges": [
+        "А–Б"
+      ],
+      "authority": "ТР"
+    },
+    "обход": {
+      "edges": [
+        "А–В",
+        "В–Б"
+      ],
+      "authority": "ТР",
+      "toll": 1,
+      "grant_delay": 1,
+      "duration": 2
+    }
+  },
+  "stores": {
+    "ФК2": {
+      "owner": "ФКО",
+      "node": "А",
+      "grain": 6,
+      "minimum": 3
+    },
+    "приёмный склад": {
+      "owner": "СТД",
+      "node": "Б",
+      "grain": 2,
+      "minimum": 2,
+      "issue_per_turn": 1
+    }
+  },
+  "offers": {
+    "зерно ФК2": {
+      "source": "ФК2",
+      "amount": 3,
+      "price": 1
+    }
+  },
+  "caravans": {
+    "СТ3": {
+      "owner": "СТД",
+      "node": "А",
+      "destination": "приёмный склад",
+      "supply_nodes": [
+        "А",
+        "Б"
+      ],
+      "permits": {
+        "основной": null
+      },
+      "allowed_routes": [
+        "основной",
+        "обход"
+      ],
+      "reserve": 3,
+      "toll_limit": 1
+    }
+  },
+  "events": [
+    {
+      "turn": 2,
+      "edge": "А–Б",
+      "open": false,
+      "notify": {
+        "СТ3": 0
+      }
+    }
+  ]
+}

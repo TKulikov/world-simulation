@@ -1,0 +1,106 @@
+{
+  "start": "0021-09-01",
+  "version": 2,
+  "seed": 1,
+  "nodes": ["Крепость Союза", "Восточный пост", "Западный пост"],
+  "edges": {},
+  "routes": {},
+  "wallets": {},
+  "stores": {},
+  "offers": {},
+  "caravans": {},
+  "depots": {},
+  "formations": {
+    "СК1": {
+      "owner": "oaths",
+      "node": "Восточный пост",
+      "control": 2,
+      "combat": 2,
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "СК2": {
+      "owner": "oaths",
+      "node": "Западный пост",
+      "control": 2,
+      "combat": 2,
+      "scale": "ordinary",
+      "provenance": "example"
+    }
+  },
+  "units": {
+    "СК1": {"role": "гарнизон", "profile": "гарнизон", "speed": 2, "reserve": 12, "capacity": 12, "readiness": 2},
+    "СК2": {"role": "гарнизон", "profile": "гарнизон", "speed": 2, "reserve": 12, "capacity": 12, "readiness": 2}
+  },
+  "actors": {
+    "guild": {
+      "provenance": "example",
+      "source": "01_Мир/Симуляция/Цели.md",
+      "motive": "Торговать с соседями и не раздавать последние запасы.",
+      "resources": {"grain": 6},
+      "goals": [
+        {"id": "fill_stores", "resource": "grain", "minimum": 8, "priority": 2, "deadline": 12, "review_every": 1}
+      ],
+      "actions": [
+        {"id": "demand_tribute", "kind": "ultimatum", "resource": "grain", "amount": 1, "cost": {},
+         "target": "oaths"},
+        {"id": "cut_support", "kind": "terminate", "resource": "grain", "amount": 1, "cost": {},
+         "target": "oaths"}
+      ],
+      "retain": {"grain": 2},
+      "relations": {"oaths": {"diplomacy": 30}}
+    },
+    "oaths": {
+      "provenance": "example",
+      "source": "01_Мир/Государства/союз_клятв.md",
+      "motive": "Защитить людей и поселения в пределах своих обязательств.",
+      "resources": {"grain": 0, "work": 0},
+      "goals": [
+        {"id": "feed_posts", "resource": "grain", "minimum": 1, "priority": 3, "deadline": 12, "review_every": 1}
+      ],
+      "actions": [
+        {"id": "ask_grain", "kind": "treaty", "resource": "grain", "amount": 1, "cost": {},
+         "target": "guild", "deliveries": 3, "interval": 2}
+      ],
+      "relations": {"guild": {"diplomacy": 40}}
+    }
+  },
+  "splits": [
+    {
+      "turn": 6,
+      "actor": "oaths",
+      "person": "Эдрик Валленкорт",
+      "reason": "Гибель магистра Союза: единая власть над орденами утрачена",
+      "successors": [
+        {
+          "id": "oaths_light",
+          "provenance": "example",
+          "source": "01_Мир/Государства/союз_клятв.md",
+          "motive": "Защитить восточные поселения от нежити силами своего ордена.",
+          "resources": {"grain": 1, "work": 0},
+          "goals": [
+            {"id": "east_watch", "resource": "work", "minimum": 2, "priority": 2, "deadline": 12, "review_every": 1}
+          ],
+          "actions": [
+            {"id": "train_recruits", "kind": "produce", "resource": "work", "amount": 1, "cost": {}, "period": 2}
+          ],
+          "units": ["СК1"]
+        },
+        {
+          "id": "oaths_watch",
+          "provenance": "example",
+          "source": "01_Мир/Государства/союз_клятв.md",
+          "motive": "Держать западный пост и сопровождать обозы своего округа.",
+          "resources": {"grain": 0, "work": 0},
+          "goals": [
+            {"id": "west_watch", "resource": "work", "minimum": 2, "priority": 2, "deadline": 12, "review_every": 1}
+          ],
+          "actions": [
+            {"id": "muster_guard", "kind": "produce", "resource": "work", "amount": 1, "cost": {}, "period": 2}
+          ],
+          "units": ["СК2"]
+        }
+      ]
+    }
+  ]
+}

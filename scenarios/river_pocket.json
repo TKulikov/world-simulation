@@ -1,0 +1,63 @@
+{
+  "version": 2,
+  "start": "0100-10-01",
+  "seed": 7,
+  "nodes": ["база", "северный пост", "южный пост", "верхняя слобода", "нижняя слобода"],
+  "edges": {
+    "северная дорога": {"nodes": ["база", "северный пост"], "cost": 1},
+    "южная дорога": {"nodes": ["база", "южный пост"], "cost": 1},
+    "северный переход": {"nodes": ["северный пост", "верхняя слобода"], "cost": 1},
+    "южный переход": {"nodes": ["южный пост", "нижняя слобода"], "cost": 1},
+    "дорога между слободами": {"nodes": ["верхняя слобода", "нижняя слобода"], "cost": 1}
+  },
+  "routes": {
+    "речные дороги": {
+      "edges": ["северная дорога", "южная дорога", "северный переход", "южный переход", "дорога между слободами"],
+      "authority": "garrison"
+    }
+  },
+  "wallets": {"garrison": 2, "wardens": 0, "market": 0},
+  "stores": {
+    "запас на базе": {"owner": "market", "node": "база", "grain": 6, "minimum": 3},
+    "запас слободы": {"owner": "garrison", "node": "верхняя слобода", "grain": 3, "minimum": 2, "issue_per_turn": 1}
+  },
+  "offers": {
+    "партия с базы": {"source": "запас на базе", "amount": 3, "price": 0}
+  },
+  "caravans": {
+    "обоз слобод": {
+      "owner": "garrison",
+      "node": "база",
+      "destination": "запас слободы",
+      "supply_nodes": [],
+      "permits": {"речные дороги": null},
+      "allowed_routes": ["речные дороги"],
+      "reserve": 16,
+      "capacity": 16,
+      "toll_limit": 0
+    }
+  },
+  "depots": {},
+  "ground_supply_anchors": {"garrison": ["база"]},
+  "actors": {
+    "wardens": {"provenance": "example", "resources": {}, "goals": [], "actions": []},
+    "garrison": {"provenance": "example", "resources": {}, "goals": [], "actions": []}
+  },
+  "formations": {
+    "north_watch": {"owner": "wardens", "node": "северный пост", "control": 2, "combat": 2, "scale": "ordinary", "provenance": "example"},
+    "south_watch": {"owner": "wardens", "node": "южный пост", "control": 2, "combat": 2, "scale": "ordinary", "provenance": "example"},
+    "upper_guard": {"owner": "garrison", "node": "верхняя слобода", "control": 2, "combat": 2, "scale": "ordinary", "provenance": "example"},
+    "lower_guard": {"owner": "garrison", "node": "нижняя слобода", "control": 2, "combat": 2, "scale": "ordinary", "provenance": "example"}
+  },
+  "units": {
+    "north_watch": {"role": "дозор", "profile": "гарнизон", "speed": 1, "reserve": 12, "capacity": 12, "readiness": 2, "routes": ["речные дороги"]},
+    "south_watch": {"role": "дозор", "profile": "гарнизон", "speed": 1, "reserve": 12, "capacity": 12, "readiness": 2, "routes": ["речные дороги"]},
+    "upper_guard": {"role": "гарнизон", "profile": "гарнизон", "speed": 1, "reserve": 12, "capacity": 12, "readiness": 2, "routes": ["речные дороги"]},
+    "lower_guard": {"role": "гарнизон", "profile": "гарнизон", "speed": 1, "reserve": 12, "capacity": 12, "readiness": 2, "routes": ["речные дороги"]}
+  },
+  "unit_orders": [
+    {"turn": 1, "authority": "wardens", "unit": "north_watch", "action": "besiege", "target": "верхняя слобода", "opponent": "garrison"},
+    {"turn": 1, "authority": "wardens", "unit": "south_watch", "action": "besiege", "target": "нижняя слобода", "opponent": "garrison"},
+    {"turn": 4, "authority": "wardens", "unit": "south_watch", "action": "stop"}
+  ]
+}

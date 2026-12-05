@@ -1,0 +1,35 @@
+{
+  "start": "0021-09-01",
+  "version": 2,
+  "seed": 7,
+  "nodes": ["западный пост", "переправа", "восточный лагерь"],
+  "edges": {
+    "западная дорога": {"nodes": ["западный пост", "переправа"], "cost": 1},
+    "восточная дорога": {"nodes": ["переправа", "восточный лагерь"], "cost": 1}
+  },
+  "routes": {
+    "долина": {"edges": ["западная дорога", "восточная дорога"], "authority": "east"}
+  },
+  "wallets": {"east": 0},
+  "stores": {},
+  "offers": {},
+  "caravans": {},
+  "depots": {},
+  "actors": {
+    "east": {"provenance": "example", "resources": {}, "goals": [], "actions": []},
+    "west": {"provenance": "example", "resources": {}, "goals": [], "actions": []},
+    "observer": {"provenance": "example", "resources": {}, "goals": [], "actions": []}
+  },
+  "formations": {
+    "west_guard": {"owner": "west", "node": "западный пост", "control": 2, "combat": 2, "scale": "ordinary", "provenance": "example"},
+    "east_guard": {"owner": "east", "node": "переправа", "control": 2, "combat": 2, "scale": "ordinary", "provenance": "example"}
+  },
+  "units": {
+    "west_guard": {"role": "дозор", "profile": "гарнизон", "speed": 1, "reserve": 6, "capacity": 6, "readiness": 2, "routes": ["долина"]},
+    "east_guard": {"role": "гарнизон", "profile": "гарнизон", "speed": 1, "reserve": 6, "capacity": 6, "readiness": 2, "routes": ["долина"]}
+  },
+  "unit_orders": [
+    {"turn": 1, "authority": "west", "unit": "west_guard", "action": "attack", "target": "переправа", "opponent": "east", "committed": true},
+    {"turn": 1, "authority": "east", "unit": "east_guard", "action": "defend", "target": "переправа"}
+  ]
+}

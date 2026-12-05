@@ -1,0 +1,20 @@
+{
+  "provider": "mock",
+  "mock": {
+    "west": {
+      "1": {
+        "reason": "Занять переправу, пока подход свободен.",
+        "objective": "Выставить дозор на переправе.",
+        "steps": [
+          {
+            "id": "post_patrol",
+            "op": "move",
+            "args": {"unit": "west_patrol", "node": "переправа"},
+            "earliest": 1,
+            "after": []
+          }
+        ]
+      }
+    }
+  }
+}

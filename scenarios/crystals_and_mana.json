@@ -1,0 +1,198 @@
+{
+  "start": "0021-09-01",
+  "nodes": [
+    "А",
+    "Б",
+    "В"
+  ],
+  "wallets": {
+    "ФКО": 0,
+    "СТД": 3,
+    "ТР": 0
+  },
+  "edges": {
+    "А–Б": {
+      "nodes": [
+        "А",
+        "Б"
+      ]
+    },
+    "А–В": {
+      "nodes": [
+        "А",
+        "В"
+      ]
+    },
+    "В–Б": {
+      "nodes": [
+        "В",
+        "Б"
+      ]
+    }
+  },
+  "routes": {
+    "основной": {
+      "edges": [
+        "А–Б"
+      ],
+      "authority": "ТР"
+    },
+    "обход": {
+      "edges": [
+        "А–В",
+        "В–Б"
+      ],
+      "authority": "ТР",
+      "toll": 1,
+      "grant_delay": 1,
+      "duration": 2
+    }
+  },
+  "stores": {
+    "ФК2": {
+      "owner": "ФКО",
+      "node": "А",
+      "grain": 0,
+      "minimum": 0,
+      "resource": "crystal"
+    },
+    "приёмный склад": {
+      "owner": "СТД",
+      "node": "Б",
+      "grain": 0,
+      "minimum": 1,
+      "issue_per_turn": 1,
+      "resource": "crystal"
+    },
+    "мёртвые": {
+      "owner": "ФКО",
+      "node": "А",
+      "grain": 4,
+      "resource": "dead_crystal"
+    }
+  },
+  "offers": {
+    "зерно ФК2": {
+      "source": "ФК2",
+      "amount": 3,
+      "price": 1
+    },
+    "мёртвые": {
+      "source": "мёртвые",
+      "price": 0,
+      "amount": 3
+    }
+  },
+  "caravans": {
+    "СТ3": {
+      "owner": "СТД",
+      "node": "А",
+      "destination": "приёмный склад",
+      "supply_nodes": [],
+      "permits": {
+        "основной": null
+      },
+      "allowed_routes": [
+        "основной"
+      ],
+      "reserve": 3,
+      "toll_limit": 1,
+      "capacity": 3
+    }
+  },
+  "version": 2,
+  "depots": {
+    "А": {
+      "owner": "СТД",
+      "node": "А",
+      "profile": "обоз",
+      "stock": 12
+    },
+    "Б": {
+      "owner": "СТД",
+      "node": "Б",
+      "profile": "обоз",
+      "stock": 12
+    }
+  },
+  "actors": {
+    "СТД": {
+      "provenance": "example",
+      "resources": {
+        "studies": 0
+      },
+      "goals": [
+        {
+          "id": "research",
+          "resource": "studies",
+          "minimum": 4,
+          "priority": 1,
+          "deadline": 6,
+          "review_every": 1
+        }
+      ],
+      "actions": [
+        {
+          "id": "trial",
+          "kind": "produce",
+          "resource": "studies",
+          "amount": 1,
+          "cost": {},
+          "mana": {
+            "источник": 1
+          }
+        }
+      ]
+    },
+    "ТР": {
+      "provenance": "example",
+      "resources": {},
+      "goals": [],
+      "actions": []
+    }
+  },
+  "mines": {
+    "жила": {
+      "store": "ФК2",
+      "remaining": 3,
+      "batch": 3,
+      "starts": 2,
+      "interval": 2
+    }
+  },
+  "mana_sources": {
+    "источник": {
+      "owner": "ТР",
+      "node": "А",
+      "capacity": 2,
+      "available": 2,
+      "access": [
+        "СТД"
+      ]
+    }
+  },
+  "crises": {
+    "depletion": {
+      "subject": "ТР",
+      "node": "А",
+      "source": "рабочая модель",
+      "mode": "prepared",
+      "earliest": 2,
+      "interval": 3,
+      "effects": {},
+      "witnesses": {
+        "СТД": 0
+      },
+      "mana_loss": {
+        "источник": 2
+      }
+    }
+  },
+  "crisis_orders": [
+    {
+      "turn": 2,
+      "crisis": "depletion",
+      "decision": "activate"
+    }
+  ]
+}

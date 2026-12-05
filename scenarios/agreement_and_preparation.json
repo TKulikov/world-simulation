@@ -1,0 +1,79 @@
+{
+  "start": "0021-09-01",
+  "version": 2,
+  "nodes": [],
+  "edges": {},
+  "routes": {},
+  "wallets": {},
+  "stores": {},
+  "offers": {},
+  "caravans": {},
+  "depots": {},
+  "actors": {
+    "guild": {
+      "provenance": "example",
+      "resources": {
+        "grain": 4
+      },
+      "goals": [],
+      "actions": [],
+      "retain": {
+        "grain": 2
+      }
+    },
+    "guard": {
+      "provenance": "example",
+      "resources": {
+        "grain": 0,
+        "readiness": 0,
+        "materials": 2
+      },
+      "goals": [
+        {
+          "id": "supply_post",
+          "resource": "grain",
+          "minimum": 2,
+          "priority": 3,
+          "deadline": 6,
+          "review_every": 1
+        },
+        {
+          "id": "prepare_patrol",
+          "resource": "readiness",
+          "minimum": 2,
+          "priority": 2,
+          "deadline": 6,
+          "review_every": 1
+        }
+      ],
+      "actions": [
+        {
+          "id": "ask_guild",
+          "kind": "treaty",
+          "resource": "grain",
+          "amount": 1,
+          "cost": {},
+          "target": "guild",
+          "deliveries": 2,
+          "interval": 2
+        },
+        {
+          "id": "practice",
+          "kind": "produce",
+          "resource": "readiness",
+          "amount": 1,
+          "cost": {
+            "materials": 1
+          },
+          "duration": 3
+        }
+      ],
+      "relations": {
+        "guild": {
+          "diplomacy": 50,
+          "economy": null
+        }
+      }
+    }
+  }
+}

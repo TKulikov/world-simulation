@@ -1,0 +1,87 @@
+{
+  "version": 2,
+  "start": "0100-08-01",
+  "seed": 1,
+  "nodes": ["тракт", "речные ворота", "тыловой склад"],
+  "edges": {
+    "дорога к воротам": {"nodes": ["тракт", "речные ворота"], "cost": 1},
+    "дорога к складу": {"nodes": ["тракт", "тыловой склад"], "cost": 1}
+  },
+  "routes": {
+    "дорога к крепости": {"edges": ["дорога к воротам", "дорога к складу"], "authority": "wardens"}
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "тракт": {"label": "Тракт", "source": "Учебный сценарий", "provenance": "hypothesis", "owner": "wardens"},
+      "речные ворота": {"label": "Речные ворота", "source": "Учебный сценарий", "provenance": "hypothesis", "owner": "garrison", "defense_bonus": 4, "siege_reduction": 3},
+      "тыловой склад": {"label": "Тыловой склад", "source": "Учебный сценарий", "provenance": "hypothesis", "owner": "merchants"}
+    },
+    "links": {
+      "дорога к воротам": {"nodes": ["тракт", "речные ворота"], "source": "Учебный сценарий", "provenance": "hypothesis", "edge": "дорога к воротам"},
+      "дорога к складу": {"nodes": ["тракт", "тыловой склад"], "source": "Учебный сценарий", "provenance": "hypothesis", "edge": "дорога к складу"}
+    }
+  },
+  "wallets": {"wardens": 3, "garrison": 3, "merchants": 0},
+  "stores": {
+    "рынок на тракте": {"owner": "wardens", "node": "тракт", "resource": "provisions", "grain": 6, "minimum": 3},
+    "склад крепости": {"owner": "garrison", "node": "речные ворота", "resource": "provisions", "grain": 2, "minimum": 2, "issue_per_turn": 1},
+    "снаряжение на складе": {"owner": "merchants", "node": "тыловой склад", "resource": "siege_supplies", "grain": 2},
+    "запас осады": {"owner": "wardens", "node": "тракт", "resource": "siege_supplies", "grain": 0, "minimum": 2},
+    "запас ремонта": {"owner": "garrison", "node": "речные ворота", "resource": "repair_goods", "grain": 1}
+  },
+  "offers": {
+    "припасы на тракте": {"source": "рынок на тракте", "amount": 3, "price": 1},
+    "партия снаряжения": {"source": "снаряжение на складе", "amount": 2, "price": 1, "authorized": ["wardens"]}
+  },
+  "depots": {
+    "дорожная станция": {"owner": "garrison", "node": "тракт", "profile": "обоз", "stock": 10}
+  },
+  "caravans": {
+    "обоз снабжения": {
+      "owner": "wardens",
+      "node": "тыловой склад",
+      "destination": "запас осады",
+      "supply_nodes": [],
+      "permits": {"дорога к крепости": null},
+      "allowed_routes": ["дорога к крепости"],
+      "reserve": 12,
+      "capacity": 12,
+      "toll_limit": 0
+    },
+    "обоз": {
+      "owner": "garrison",
+      "node": "тракт",
+      "destination": "склад крепости",
+      "supply_nodes": [],
+      "permits": {"дорога к крепости": null},
+      "allowed_routes": ["дорога к крепости"],
+      "reserve": 8,
+      "capacity": 8,
+      "toll_limit": 0
+    }
+  },
+  "actors": {
+    "wardens": {"provenance": "example", "resources": {}, "goals": [], "actions": []},
+    "garrison": {"provenance": "example", "resources": {}, "goals": [], "actions": []}
+  },
+  "siege_parks": {
+    "siege_park": {"store": "запас осады", "damage": 3, "cost": 2, "deploy_turns": 2}
+  },
+  "fortification_repairs": {
+    "речные ворота": {"store": "запас ремонта", "cost": 1, "amount": 3}
+  },
+  "formations": {
+    "siege_park": {"owner": "wardens", "node": "тыловой склад", "control": 1, "combat": 1, "scale": "ordinary", "provenance": "example"},
+    "approach_guard": {"owner": "wardens", "node": "тракт", "control": 2, "combat": 2, "scale": "ordinary", "provenance": "example"},
+    "fort_guard": {"owner": "garrison", "node": "речные ворота", "control": 2, "combat": 2, "scale": "ordinary", "provenance": "example"}
+  },
+  "units": {
+    "siege_park": {"role": "осадный парк", "profile": "гарнизон", "speed": 1, "reserve": 14, "capacity": 14, "readiness": 1, "routes": ["дорога к крепости"]},
+    "approach_guard": {"role": "дозор", "profile": "гарнизон", "speed": 1, "reserve": 14, "capacity": 14, "readiness": 2, "routes": ["дорога к крепости"]},
+    "fort_guard": {"role": "гарнизон", "profile": "гарнизон", "speed": 1, "reserve": 14, "capacity": 14, "readiness": 2, "routes": ["дорога к крепости"]}
+  },
+  "unit_orders": [
+    {"turn": 1, "authority": "wardens", "unit": "approach_guard", "action": "besiege", "target": "речные ворота", "opponent": "garrison"}
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "days_per_turn": 2,
+  "start": "0100-05-01",
+  "seed": 7,
+  "nodes": ["западный берег", "переправа", "восточный берег"],
+  "edges": {
+    "западный подход": {"nodes": ["западный берег", "переправа"], "cost": 1},
+    "восточный подход": {"nodes": ["переправа", "восточный берег"], "cost": 1}
+  },
+  "routes": {
+    "речной тракт": {"edges": ["западный подход", "восточный подход"], "authority": "west"}
+  },
+  "wallets": {"west": 0, "east": 3},
+  "stores": {
+    "западный амбар": {"owner": "west", "node": "западный берег", "resource": "provisions", "grain": 6, "minimum": 3},
+    "восточный амбар": {"owner": "east", "node": "восточный берег", "resource": "provisions", "grain": 2, "minimum": 2, "issue_per_turn": 1}
+  },
+  "offers": {
+    "партия припасов": {"source": "западный амбар", "amount": 3, "price": 1}
+  },
+  "depots": {
+    "дорожная станция": {"owner": "east", "node": "восточный берег", "profile": "обоз", "stock": 6}
+  },
+  "caravans": {
+    "обоз": {
+      "owner": "east",
+      "node": "западный берег",
+      "destination": "восточный амбар",
+      "supply_nodes": [],
+      "permits": {"речной тракт": null},
+      "allowed_routes": ["речной тракт"],
+      "reserve": 6,
+      "capacity": 6,
+      "toll_limit": 0
+    }
+  },
+  "actors": {
+    "west": {"provenance": "example", "resources": {}, "goals": [], "actions": []},
+    "east": {"provenance": "example", "resources": {}, "goals": [], "actions": []}
+  },
+  "formations": {
+    "west_patrol": {"owner": "west", "node": "западный берег", "control": 2, "combat": 2, "scale": "ordinary", "provenance": "example"},
+    "east_guard": {"owner": "east", "node": "восточный берег", "control": 2, "combat": 2, "scale": "ordinary", "provenance": "example"}
+  },
+  "units": {
+    "west_patrol": {"role": "дозор", "profile": "гарнизон", "speed": 1, "reserve": 6, "capacity": 6, "readiness": 2, "routes": ["речной тракт"]},
+    "east_guard": {"role": "гарнизон", "profile": "гарнизон", "speed": 1, "reserve": 6, "capacity": 6, "readiness": 2, "routes": ["речной тракт"]}
+  },
+  "unit_orders": [
+    {"turn": 2, "authority": "east", "unit": "east_guard", "action": "attack", "target": "переправа", "opponent": "west"}
+  ]
+}

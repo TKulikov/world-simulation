@@ -1,0 +1,88 @@
+{
+  "start": "0021-09-01",
+  "version": 2,
+  "nodes": [
+    "переправа"
+  ],
+  "edges": {},
+  "routes": {},
+  "wallets": {},
+  "stores": {},
+  "offers": {},
+  "caravans": {},
+  "depots": {},
+  "actors": {
+    "workshop": {
+      "provenance": "example",
+      "resources": {
+        "tools": 2,
+        "notes": 0
+      },
+      "goals": [],
+      "actions": [],
+      "retain": {
+        "tools": 2
+      }
+    },
+    "academy": {
+      "provenance": "example",
+      "resources": {
+        "tools": 0,
+        "notes": 0,
+        "time": 3
+      },
+      "goals": [],
+      "actions": [
+        {
+          "id": "rotation",
+          "kind": "rotate",
+          "resource": "переправа",
+          "amount": 1,
+          "cost": {
+            "time": 1
+          },
+          "starts": 2,
+          "period": 2
+        }
+      ]
+    }
+  },
+  "seed": 3,
+  "formations": {
+    "guild_watch": {
+      "owner": "workshop",
+      "node": "переправа",
+      "control": 2,
+      "combat": 1,
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "academy_watch": {
+      "owner": "academy",
+      "node": "переправа",
+      "control": 2,
+      "combat": 2,
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "academy_relief": {
+      "owner": "academy",
+      "node": "переправа",
+      "control": 2,
+      "combat": 2,
+      "scale": "ordinary",
+      "provenance": "example"
+    }
+  },
+  "contacts": [],
+  "posts": {
+    "переправа": {
+      "owner": "academy",
+      "node": "переправа",
+      "roster": [
+        "academy_watch",
+        "academy_relief"
+      ]
+    }
+  }
+}

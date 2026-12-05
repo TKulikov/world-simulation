@@ -1,0 +1,5 @@
+{
+  "unit_orders": [
+    {"turn": 2, "authority": "wardens", "unit": "approach_guard", "action": "attack", "target": "речные ворота", "opponent": "garrison"}
+  ]
+}
