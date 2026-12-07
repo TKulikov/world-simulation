@@ -30,22 +30,13 @@ class GrainHarvests:
                 if first_day <= day <= last_day:
                     yield (day - self.start).days // self.days_per_turn + 1, amount
 
-    def total_through(self, turn):
-        if not self.schedule or not turn:
+    def total_through(self, store, turn):
+        if store not in self.schedule or not turn:
             return 0
         last = self.start + timedelta(days=self.days_per_turn * turn - 1)
         total = 0
-        for batches in self.schedule.values():
-            for month, amount in batches.items():
-                first_year = self.start.year + int((month, 1) < (self.start.month, self.start.day))
-                last_year = last.year - int(month > last.month)
-                total += max(0, last_year - first_year + 1) * amount
+        for month, amount in self.schedule[store].items():
+            first_year = self.start.year + int((month, 1) < (self.start.month, self.start.day))
+            last_year = last.year - int(month > last.month)
+            total += max(0, last_year - first_year + 1) * amount
         return total
-
-    def advance(self, turn, stores, note):
-        for key in sorted(self.schedule):
-            for _, amount in self.arrivals(key, turn, turn):
-                store = stores[key]
-                store.grain += amount
-                note('grain_harvest', key, 'Принят местный урожай',
-                     owner=store.owner, node=store.node, amount=amount)

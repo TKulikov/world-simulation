@@ -45,12 +45,14 @@ class Resources:
                     and integer(source.recovery) and isinstance(source.access, list)
                     and all(actor in actors for actor in source.access), f'{key}: некорректный источник маны')
 
-    def advance(self, turn, stores, note, blocked=()):
+    def advance(self, turn, stores, note, blocked=(), *, allows_output=None):
         for key, mine in sorted(self.mines.items()):
             if key in blocked or turn < mine.starts or (turn - mine.starts) % mine.interval:
                 continue
             amount = min(mine.remaining, mine.batch)
             if amount:
+                if allows_output is not None and not allows_output(mine.store, amount, 'extraction', mine=key):
+                    continue
                 mine.remaining -= amount
                 store = stores[mine.store]
                 store.grain += amount

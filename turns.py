@@ -26,6 +26,7 @@ from model import (
 from persistence import checkpoint, read_checkpoint, read_json, save_json
 from politics import PoliticalEvent, Politics
 from pockets import Pockets
+from production import Production
 from siege_parks import SiegeParks
 from encounters import Contacts, SceneResolution
 from strategy import ActorReport, Paused, ReplayMismatch, StrategicOrder, Strategy, validate_reports
@@ -46,7 +47,7 @@ class Simulation:
                     'personalities', 'elite_kits', 'units', 'unit_orders', 'kit_orders', 'survey_results',
                     'actor_reports', 'splits', 'politics', 'political_events', 'government_profiles',
                     'council_mandate', 'house_governance', 'ground_supply_anchors',
-                    'siege_parks', 'fortification_repairs', 'reinforcement_sites'}
+                    'siege_parks', 'fortification_repairs', 'reinforcement_sites', 'production_sites'}
         require(isinstance(scenario, dict), 'Сценарий должен быть объектом JSON')
         require(required <= scenario.keys(), f'В сценарии отсутствуют поля: {sorted(required - scenario.keys())}')
         require(scenario.keys() <= required | optional,
@@ -139,6 +140,7 @@ class Simulation:
                          self.politics.report_facts)
         self.resources = (Resources(scenario, self.stores, self.nodes, owners)
                           if 'mines' in scenario or 'mana_sources' in scenario else None)
+        self.production = Production(self, scenario)
         if self.council is not None:
             self.council.energy = self.resources
             for actor, actions in self.council.actions.items():
@@ -818,8 +820,8 @@ class Simulation:
         if not choices:
             return None
         arrival, _, _, _, key, permit, action, itinerary, load_turn, deferred = min(choices)
-        for turn, harvested in self.harvests.arrivals(caravan.destination, self.turn + 1, arrival):
-            shipments[turn] = shipments.get(turn, 0) + harvested
+        for turn, amount in self.production.arrivals(caravan.destination, self.turn + 1, arrival):
+            shipments[turn] = shipments.get(turn, 0) + amount
         if not self.needs_delivery(store, arrival, shipments):
             return None
         source = self.stores[self.offers[key].source]
@@ -1302,6 +1304,7 @@ class Simulation:
             **({'siege_parks': self.siege_parks.snapshot()} if self.siege_parks is not None else {}),
             **({'scales': dict(self.scales.focus)} if self.scales.focus else {}),
             **({'resources': self.resources.snapshot()} if self.resources is not None else {}),
+            **({'production': dict(self.production.produced)} if self.production.sites else {}),
             **({'world': self.world.snapshot()} if self.world is not None else {}),
             **({'market': {'listings': dict(self.market), 'depots': dict(self.reported_depots), 'queue': [list(row) for row in sorted(self.market_bulletins.entries)],
                            'serial': self.market_bulletins.serial}} if self.market_delay else {}),
@@ -1379,7 +1382,7 @@ class Simulation:
     def begin_turn(self) -> None:
         self.turn += 1
         self.current = []
-        self.harvests.advance(self.turn, self.stores, self.note)
+        self.production.advance(self.turn)
         self.scales.step(self.turn, self.note)
         if self.surveys is not None:
             self.surveys.step(self.turn, self.note)
@@ -1393,7 +1396,8 @@ class Simulation:
             self.world.issue_kits(self.turn, self.stores, self.reserved_stock, self.note)
         if self.resources is not None:
             blocked_mines = self.world.blocked_mines() if self.world is not None else set()
-            self.resources.advance(self.turn, self.stores, self.note, blocked_mines)
+            self.resources.advance(self.turn, self.stores, self.note, blocked_mines,
+                                   allows_output=self.production.allows_output)
         if self.council is not None:
             for split in self.splits:
                 if split.turn == self.turn:
@@ -1511,8 +1515,8 @@ class Simulation:
 
     def balance_ok(self) -> bool:
         expected = dict(self.initial_inventory)
-        if self.harvests.schedule:
-            expected['grain'] += self.harvests.total_through(self.turn)
+        for resource, amount in self.production.totals(self.turn).items():
+            expected[resource] += amount
         return (self.inventory_totals() == expected
                 and (self.resources is None or self.resources.balance_ok())
                 and sum(self.wallets.values()) == self.initial_money
@@ -1666,6 +1670,8 @@ class Simulation:
         simulation.scales.restore(state.get('scales', {}))
         if simulation.resources is not None:
             simulation.resources.restore(state['resources'])
+        if simulation.production.sites:
+            simulation.production.restore(state['production'], simulation.turn)
         if simulation.world is not None:
             simulation.world.restore(state['world'], simulation.turn)
         if simulation.units is not None:
@@ -1727,7 +1733,7 @@ class Simulation:
                    'political_independence', 'political_recognition', 'shortage',
                    'political_service', 'political_local_service', 'political_control', 'political_coalition',
                    'political_title', 'diplomatic_accord', 'diplomatic_guarantee', 'devastation',
-                   'grain_harvest',
+                   'grain_harvest', 'production', 'production_blocked',
                    'permit_policy', 'evacuation', 'front_blocked', 'front_confirmation',
                    'siege_started', 'siege_ended', 'siege_prepared', 'siege_surrender',
                    'pocket_started', 'pocket_ended', 'fortification_damage', 'fortification_repaired',

@@ -1,0 +1,59 @@
+{
+  "version": 2,
+  "start": "0100-04-28",
+  "days_per_turn": 1,
+  "seed": 7,
+  "nodes": ["подход", "главный посёлок", "тыловой посёлок"],
+  "edges": {
+    "передняя дорога": {"nodes": ["подход", "главный посёлок"]},
+    "тыловая дорога": {"nodes": ["главный посёлок", "тыловой посёлок"]}
+  },
+  "routes": {
+    "тракт": {"authority": "west", "edges": ["передняя дорога", "тыловая дорога"]}
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "подход": {"label": "Подход", "source": "Учебный сценарий", "provenance": "hypothesis", "owner": "west"},
+      "главный посёлок": {"label": "Главный посёлок", "source": "Учебный сценарий", "provenance": "hypothesis", "owner": "east"},
+      "тыловой посёлок": {"label": "Тыловой посёлок", "source": "Учебный сценарий", "provenance": "hypothesis", "owner": "east"}
+    },
+    "links": {
+      "передняя дорога": {"nodes": ["подход", "главный посёлок"], "source": "Учебный сценарий", "provenance": "hypothesis", "edge": "передняя дорога"},
+      "тыловая дорога": {"nodes": ["главный посёлок", "тыловой посёлок"], "source": "Учебный сценарий", "provenance": "hypothesis", "edge": "тыловая дорога"}
+    }
+  },
+  "wallets": {"west": 0, "east": 0},
+  "stores": {
+    "главный склад": {"owner": "east", "node": "главный посёлок", "grain": 6, "issue_per_turn": 4},
+    "тыловой склад": {"owner": "east", "node": "тыловой посёлок", "grain": 2}
+  },
+  "offers": {},
+  "caravans": {},
+  "depots": {},
+  "grain_harvests": {
+    "главный склад": {"5": 6}
+  },
+  "production_sites": {
+    "главный склад": {"amount": 4},
+    "тыловой склад": {"amount": 1}
+  },
+  "actors": {
+    "west": {"provenance": "example", "resources": {}, "goals": [], "actions": []},
+    "east": {"provenance": "example", "resources": {}, "goals": [], "actions": []}
+  },
+  "formations": {
+    "west_patrol": {"owner": "west", "node": "подход", "control": 2, "combat": 2, "scale": "ordinary", "provenance": "example"},
+    "east_guard": {"owner": "east", "node": "главный посёлок", "control": 2, "combat": 2, "scale": "ordinary", "provenance": "example"}
+  },
+  "units": {
+    "west_patrol": {"role": "дозор", "profile": "гарнизон", "speed": 1, "reserve": 8, "capacity": 8, "readiness": 2, "routes": ["тракт"]},
+    "east_guard": {"role": "гарнизон", "profile": "гарнизон", "speed": 1, "reserve": 8, "capacity": 8, "readiness": 2, "routes": ["тракт"]}
+  },
+  "unit_orders": [
+    {"turn": 1, "authority": "west", "unit": "west_patrol", "action": "attack", "target": "главный посёлок", "opponent": "east"},
+    {"turn": 1, "authority": "east", "unit": "east_guard", "action": "retreat", "target": "тыловой посёлок"},
+    {"turn": 4, "authority": "west", "unit": "west_patrol", "action": "retreat", "target": "подход"},
+    {"turn": 4, "authority": "east", "unit": "east_guard", "action": "attack", "target": "главный посёлок", "opponent": "west"}
+  ]
+}
