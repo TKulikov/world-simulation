@@ -11,6 +11,7 @@ from typing import Any
 from actors import Split, Successor
 from allegiances import Allegiances
 from autonomy import Council
+from depot_supply import DepotSupply
 from dispatcher import Commitment, MessageQueue, OrderBudget, PlannedOrder, order_id, record_id
 from commands import run_cli
 from logistics import known_paths
@@ -47,7 +48,8 @@ class Simulation:
                     'personalities', 'elite_kits', 'units', 'unit_orders', 'kit_orders', 'survey_results',
                     'actor_reports', 'splits', 'politics', 'political_events', 'government_profiles',
                     'council_mandate', 'house_governance', 'ground_supply_anchors',
-                    'siege_parks', 'fortification_repairs', 'reinforcement_sites', 'production_sites'}
+                    'siege_parks', 'fortification_repairs', 'reinforcement_sites', 'production_sites',
+                    'depot_replenishment', 'supply_crises'}
         require(isinstance(scenario, dict), 'Сценарий должен быть объектом JSON')
         require(required <= scenario.keys(), f'В сценарии отсутствуют поля: {sorted(required - scenario.keys())}')
         require(scenario.keys() <= required | optional,
@@ -99,6 +101,7 @@ class Simulation:
         self.revoked: set[tuple[str, str]] = set()
         self.last_revocation: dict[tuple[str, str], int] = {}
         self.validate()
+        self.depot_supply = DepotSupply(self, scenario)
         if self.council is not None:
             for actions in self.council.actions.values():
                 for action in actions:
@@ -121,6 +124,8 @@ class Simulation:
         require(self.units is not None or not scenario.get('unit_orders'), 'Нет объявленных формирований')
         require(self.units is not None or 'reinforcement_sites' not in scenario,
                 'Пункты пополнения требуют формирований')
+        require(self.units is not None or 'supply_crises' not in scenario,
+                'supply_crises требует формирований')
         self.allegiances = Allegiances(self, scenario)
         self.pockets = (Pockets(self, scenario['ground_supply_anchors'], owners)
                         if 'ground_supply_anchors' in scenario else None)
@@ -731,15 +736,17 @@ class Simulation:
                 deliveries[delivery_turn] = deliveries.get(delivery_turn, 0) + other.cargo
         return deliveries
 
-    def needs_delivery(self, store: Store, arrival: int, shipments: dict[int, int]) -> bool:
+    def needs_delivery(self, destination: str, arrival: int, shipments: dict[int, int]) -> bool:
+        store = self.stores[destination]
         grain = store.grain
+        demand = store.issue_per_turn + self.depot_supply.requested(destination)
         next_issue = self.turn
         for turn, cargo in sorted(shipments.items()):
             if turn > arrival:
                 break
-            grain = max(0, grain - store.issue_per_turn * (turn - next_issue)) + cargo
+            grain = max(0, grain - demand * (turn - next_issue)) + cargo
             next_issue = turn
-        return grain - store.issue_per_turn * (arrival - next_issue + 1) < store.minimum
+        return grain - demand * (arrival - next_issue + 1) < store.minimum
 
     def deferred_pass(
         self, caravan: Caravan, source: Store, store: Store, turn: int, reserve: int, funds: int,
@@ -822,7 +829,7 @@ class Simulation:
         arrival, _, _, _, key, permit, action, itinerary, load_turn, deferred = min(choices)
         for turn, amount in self.production.arrivals(caravan.destination, self.turn + 1, arrival):
             shipments[turn] = shipments.get(turn, 0) + amount
-        if not self.needs_delivery(store, arrival, shipments):
+        if not self.needs_delivery(caravan.destination, arrival, shipments):
             return None
         source = self.stores[self.offers[key].source]
         if permit:
@@ -1305,6 +1312,7 @@ class Simulation:
             **({'scales': dict(self.scales.focus)} if self.scales.focus else {}),
             **({'resources': self.resources.snapshot()} if self.resources is not None else {}),
             **({'production': dict(self.production.produced)} if self.production.sites else {}),
+            **({'depot_replenishment': dict(self.depot_supply.batches)} if self.depot_supply.rules else {}),
             **({'world': self.world.snapshot()} if self.world is not None else {}),
             **({'market': {'listings': dict(self.market), 'depots': dict(self.reported_depots), 'queue': [list(row) for row in sorted(self.market_bulletins.entries)],
                            'serial': self.market_bulletins.serial}} if self.market_delay else {}),
@@ -1349,7 +1357,8 @@ class Simulation:
             store = self.stores[caravan.destination]
             seller_priority = (self.offers[order.target].buyer_priority.get(caravan.owner, 0)
                                if order.action in ('load', 'book') else 0)
-            shortage = max(0, store.minimum + store.issue_per_turn - store.grain)
+            demand = store.issue_per_turn + self.depot_supply.requested(caravan.destination)
+            shortage = max(0, store.minimum + demand - store.grain)
             return (not draft.new_business, -seller_priority, -caravan.priority, -shortage, draft.subject)
 
         return sorted(drafts, key=rank)
@@ -1447,6 +1456,7 @@ class Simulation:
         for draft in caravan_orders:
             budget.dispatch(draft, self.apply_caravan_order, self.defer_caravan_order)
         self.upkeep(orders)
+        self.depot_supply.advance()
         self.sync_evacuation()
         self.transfer_aid(orders)
         occupied = (self.units.step(self.turn, self.note, self.strategy.rested)
@@ -1517,10 +1527,13 @@ class Simulation:
         expected = dict(self.initial_inventory)
         for resource, amount in self.production.totals(self.turn).items():
             expected[resource] += amount
+        expected_supply = dict(self.initial_supply)
+        for profile, amount in self.depot_supply.totals().items():
+            expected_supply[profile] += amount
         return (self.inventory_totals() == expected
                 and (self.resources is None or self.resources.balance_ok())
                 and sum(self.wallets.values()) == self.initial_money
-                and self.supply_totals() == self.initial_supply
+                and self.supply_totals() == expected_supply
                 and all(self.reserved_stock(key) <= store.grain for key, store in self.stores.items())
                 and all(self.available_funds(owner) >= 0 and self.available_credit(owner) >= 0
                         for owner in self.wallets))
@@ -1672,6 +1685,8 @@ class Simulation:
             simulation.resources.restore(state['resources'])
         if simulation.production.sites:
             simulation.production.restore(state['production'], simulation.turn)
+        if simulation.depot_supply.rules:
+            simulation.depot_supply.restore(state['depot_replenishment'], completed)
         if simulation.world is not None:
             simulation.world.restore(state['world'], simulation.turn)
         if simulation.units is not None:
@@ -1733,7 +1748,9 @@ class Simulation:
                    'political_independence', 'political_recognition', 'shortage',
                    'political_service', 'political_local_service', 'political_control', 'political_coalition',
                    'political_title', 'diplomatic_accord', 'diplomatic_guarantee', 'devastation',
-                   'grain_harvest', 'production', 'production_blocked',
+                   'grain_harvest', 'production', 'production_blocked', 'depot_replenished',
+                   'unit_supply_crisis', 'unit_desertion', 'unit_supply_hold', 'unit_emergency_retreat',
+                   'unit_recovery', 'unit_rest_blocked',
                    'permit_policy', 'evacuation', 'front_blocked', 'front_confirmation',
                    'siege_started', 'siege_ended', 'siege_prepared', 'siege_surrender',
                    'pocket_started', 'pocket_ended', 'fortification_damage', 'fortification_repaired',
@@ -1844,7 +1861,7 @@ class Simulation:
             'incidents': self.world.reports[actor] if self.world is not None else [],
             **({'strategic': self.strategy.actor_summary(actor)} if self.strategy.enabled else {}),
             **({'evidence': evidence} if self.actor_reports or self.allegiances.enabled
-               or any(row.get('kind') == 'battle_report' for row in evidence) else {}),
+               or any(row.get('kind') in ('battle_report', 'unit_supply_crisis') for row in evidence) else {}),
         }
         if with_journal:
             result['journal'] = [

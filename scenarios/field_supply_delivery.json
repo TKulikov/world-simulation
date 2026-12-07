@@ -1,0 +1,63 @@
+{
+  "version": 2,
+  "start": "0100-05-01",
+  "seed": 7,
+  "nodes": ["подход", "мельница", "пост", "убежище"],
+  "edges": {
+    "дорога к мельнице": {"nodes": ["подход", "мельница"]},
+    "дорога к посту": {"nodes": ["мельница", "пост"]},
+    "дорога к убежищу": {"nodes": ["пост", "убежище"]}
+  },
+  "routes": {
+    "тракт": {"authority": "millers", "edges": ["дорога к мельнице", "дорога к посту", "дорога к убежищу"]}
+  },
+  "wallets": {"west": 0, "east": 5, "millers": 0, "traders": 0},
+  "stores": {
+    "склад мельницы": {"owner": "millers", "node": "мельница", "grain": 0, "issue_per_turn": 2},
+    "склад поста": {"owner": "east", "node": "пост", "grain": 2, "minimum": 1},
+    "резерв торговцев": {"owner": "traders", "node": "пост", "grain": 0}
+  },
+  "production_sites": {
+    "склад мельницы": {"amount": 2},
+    "резерв торговцев": {"amount": 3, "starts": 4, "interval": 20}
+  },
+  "offers": {
+    "партия с мельницы": {"source": "склад мельницы", "amount": 2, "price": 1},
+    "резервная партия": {"source": "резерв торговцев", "amount": 3, "price": 1}
+  },
+  "caravans": {
+    "обоз": {
+      "owner": "east", "node": "мельница", "destination": "склад поста",
+      "supply_nodes": [], "permits": {"тракт": null}, "allowed_routes": ["тракт"],
+      "reserve": 12, "capacity": 12
+    }
+  },
+  "depots": {
+    "склад обеспечения поста": {"owner": "east", "node": "пост", "profile": "гарнизон", "stock": 0},
+    "склад убежища": {"owner": "east", "node": "убежище", "profile": "гарнизон", "stock": 3}
+  },
+  "depot_replenishment": {
+    "склад обеспечения поста": {"store": "склад поста", "cost": 1, "amount": 1}
+  },
+  "supply_crises": {
+    "гарнизон": {"decision_after": 2, "desertion_after": 3, "desertion_interval": 2, "desertion_combat": 0.6, "withdraw_to": ["убежище"], "recovery_turns": 2}
+  },
+  "actors": {
+    "west": {"provenance": "example", "resources": {}, "goals": [], "actions": []},
+    "east": {"provenance": "example", "resources": {}, "goals": [], "actions": []},
+    "millers": {"provenance": "example", "resources": {}, "goals": [], "actions": []},
+    "traders": {"provenance": "example", "resources": {}, "goals": [], "actions": []}
+  },
+  "formations": {
+    "west_patrol": {"owner": "west", "node": "подход", "control": 2, "combat": 2, "scale": "ordinary", "provenance": "example"},
+    "east_guard": {"owner": "east", "node": "пост", "control": 2, "combat": 2, "scale": "ordinary", "provenance": "example"}
+  },
+  "units": {
+    "west_patrol": {"role": "дозор", "profile": "дозор", "speed": 1, "reserve": 8, "capacity": 8, "readiness": 2, "routes": ["тракт"]},
+    "east_guard": {"role": "гарнизон", "profile": "гарнизон", "speed": 1, "reserve": 1, "capacity": 1, "readiness": 2, "review_after": 1, "routes": ["тракт"]}
+  },
+  "unit_orders": [
+    {"turn": 3, "authority": "west", "unit": "west_patrol", "action": "attack", "target": "мельница", "opponent": "millers"},
+    {"turn": 11, "authority": "east", "unit": "east_guard", "action": "hold", "when": {"supply_crisis": true}}
+  ]
+}

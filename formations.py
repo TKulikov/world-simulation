@@ -7,6 +7,7 @@ from model import (COMBAT_SCALE, combat_points, combat_rating, combat_value, dis
 from encounters import Contact, Formation
 from battles import OCCUPATION, Assault, Battles
 from sieges import Sieges
+from supply_crisis import SupplyCrises
 
 
 PARK_ORDERS = ('deploy_park', 'use_park')
@@ -29,6 +30,7 @@ class Unit:
     review_after: int | None = None
     missed_streak: int = 0
     mobility: str = 'ground'
+    recovery_remaining: int = 0
 
 
 @dataclass(frozen=True)
@@ -87,6 +89,7 @@ class Units:
         self.contacts = simulation.contacts
         self.forms = self.contacts.formations
         self.units = named_records(data, 'units', Unit)
+        self.supply_crises = SupplyCrises(self, data)
         self.graph = distance_graph((edge.nodes, edge.cost) for edge in simulation.edges.values())
         self.distances = {}
         self.orders = [UnitOrder(**record) for record in data.get('unit_orders', [])]
@@ -118,7 +121,8 @@ class Units:
         for key, unit in self.units.items():
             require(key in self.forms and self.forms[key].scale == 'ordinary'
                     and self.validate_unit(unit) and unit.readiness <= self.forms[key].combat
-                    and unit.edge is None and unit.target is None and unit.progress == 0 and not unit.retreating and unit.missed_streak == 0,
+                    and unit.edge is None and unit.target is None and unit.progress == 0 and not unit.retreating
+                    and unit.missed_streak == 0 and unit.recovery_remaining == 0,
                     f'{key}: некорректный профиль формирования')
             card = self.forms[key].card
             require(card is None or isinstance(card, dict) and set(card) == {'id', 'source', 'movement'}
@@ -133,6 +137,8 @@ class Units:
                 and integer(unit.reserve) and unit.reserve <= unit.capacity
                 and combat_rating(unit.readiness) and integer(unit.upkeep, 1)
                 and type(unit.retreating) is bool and integer(unit.missed_streak)
+                and integer(unit.recovery_remaining)
+                and unit.recovery_remaining <= self.supply_crises.recovery_turns(unit)
                 and (unit.review_after is None or integer(unit.review_after, 1)) and isinstance(unit.routes, list)
                 and unit.mobility in ('ground', 'flight')
                 and all(route in self.simulation.routes for route in unit.routes))
@@ -155,7 +161,7 @@ class Units:
                     and owners[order.unit] == order.authority
                     and order.action in ('move', 'retreat', 'rest', 'stop', 'split', 'merge',
                                          'attack', 'defend', 'besiege', 'prepare_siege', 'surrender',
-                                         'repair_fort', 'reinforce', *PARK_ORDERS),
+                                         'repair_fort', 'reinforce', 'hold', *PARK_ORDERS),
                     'Некорректный приказ формирования или нет полномочий')
             occurrence.add(key)
             if order.action in ('move', 'retreat', 'attack', 'defend', 'besiege', 'prepare_siege',
@@ -167,14 +173,18 @@ class Units:
             if order.action == 'reinforce':
                 require(isinstance(order.target, str) and order.target in self.reinforcement_sites
                         and order.share is None, 'Приказу на пополнение нужен объявленный пункт пополнения')
+            if order.action == 'hold':
+                require(order.target is None and order.share is None, 'Для удержания позиции не нужна цель')
             require(type(order.committed) is bool and (not order.committed or order.action == 'attack')
                     and (isinstance(order.opponent, str) and order.opponent in actors
                          and order.opponent != owners[order.unit] if order.action in ('attack', 'besiege', 'surrender')
                          else order.opponent is None), 'Некорректно указана противостоящая сторона')
-            require(order.when is None or (
-                order.action in ('attack', 'besiege') and isinstance(order.when, dict)
+            require(order.when is None or isinstance(order.when, dict) and (
+                order.action in ('attack', 'besiege')
                 and order.when.keys() == {'opponent_arrived'} and order.when['opponent_arrived'] is True
-            ), 'when: условие opponent_arrived допустимо только для атаки и осады')
+                or order.action in ('hold', 'retreat', 'surrender')
+                and order.when.keys() == {'supply_crisis'} and order.when['supply_crisis'] is True
+            ), 'when: opponent_arrived требует атаки или осады, supply_crisis требует решения об обороне, отходе или сдаче')
             if order.via is not None:
                 require(order.action in ('move', 'retreat') and isinstance(order.via, list) and order.via
                         and self.local_path([*order.via, order.target]),
@@ -279,6 +289,14 @@ class Units:
             self.marches.pop(key, None)
             self.battles.cancel(key)
             return True
+        if order.action == 'hold':
+            if unit.target is not None or not self.supply_crises.active(unit):
+                return False
+            self.marches.pop(key, None)
+            self.battles.cancel(key)
+            note('unit_supply_hold', key, 'Командир приказал оставаться на позиции',
+                 node=form.node, streak=unit.missed_streak)
+            return True
         if key in self.battles.assaults and not continuing:
             return False
         if order.action == 'besiege':
@@ -319,7 +337,10 @@ class Units:
                 if unit.mobility != 'ground' or not self.local_path([form.node, *order.via, target]):
                     return False
                 target = order.via[0]
-            if not unit.speed or unit.reserve < unit.upkeep or key in self.contacts.holders.values():
+            emergency = (order.action == 'retreat' and order.via is None and unit.reserve < unit.upkeep
+                         and self.supply_crises.allows_withdrawal(key, target))
+            if (not unit.speed or unit.reserve < unit.upkeep and not emergency
+                    or key in self.contacts.holders.values()):
                 return False
             if not self.simulation.politics.allows_move(form.owner, target, unit):
                 return False
@@ -333,7 +354,10 @@ class Units:
                 return True
             candidates = [edge for edge, record in sorted(self.simulation.edges.items())
                           if set(record.nodes) == {form.node, target}]
-            edge = next((edge for edge in candidates if self.allowed(unit, edge, form.owner)), None)
+            if emergency and self.simulation.scales.focus.get(target) == 'pf2e':
+                return False
+            edge = next((edge for edge in candidates if self.allowed(unit, edge, form.owner)
+                         and (not emergency or self.simulation.edges[edge].cost <= unit.speed)), None)
             if edge is None:
                 if blocked := next((edge for edge in candidates if self.simulation.road_hazard(edge)), None):
                     note('unit_blocked', key, 'Район на маршруте перекрыт кризисом',
@@ -346,6 +370,9 @@ class Units:
                 self.stop(unit)
                 unit.edge, unit.target = edge, target
             unit.retreating = order.action == 'retreat'
+            if emergency:
+                note('unit_emergency_retreat', key, 'Начат отход без полевого запаса',
+                     node=form.node, target=target, streak=unit.missed_streak)
             self.marches.pop(key, None)
             if order.via is not None:
                 self.marches[key] = LocalMarch(order.authority, order.action, [*order.via[1:], order.target])
@@ -356,6 +383,10 @@ class Units:
         if unit.target is not None:
             return False
         if order.action == 'rest':
+            if unit.recovery_remaining:
+                note('unit_rest_blocked', key, 'Для отдыха нужны последовательные ходы со снабжением',
+                     node=form.node, remaining=unit.recovery_remaining)
+                return False
             supplied = self.depot(form, unit)
             if supplied is None:
                 return False
@@ -455,6 +486,7 @@ class Units:
         unit.readiness = combat_value(combat_points(unit.readiness) + combat_points(added.readiness))
         unit.upkeep += added.upkeep
         unit.missed_streak = max(unit.missed_streak, added.missed_streak)
+        unit.recovery_remaining = max(unit.recovery_remaining, added.recovery_remaining)
         self.contacts.merge_losses(key, other)
         del self.units[other]
         del self.forms[other]
@@ -507,6 +539,9 @@ class Units:
         return arrivals
 
     def resolve_order(self, order, note, *, condition_met=True):
+        if order.when is not None and 'supply_crisis' in order.when:
+            unit = self.units.get(order.unit)
+            condition_met = unit is not None and self.supply_crises.active(unit)
         applied = condition_met and self.issue(order.unit, order, note)
         if not condition_met:
             message = 'Условие приказа не выполнено'
@@ -522,7 +557,8 @@ class Units:
     def step(self, turn, note, rested=()):
         rested = set(rested)
         orders = [order for order in self.orders if order.turn == turn]
-        arrivals = self.recent_arrivals() if any(order.when is not None for order in orders) else set()
+        arrivals = (self.recent_arrivals() if any(
+            order.when and 'opponent_arrived' in order.when for order in orders) else set())
         surrenders = []
         repairs = []
         reinforcements = []
@@ -572,7 +608,12 @@ class Units:
                 flying = unit.mobility == 'flight'
                 hazard = None if flying else self.simulation.road_hazard(unit.edge)
                 blockade = None if flying else self.sieges.blockade(unit.edge, form.owner)
-                if (unit.reserve < unit.upkeep or not flying and not self.allowed(unit, unit.edge, form.owner)
+                emergency = (unit.retreating and unit.reserve < unit.upkeep
+                             and self.supply_crises.allows_withdrawal(key, unit.target)
+                             and self.simulation.edges[unit.edge].cost <= unit.speed
+                             and self.simulation.scales.focus.get(unit.target) != 'pf2e')
+                if (unit.reserve < unit.upkeep and not emergency
+                        or not flying and not self.allowed(unit, unit.edge, form.owner)
                         or not self.simulation.politics.allows_move(form.owner, unit.target, unit)):
                     self.stop(unit)
                     self.marches.pop(key, None)
@@ -613,8 +654,13 @@ class Units:
                     unit.readiness = combat_value(max(0, combat_points(unit.readiness) - COMBAT_SCALE))
                     note('unit_readiness', key, 'Готовность снижена после пересмотра снабжения',
                          readiness=unit.readiness, streak=unit.missed_streak)
+                self.supply_crises.shortage(key, note)
+                if unit.profile in self.supply_crises.rules and not unit.readiness:
+                    self.battles.cancel(key)
+                    arrivals.discard(key)
                 continue
             unit.missed_streak = 0
+            self.supply_crises.supplied(key, note)
             consumed = self.simulation.consumed_supply
             consumed[unit.profile] = consumed.get(unit.profile, 0) + unit.upkeep
         self.battles.step(turn, arrivals, occupied, note)
@@ -628,7 +674,8 @@ class Units:
 
     def snapshot(self):
         return {'units': {key: {field: value for field, value in asdict(unit).items()
-                                if field != 'mobility' or value != 'ground'}
+                                if (field != 'mobility' or value != 'ground')
+                                and (field != 'recovery_remaining' or value)}
                           for key, unit in self.units.items()},
                 'formations': {key: asdict(form) for key, form in self.forms.items()},
                 **({'assaults': self.battles.snapshot()} if self.battles.assaults else {}),

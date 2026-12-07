@@ -36,6 +36,7 @@ OPERATIONS = {
     'stop': ('unit',), 'rest': ('unit',), 'survey': ('unit', 'link'),
     'grant': ('request',), 'decline': ('request',), 'wait': (),
 }
+SUPPLY_CRISIS_OPERATIONS = {'hold': ('unit',), 'surrender': ('unit', 'opponent')}
 def decision_template(actor, turn, snapshot):
     return {
         'schema': SCHEMA, 'actor': actor, 'snapshot': snapshot,
@@ -254,10 +255,11 @@ def parse_plan(proposal, context):
         key, op, args = step['id'], step['op'], step['args']
         text(key, path + '.id', MAX_STAGE_ID)
         check(key not in seen, 'duplicate', path + '.id', 'ID этапа уже указан в плане')
-        identifier(op, OPERATIONS, path + '.op', 'нужен ключ из view.operations')
+        operations = data['operations']
+        identifier(op, operations, path + '.op', 'нужен ключ из view.operations')
         arg = path + '.args'
-        fields(args, OPERATIONS[op], arg)
-        for name in OPERATIONS[op]:
+        fields(args, operations[op], arg)
+        for name in operations[op]:
             if name != 'amount':
                 text(args[name], f'{arg}.{name}')
         references(step['after'], seen, path + '.after', 'нужен ID предшествующего этапа из steps', MAX_STAGES)
@@ -266,6 +268,13 @@ def parse_plan(proposal, context):
         if 'unit' in args:
             identifier(args['unit'], data['units'], arg + '.unit',
                        'нужен ID своего формирования из view.units', 'mandate')
+        if op in SUPPLY_CRISIS_OPERATIONS:
+            unit = data['units'][args['unit']]
+            check(unit.get('supply_crisis') is True,
+                  'unavailable_now', arg + '.unit', 'формирование должно испытывать кризис снабжения')
+            if op == 'surrender' and immediate:
+                identifier(args['opponent'], unit['besiegers'], arg + '.opponent',
+                           'нужно указать сторону, осаждающую узел')
         if 'node' in args:
             unit = data['units'][args['unit']]
             check(args['node'] in unit.get('flight_destinations', {})
@@ -296,8 +305,9 @@ def parse_plan(proposal, context):
                       'для поставки требуется свободный остаток view.resources за вычетом view.retain')
             if op in ('move', 'retreat'):
                 unit = data['units'][args['unit']]
+                emergency = op == 'retreat' and args['node'] in unit.get('emergency_retreat', ())
                 check(unit['target'] is None and not unit['posted'] and unit['speed'] > 0
-                      and unit['reserve'] >= unit['upkeep'], 'unavailable_now', arg + '.unit',
+                      and (unit['reserve'] >= unit['upkeep'] or emergency), 'unavailable_now', arg + '.unit',
                       'для немедленного перехода нужны target=null, posted=false, speed>0 и reserve>=upkeep')
                 if 'flight_destinations' in unit:
                     turns = unit['flight_destinations'].get(args['node'])
@@ -313,6 +323,9 @@ def parse_plan(proposal, context):
                       'для немедленной разведки требуется target=null')
                 check(unit['node'] in data['links'][args['link']], 'unavailable_now', arg + '.link',
                       'формирование должно быть у известного конца связи')
+            if op == 'rest':
+                check(not data['units'][args['unit']].get('recovery_remaining'),
+                      'unavailable_now', arg + '.unit', 'ещё не завершён период восстановления снабжения')
         seen.add(key)
     return Plan(review, tuple(Stage(**{**step, 'after': tuple(step['after'])}) for step in steps))
 
@@ -518,8 +531,9 @@ class Strategy:
             if delivered > sim.turn:
                 continue
             for index, entry in enumerate(previous['entries']):
-                if entry['kind'] in ('battle_report', 'siege_report') and entry['subject'] == actor:
-                    report = 'battle' if entry['kind'] == 'battle_report' else 'siege'
+                if entry['kind'] in ('battle_report', 'siege_report', 'unit_supply_crisis') and entry['subject'] == actor:
+                    report = {'battle_report': 'battle', 'siege_report': 'siege',
+                              'unit_supply_crisis': 'supply_crisis'}[entry['kind']]
                     rows.append({**entry, 'id': record_id(report, previous['turn'], index),
                                  'source': 'донесение формирования', 'turn': delivered,
                                  'observed': previous['turn']})
@@ -559,6 +573,15 @@ class Strategy:
                            'target', 'progress', 'missed_streak')}
             units[key].update(node=form.node, edges=[sim.edges[edge].nodes for edge in edges],
                               posted=key in sim.contacts.holders.values())
+            if unit.recovery_remaining:
+                units[key]['recovery_remaining'] = unit.recovery_remaining
+            if sim.units.supply_crises.active(unit):
+                neighbors = {node for edge in edges for node in sim.edges[edge].nodes}
+                units[key].update(supply_crisis=True, combat=form.combat,
+                                  emergency_retreat=sorted(
+                                      neighbors.intersection(sim.units.supply_crises.withdrawal_targets(key))))
+                units[key]['besiegers'] = sorted({siege.owner for siege in sim.units.sieges.active.values()
+                                                 if siege.target == form.node and siege.opponent == form.owner})
             if key in sim.units.marches:
                 units[key]['march'] = sim.units.marches[key].path
             if key in sim.units.battles.assaults:
@@ -616,9 +639,12 @@ class Strategy:
                 for row in sim.journal[-6:]
                 if (entries := [event for event in row['entries']
                                if event['subject'] in units and event['kind'] in
-                               ('unit_move', 'unit_blocked', 'unit_shortage', 'unit_readiness')])
+                               ('unit_move', 'unit_blocked', 'unit_shortage', 'unit_readiness',
+                                'unit_desertion', 'unit_supply_hold', 'unit_emergency_retreat',
+                                'unit_recovery', 'unit_rest_blocked')])
             ],
-            'operations': OPERATIONS,
+            'operations': ({**OPERATIONS, **SUPPLY_CRISIS_OPERATIONS}
+                           if any(unit.get('supply_crisis') for unit in units.values()) else OPERATIONS),
         }
         if (mandate := sim.politics.mandate_for(actor)) is not None:
             body['war_vote'] = mandate.vote
@@ -945,10 +971,15 @@ class Strategy:
         elif op != 'wait':
             unit = args['unit']
             destination = args.get('node')
-            known = unit in self.commanded_units(actor) and (
-                op in ('stop', 'rest') or (unit, destination) in view.deployable)
+            commanded = self.commanded_units(actor).get(unit)
+            known = commanded is not None and (
+                op in ('stop', 'rest') or (unit, destination) in view.deployable
+                or op in SUPPLY_CRISIS_OPERATIONS and sim.units.supply_crises.active(commanded)
+                or op == 'retreat' and sim.units.supply_crises.allows_withdrawal(unit, destination))
+            target = sim.units.forms[unit].node if known and op == 'surrender' else destination
             if (not known or any(row.turn == sim.turn and row.unit == unit for row in sim.units.orders)
-                    or not sim.units.issue(unit, UnitOrder(sim.turn, actor, unit, op, destination), sim.note)):
+                    or not sim.units.issue(unit, UnitOrder(sim.turn, actor, unit, op, target,
+                                                         opponent=args.get('opponent')), sim.note)):
                 status = 'failed'
             elif destination is not None:
                 status = 'moving'
