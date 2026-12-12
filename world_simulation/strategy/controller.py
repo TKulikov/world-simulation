@@ -98,12 +98,6 @@ class StrategicAgent(Protocol):
     def decide(self, context: Context) -> Reply: ...
 
 
-class RuleBasedAgent:
-    def decide(self, view):
-        choices = alternatives(view)
-        return next(choice for choice in choices if choice.kind != 'reject'), choices
-
-
 @dataclass(frozen=True)
 class Stage:
     id: str

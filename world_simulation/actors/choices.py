@@ -247,3 +247,9 @@ def alternatives(view: View) -> list[Choice]:
                               else 'объём нужен для собственных обязательств', request=request))
     choices.append(Choice('wait', 'нет доступного дела по текущим целям и запросам'))
     return choices
+
+
+class RuleBasedAgent:
+    def decide(self, view):
+        choices = alternatives(view)
+        return next(choice for choice in choices if choice.kind != 'reject'), choices

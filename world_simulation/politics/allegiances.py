@@ -2,13 +2,14 @@
 
 from dataclasses import asdict, dataclass
 
+from world_simulation.core.dispatcher import record_id
+from world_simulation.core.model import combat_points, combat_value, integer, require
 from world_simulation.politics.accords import ACCORD_ACTIONS, Accords
 from world_simulation.politics.devastation import DEVASTATION_ACTIONS, Devastation
-from world_simulation.core.dispatcher import record_id
-from world_simulation.politics.feudal import FEUDAL_ACTIONS, Feudal
+from world_simulation.politics.feudal import Feudal
 from world_simulation.politics.local_services import LOCAL_SERVICE_ACTIONS, LocalServices
-from world_simulation.core.model import combat_points, combat_value, integer, require
 from world_simulation.politics.succession import TITLE_ACTIONS, Succession
+from world_simulation.politics.terms import FEUDAL_ACTIONS
 
 
 SUPPORT_ACTIONS = ('pledge_support', 'withdraw_support')

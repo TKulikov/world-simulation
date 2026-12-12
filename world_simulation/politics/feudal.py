@@ -1,40 +1,19 @@
 """Договоры военной службы и передача местного управления."""
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict
 
-from world_simulation.core.dispatcher import record_id
 from world_simulation.core.model import integer, require
-
-
-SERVICE_ACTIONS = ('offer_service', 'accept_service', 'decline_service', 'end_service')
-COALITION_ACTIONS = ('join_coalition', 'leave_coalition')
-CONTROL_ACTIONS = ('cede_control', 'assume_control')
-FEUDAL_ACTIONS = SERVICE_ACTIONS + COALITION_ACTIONS + CONTROL_ACTIONS
-
-
-@dataclass(frozen=True)
-class ServiceTerms:
-    proposer: str
-    patron: str
-    vassal: str
-    unit: str
-    duration: int
-    price: dict[str, int]
-    concession: str | None = None
-    counter_to: str | None = None
-    demand: bool = False
-
-
-@dataclass
-class ServiceDecision:
-    offered: int
-    answer: str | None = None
-    answered: int | None = None
-    ended: int | None = None
+from world_simulation.politics.service_reports import ServiceReports
+from world_simulation.politics.service_rules import ServiceRules
+from world_simulation.politics.terms import (
+    COALITION_ACTIONS, CONTROL_ACTIONS, ServiceTerms, ServiceDecision,
+)
 
 
 class Feudal:
     def __init__(self, allegiances, data):
+        self.rules = ServiceRules(self)
+        self.reports = ServiceReports(self)
         self.allegiances = allegiances
         self.sim = allegiances.sim
         self.terms = {}
@@ -106,7 +85,7 @@ class Feudal:
                             and resource in self.sim.council.resources[term.vassal]
                             for resource, amount in term.price.items())
                     and (term.concession is None or isinstance(term.concession, str)
-                         and self.can_cede(term.patron, term.vassal, term.concession)),
+                         and self.rules.can_cede(term.patron, term.vassal, term.concession)),
                     f'{key}: неверные участники, срок, плата или уступка')
             self.terms[key] = term
         for key, term in self.terms.items():
@@ -120,29 +99,6 @@ class Feudal:
     @property
     def enabled(self):
         return bool(self.terms or self.controllers or self.coalitions)
-
-    def can_cede(self, owner, target, node):
-        region = self.node_regions.get(node)
-        return (region is not None and owner != target
-                and self.allegiances.by_actor.get(owner) == self.allegiances.by_actor.get(target) == region
-                and (not self.depots[node] or target in self.sim.wallets))
-
-    def permitted(self, actor, action):
-        if action.kind in COALITION_ACTIONS:
-            return action.target is None and actor in self.coalitions.get(action.resource, {}).get('members', ())
-        if action.kind == 'cede_control':
-            return self.can_cede(actor, action.target, action.resource)
-        if action.kind == 'assume_control':
-            contest = self.contests.get(action.resource)
-            return (contest is not None and self.can_cede(action.target, actor, action.resource)
-                    and contest[1] == {actor, action.target})
-        term = self.terms.get(action.resource)
-        if term is None or action.target is not None:
-            return False
-        if action.kind == 'end_service':
-            return actor in (term.patron, term.vassal)
-        return actor == term.proposer if action.kind == 'offer_service' else (
-            actor in (term.patron, term.vassal) and actor != term.proposer)
 
     def expires(self, key, decision):
         return decision.answered + self.terms[key].duration
@@ -158,93 +114,6 @@ class Feudal:
         return (decision is not None and decision.answer == 'accepted'
                 and decision.ended is None and self.sim.turn < self.expires(key, decision))
 
-    def control_problem(self, owner, target, node, viewer=None):
-        if self.controllers[node] != owner:
-            return 'власть над узлом принадлежит другой стороне'
-        if viewer in (None, target) and not any(form.owner == target and form.node == node
-                   and self.sim.units.units[key].target is None and self.sim.units.units[key].readiness > 0
-                   for key, form in self.sim.units.forms.items() if key in self.sim.units.units):
-            return 'у принимающей стороны нет готового формирования в узле'
-        return None
-
-    def contest_problem(self, actor, node):
-        objective, _ = self.contests[node]
-        for record in reversed(self.sim.journal):
-            if record['turn'] >= self.sim.turn:
-                continue
-            for entry in reversed(record['entries']):
-                if entry['kind'] == 'political_control' and entry['node'] == node:
-                    return 'нужен исход спора после последней смены управления'
-                if entry['subject'] == node and entry.get('objective') == objective:
-                    if entry['kind'] == 'contact_pending':
-                        return 'исход спора ещё неизвестен'
-                    if entry['kind'] == 'contact':
-                        return (None if entry.get('winner') == actor else
-                                'последний исход спора не даёт права принять управление')
-        return 'нет полученного исхода спора за узел'
-
-    def agreement_problem(self, term, viewer):
-        council = self.sim.council
-        if viewer in (None, term.patron) and any(
-            council.resources[term.patron][resource] - council.retained[term.patron].get(resource, 0) < amount
-            for resource, amount in term.price.items()
-        ):
-            return 'покровитель не может выделить оговорённую плату'
-        if not self.allegiances.permitted(term.vassal, term.unit, term.patron):
-            return 'вассал утратил право распоряжаться формированием'
-        if viewer in (None, term.vassal) and (
-            term.unit in self.allegiances.pledges or self.active_service(term.unit)
-        ):
-            return 'формирование уже связано обязательством'
-        if term.concession is not None:
-            return self.control_problem(term.patron, term.vassal, term.concession, viewer)
-        return None
-
-    def unavailable(self, actor, action):
-        if not self.permitted(actor, action):
-            return 'нет полномочий на эти условия службы или передачу узла'
-        if action.kind == 'cede_control':
-            return self.control_problem(actor, action.target, action.resource, actor)
-        if action.kind == 'assume_control':
-            return (self.control_problem(action.target, actor, action.resource, actor)
-                    or self.contest_problem(actor, action.resource))
-        if action.kind in COALITION_ACTIONS:
-            coalition = self.coalitions[action.resource]
-            members = self.memberships.get(action.resource, {})
-            if action.kind == 'leave_coalition':
-                return None if actor in members else 'актор не состоит в коалиции'
-            if actor in members:
-                return 'актор уже состоит в коалиции'
-            if actor != coalition['founder'] and not any(
-                joined < self.sim.turn and member != actor for member, joined in members.items()
-            ):
-                return 'нет полученного приглашения в действующую коалицию'
-            return None
-        key = action.resource
-        term = self.terms[key]
-        decision = self.decisions.get(key)
-        if action.kind == 'end_service':
-            if not self.service_in_force(key, decision):
-                return 'служба по этим условиям не действует'
-            if decision.answered >= self.sim.turn:
-                return 'подтверждение службы ещё не получено'
-            return None
-        if action.kind == 'offer_service':
-            if decision is not None and decision.answer is None:
-                return 'предложение уже ожидает ответа'
-            if self.service_in_force(key, decision):
-                return 'служба по этим условиям уже действует'
-            if term.counter_to is not None:
-                parent = self.decisions.get(term.counter_to)
-                if parent is None or parent.answer is not None or parent.offered >= self.sim.turn:
-                    return 'нет полученного предложения для встречных условий'
-            return self.agreement_problem(term, actor)
-        if decision is None or decision.answer is not None or decision.offered >= self.sim.turn:
-            return 'нет полученного предложения о службе'
-        if action.kind == 'accept_service':
-            return self.agreement_problem(term, actor)
-        return None
-
     def transfer(self, owner, target, node, *, disputed=False):
         self.controllers[node] = target
         if self.sim.map is not None:
@@ -257,12 +126,12 @@ class Feudal:
                       **({'previous_owner': owner} if disputed else {}))
 
     def apply(self, actor, action):
-        if self.unavailable(actor, action) is not None:
+        if self.rules.unavailable(actor, action) is not None:
             return False
         if action.kind in CONTROL_ACTIONS:
             disputed = action.kind == 'assume_control'
             owner, target = (action.target, actor) if disputed else (actor, action.target)
-            if self.control_problem(owner, target, action.resource) is not None:
+            if self.rules.control_problem(owner, target, action.resource) is not None:
                 return False
             if disputed and any(entry['kind'] == 'political_control' and entry['node'] == action.resource
                                  for entry in self.sim.current):
@@ -298,7 +167,7 @@ class Feudal:
                 relations['diplomacy'] = max(-100, relations['diplomacy'] - 30)
             text = 'Служба прекращена досрочно'
         elif action.kind == 'accept_service':
-            if self.agreement_problem(term, None) is not None:
+            if self.rules.agreement_problem(term, None) is not None:
                 return False
             self.decisions[key].answer = 'accepted'
             self.decisions[key].answered = self.sim.turn
@@ -315,76 +184,6 @@ class Feudal:
             text = 'В службе отказано'
         self.sim.note('political_service', actor, text, target=target, terms=key)
         return True
-
-    def visible(self, actor):
-        result = {}
-        for key, term in self.terms.items():
-            if actor not in (term.patron, term.vassal):
-                continue
-            result[key] = asdict(term)
-            if term.counter_to is None:
-                del result[key]['counter_to']
-            if not term.demand:
-                del result[key]['demand']
-            decision = self.decisions.get(key)
-            if decision is not None and (actor == term.proposer or decision.offered < self.sim.turn):
-                result[key]['offered'] = decision.offered
-                if decision.answer is not None and (actor != term.proposer or decision.answered < self.sim.turn):
-                    result[key]['answer'] = decision.answer
-                    if decision.answer == 'accepted':
-                        result[key]['expires'] = self.expires(key, decision)
-                        if decision.ended is not None and decision.ended < self.sim.turn:
-                            result[key]['ended'] = decision.ended
-        return result
-
-    def known_nodes(self, actor):
-        if not self.controllers:
-            return {}
-        sim = self.sim
-        previous = next((row for row in reversed(sim.journal[-2:]) if row['turn'] < sim.turn), None)
-        controllers = previous['state']['allegiances']['feudal']['controllers'] if previous else self.initial_controllers
-        return {node: self.controllers[node] if actor == self.controllers[node] else owner
-                for node, owner in controllers.items()
-                if actor in self.allegiances.participants(self.node_regions[node])}
-
-    def visible_coalitions(self, actor):
-        sim = self.sim
-        previous = next((row for row in reversed(sim.journal[-2:]) if row['turn'] < sim.turn), None)
-        known = previous['state'].get('allegiances', {}).get('feudal', {}).get('memberships', {}) if previous else {}
-        visible = {}
-        for key, coalition in self.coalitions.items():
-            if actor not in coalition['members']:
-                continue
-            members = dict(known.get(key, {}))
-            members.pop(actor, None)
-            if actor in self.memberships.get(key, {}):
-                members[actor] = self.memberships[key][actor]
-            visible[key] = {'founder': coalition['founder'], 'purpose': coalition['purpose'], 'joined': members}
-        return visible
-
-    def evidence(self, actor, entry, observed):
-        if entry['kind'] == 'political_service' and entry['target'] == actor:
-            details = {'terms': entry['terms']}
-        elif entry['kind'] == 'political_coalition' and actor != entry['subject'] and (
-            actor in self.coalitions[entry['coalition']]['members']
-        ):
-            details = {'coalition': entry['coalition']}
-        elif entry['kind'] == 'political_control' and actor != entry['subject'] and (
-            actor in self.allegiances.participants(entry['region'])
-        ):
-            details = {'node': entry['node'], 'target': entry['target'], 'region': entry['region']}
-        elif entry['kind'] in ('contact', 'contact_pending') and (
-            (contest := self.contests.get(entry['subject'])) is not None
-            and entry.get('objective') == contest[0] and actor in contest[1]
-        ):
-            details = {'node': entry['subject'], 'objective': contest[0]}
-            if entry.get('winner') is not None:
-                details['winner'] = entry['winner']
-        else:
-            return None
-        return {'id': record_id(entry['kind'], entry['subject'], *details.values(), observed),
-                'turn': observed + 1, 'observed': observed,
-                'source': entry['subject'], 'text': entry['text'], **details}
 
     def snapshot(self):
         return {'controllers': dict(self.controllers),
@@ -425,3 +224,21 @@ class Feudal:
                          and row['ended'] <= self.sim.turn and row['ended'] < row['answered'] + self.terms[key].duration),
                     'Некорректное решение об условиях службы')
             self.decisions[key] = ServiceDecision(**row)
+
+    def permitted(self, actor, action):
+        return self.rules.permitted(actor, action)
+
+    def unavailable(self, actor, action):
+        return self.rules.unavailable(actor, action)
+
+    def visible(self, actor):
+        return self.reports.visible(actor)
+
+    def known_nodes(self, actor):
+        return self.reports.known_nodes(actor)
+
+    def visible_coalitions(self, actor):
+        return self.reports.visible_coalitions(actor)
+
+    def evidence(self, actor, entry, observed):
+        return self.reports.evidence(actor, entry, observed)

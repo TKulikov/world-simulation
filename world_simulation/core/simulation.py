@@ -1675,7 +1675,7 @@ class Simulation:
                 if split.turn <= simulation.turn:
                     simulation.apply_split(split, structural=True)
             for split in simulation.politics.splits:
-                simulation.politics.transfer_control(split)
+                simulation.politics.partition.transfer_control(split)
             simulation.council.restore(state['council'], simulation.turn, require)
         if 'surveys' in state:
             require(simulation.surveys is not None and simulation.units is not None, 'Неизвестный реестр разведки')
