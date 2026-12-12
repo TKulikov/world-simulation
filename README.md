@@ -148,6 +148,33 @@ resumed = Simulation.restore(checkpoint)
 resumed.run(4)
 ```
 
+## Структура проекта
+
+В корне находится `turns.py` для командной строки. Для Python доступны оба импорта
+`from world_simulation import Simulation, read_json` и `from turns import Simulation, read_json`.
+Если копируете движок отдельно, перенесите рядом с `turns.py` весь каталог `world_simulation/`.
+Файл `.env` остаётся в корне.
+
+| Каталог в `world_simulation/` | Назначение |
+| --- | --- |
+| [core/](world_simulation/core/) | `Simulation` задаёт порядок фаз хода. `ScenarioLoader` собирает мир, `SimulationCheckpoint` формирует снимки, `CheckpointReader` восстанавливает партию. |
+| [transport/](world_simulation/transport/) | `Fleet` объединяет планирование рейсов, выбор маршрутов, сообщения о дорогах, исполнение приказов, помощь и снабжение обозов. |
+| [economy/](world_simulation/economy/) | Торговля и расчёты, учёт запасов, производство, урожай и пополнение складов. |
+| [actors/](world_simulation/actors/) | `Council` объединяет реестр акторов, выбор действий, обмен сообщениями и исполнение соглашений. |
+| [strategy/](world_simulation/strategy/) | Сбор сведений для актора, проверка планов, контроллеры, исполнение этапов и replay. |
+| [forces/](world_simulation/forces/) | `Units` согласует приказы, перемещение, снабжение, пополнение и столкновения формирований. |
+| [politics/](world_simulation/politics/) | Полномочия, договоры, управление территориями и преемственность. |
+| [world/](world_simulation/world/) | Карта и масштабы, разведка, кризисы и комплекты. |
+| [cli/](world_simulation/cli/) | Разбор команд и диагностические отчёты. |
+
+Сценарии и профили остаются в [scenarios/](scenarios/) и [profiles/](profiles/).
+Проверки собраны в [tests/](tests/). Пример запуска в изолированном каталоге находится в
+[tests/test_core.py](tests/test_core.py). Для отдельного набора используйте, например,
+`python -B -m unittest tests.test_core`.
+
+Внутренние модули теперь импортируются по полному пути. Например, `MockAgent` находится в
+`world_simulation.strategy.providers`, а `ReplayAgent` в `world_simulation.strategy.replay`.
+
 ## Лицензирование
 
 © 2026 TKulikov и участники проекта.
