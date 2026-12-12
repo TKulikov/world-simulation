@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 
 from world_simulation.strategy.providers import MockAgent
-from world_simulation.strategy.controller import ReplayAgent
+from world_simulation.strategy.replay import ReplayAgent
 from turns import Simulation, read_json
 
 

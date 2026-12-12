@@ -5,7 +5,7 @@ import unittest
 
 from world_simulation.core.persistence import checkpoint
 from world_simulation.strategy.providers import HumanAgent
-from world_simulation.strategy.controller import Paused
+from world_simulation.strategy.plans import Paused
 from turns import Simulation, read_json
 
 

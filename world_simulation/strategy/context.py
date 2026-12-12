@@ -1,0 +1,308 @@
+from dataclasses import asdict
+import json
+from typing import TYPE_CHECKING
+
+from world_simulation.actors.choices import unavailable
+from world_simulation.core.dispatcher import record_id
+from world_simulation.core.persistence import fingerprint
+from world_simulation.politics.accords import ACCORD_ACTIONS
+from world_simulation.politics.allegiances import POLITICAL_ACTIONS
+from world_simulation.politics.devastation import DEVASTATION_ACTIONS
+from world_simulation.strategy.plans import MAX_CONTEXT_BYTES, OPERATIONS, SUPPLY_CRISIS_OPERATIONS, Context
+
+if TYPE_CHECKING:
+    from world_simulation.strategy.controller import Strategy
+
+
+def compact_order(event):
+    row = {key: value for key, value in event.items() if key not in ('choice', 'terms')}
+    if 'choice' in event:
+        choice = event['choice']
+        row['choice'] = {'kind': choice['kind'], 'goal': choice.get('goal'),
+                         'action': (choice.get('action') or {}).get('id')}
+        if choice.get('request') is not None:
+            row['choice']['request'] = {key: choice['request'][key]
+                                        for key in ('sender', 'resource', 'amount')}
+    if 'terms' in event:
+        row['terms'] = {key: event['terms'][key] for key in ('sender', 'recipient', 'resource', 'amount')}
+    return row
+
+
+ACTION_ALWAYS = ('kind', 'resource', 'amount', 'target')
+ACTION_DEFAULTS = {'duration': 1, 'risk': 0, 'period': 0, 'starts': 1, 'deliveries': 1,
+                   'interval': 1, 'transit_turns': 0, 'cost': {}, 'mana': {}, 'transit_routes': [],
+                   'evidence': None, 'incident': None, 'ability': None, 'station': None}
+
+
+def sparse_fields(record, always, defaults):
+    return {key: value for key, value in record.items()
+            if key in always or key not in defaults or value != defaults[key]}
+
+
+def compact_evidence(row):
+    slim = dict(row)
+    if 'request' in slim:
+        request = slim['request']
+        slim['request'] = sparse_fields(request, ('sender', 'recipient', 'resource', 'amount', 'turn'),
+                                        {'deliveries': 1, 'interval': 1, 'transit_routes': [],
+                                         'transit_turns': 0, 'ultimatum': False})
+    return slim
+
+
+class ContextBuilder:
+    def __init__(self, strategy: "Strategy"):
+        self.strategy = strategy
+
+    def evidence(self, actor):
+        strategy = self.strategy
+        sim = strategy.simulation
+        council = sim.council
+        rows = []
+        for index, row in enumerate(council.reports[actor]):
+            rows.append({'id': record_id('message', index), 'source': (
+                row['request']['sender'] if row['kind'] == 'request' else row['request']['recipient']),
+                'observed': row['request']['turn'], **row})
+        if sim.world is not None:
+            rows.extend({'id': record_id('front', index), 'source': 'донесение о фронте', **row}
+                        for index, row in enumerate(sim.world.reports[actor]))
+        if sim.surveys is not None:
+            rows.extend({'id': record_id('survey', row.link, row.turn), 'source': 'результат разведки',
+                         'observed': row.turn, **asdict(row)}
+                        for row in sim.surveys.findings.values() if row.actor == actor)
+        for event in sim.politics.events:
+            if event.actor == actor and event.person is not None and event.turn <= sim.turn:
+                rows.append({'id': record_id('office_loss', actor, event.person), 'turn': event.turn,
+                             'observed': event.turn, 'source': 'донесение об утрате командования',
+                             'person': sim.politics.profiles[actor].offices[event.person],
+                             'text': event.cause})
+        if (mandate := sim.politics.mandate_for(actor)) is not None:
+            for turn, entries in [(row['turn'], row['entries']) for row in sim.journal] + [(sim.turn, sim.current)]:
+                for entry in entries:
+                    if (entry['kind'] == 'political_vote' and entry['subject'] == actor
+                            and entry['authorization_changed']):
+                        vote = entry['vote']
+                        rows.append({'id': record_id('war_vote', turn), 'turn': turn, 'observed': turn,
+                                     'source': mandate.rules.evidence_source, 'target': vote['target'],
+                                     'authorized': vote['authorized'], 'yes': vote['yes']})
+        for row in sim.actor_reports:
+            if row.actor == actor and row.turn <= sim.turn:
+                rows.append({**row.record(), 'id': record_id('report', row.id)})
+        for previous in sim.journal:
+            delivered = previous['turn'] + 1
+            if delivered > sim.turn:
+                continue
+            for index, entry in enumerate(previous['entries']):
+                if entry['kind'] in ('battle_report', 'siege_report', 'unit_supply_crisis') and entry['subject'] == actor:
+                    report = {'battle_report': 'battle', 'siege_report': 'siege',
+                              'unit_supply_crisis': 'supply_crisis'}[entry['kind']]
+                    rows.append({**entry, 'id': record_id(report, previous['turn'], index),
+                                 'source': 'донесение формирования', 'turn': delivered,
+                                 'observed': previous['turn']})
+        rows.extend(sim.allegiances.evidence(actor))
+        return sorted(rows, key=lambda row: (row['turn'], row['id']))
+
+    def commanded_units(self, actor):
+        strategy = self.strategy
+        sim = strategy.simulation
+        if sim.units is None:
+            return {}
+        return {key: unit for key, unit in sim.units.units.items()
+                if sim.allegiances.commander(key, sim.units.forms[key].owner) == actor}
+
+    def _units(self, actor):
+        sim = self.strategy.simulation
+        units = {}
+        known_nodes = set()
+        for key, unit in sorted(self.commanded_units(actor).items()):
+            form = sim.units.forms[key]
+            edges = sorted({edge for route in unit.routes
+                            if sim.units.route_allowed(route, form.owner, known=True)
+                            for edge in sim.routes[route].edges
+                            if all(sim.politics.allows_move(form.owner, node, unit)
+                                   for node in sim.edges[edge].nodes if node != form.node)})
+            units[key] = {name: getattr(unit, name) for name in
+                          ('role', 'speed', 'reserve', 'capacity', 'readiness', 'upkeep',
+                           'target', 'progress', 'missed_streak')}
+            units[key].update(node=form.node, edges=[sim.edges[edge].nodes for edge in edges],
+                              posted=key in sim.contacts.holders.values())
+            if unit.recovery_remaining:
+                units[key]['recovery_remaining'] = unit.recovery_remaining
+            if sim.units.supply_crises.active(unit):
+                neighbors = {node for edge in edges for node in sim.edges[edge].nodes}
+                units[key].update(supply_crisis=True, combat=form.combat,
+                                  emergency_retreat=sorted(
+                                      neighbors.intersection(sim.units.supply_crises.withdrawal_targets(key))))
+                units[key]['besiegers'] = sorted({siege.owner for siege in sim.units.sieges.active.values()
+                                                 if siege.target == form.node and siege.opponent == form.owner})
+            if key in sim.units.marches:
+                units[key]['march'] = sim.units.marches[key].path
+            if key in sim.units.battles.assaults:
+                assault = sim.units.battles.assaults[key]
+                units[key]['assault'] = {'node': assault.target, 'committed': assault.committed}
+            if form.owner != actor:
+                units[key]['owner'] = form.owner
+            if unit.mobility == 'flight':
+                units[key]['edges'] = []
+                units[key]['flight_destinations'] = {
+                    target: -(-cost // unit.speed)
+                    for target, cost in sim.units.air_distances(form.node).items()
+                    if cost and unit.speed and sim.politics.allows_move(form.owner, target, unit)
+                    and (sim.map is None or sim.map['places'][target]['provenance'] != 'unknown')
+                }
+                known_nodes.update(units[key]['flight_destinations'])
+            known_nodes.add(form.node)
+            known_nodes.update(node for edge in edges for node in sim.edges[edge].nodes)
+        return units, known_nodes
+
+    @staticmethod
+    def _visible_evidence(evidence, previous, turn):
+        cited = set()
+        if previous is not None and 'proposal' in previous:
+            old = previous['proposal']
+            cited.update(old['evidence'])
+            for hypothesis in old['hypotheses']:
+                cited.update(hypothesis['evidence'])
+        recent_ids = {row['id'] for row in evidence[-40:]}
+        visible = [compact_evidence(row) for row in evidence
+                   if row['id'] in recent_ids or row['id'] in cited or row['turn'] == turn]
+        keep = {row['id'] for row in visible if row['id'] in cited or row['turn'] == turn}
+        return visible, keep
+
+    def _add_politics(self, body, actor, actions, accords):
+        sim = self.strategy.simulation
+        if (mandate := sim.politics.mandate_for(actor)) is not None:
+            body['war_vote'] = mandate.vote
+        if any(action['kind'] in POLITICAL_ACTIONS for action in actions.values()):
+            body['political_orders'] = (
+                'Выбирай политический приказ через action. Для поддержки resource — своё формирование, '
+                'target — получатель. Для независимости resource — регион, target признания — заявитель.'
+            )
+        if terms := sim.allegiances.feudal.visible(actor):
+            body['service_terms'] = terms
+        if coalitions := sim.allegiances.feudal.visible_coalitions(actor):
+            body['coalitions'] = coalitions
+        if titles := sim.allegiances.succession.visible(actor):
+            body['titles'] = titles
+        if services := sim.allegiances.services.visible(actor):
+            body['local_services'] = services
+        if accords:
+            body['diplomatic_accords'] = accords
+        if control := sim.allegiances.feudal.known_nodes(actor):
+            body['local_control'] = control
+        if support := sim.allegiances.visible(actor):
+            body['political_support'] = support
+        if claims := sim.allegiances.visible_claims(actor):
+            body['independence_claims'] = claims
+
+    def _add_profile(self, body, actor, view, known_nodes):
+        strategy = self.strategy
+        sim = strategy.simulation
+        council = sim.council
+        if domain := council.domains.get(actor):
+            body['domain'] = domain.snapshot()
+            if domain.kind == 'darkness':
+                lengths = {site: duration for (start, site), duration in domain.journeys.items()
+                           if start == domain.position}
+            else:
+                lengths = {site: domain.journey(site) for site in sorted(domain.destinations())}
+            body['domain']['journey_turns'] = lengths
+            body['domain']['containment_turns'] = dict(domain.containment)
+            body['domain']['sites'] = {k: v['label'] for k, v in domain.sites.items()}
+        if sim.world is not None and actor in sim.world.personalities:
+            body['personality'] = asdict(sim.world.personalities[actor])
+        if strategy.context_version >= 2:
+            dossier = council.dossiers[actor]
+            if dossier:
+                body['dossier'] = dossier
+            if 'personality' in body:
+                body['personality'].pop('source')
+            if sim.map is not None:
+                body['known_places'] = {key: sim.map['places'][key]['label'] for key in known_nodes}
+            body['observations'] = [asdict(row) for _, row in sorted(view.observations.items())]
+            body['goal_status'] = {goal.id: (
+                'fulfilled' if view.resources[goal.resource] >= goal.minimum else
+                'expired' if sim.turn > goal.deadline else 'open')
+                for goal in view.goals if goal.starts <= sim.turn}
+            body['decision_history'] = [
+                {'turn': row['turn'], 'cause': row['cause'], **{
+                    key: row['proposal'][key] for key in ('objective', 'reason', 'forecast', 'hypotheses')}}
+                for row in sorted(strategy.records.values(), key=lambda row: row['turn'])
+                if row['actor'] == actor and row['turn'] < sim.turn and row.get('proposal') is not None
+                and 'invalid' not in row and 'error' not in row
+            ][-4:]
+            visible_kinds = {'actor_action', 'actor_blocked', 'actor_stage', 'actor_stage_result',
+                             'actor_project_finished', 'actor_treaty', 'actor_deploy', 'actor_post',
+                             'actor_raid', 'actor_split'}
+            body['order_history'] = [
+                {'turn': turn, 'entries': entries}
+                for turn, events in [(row['turn'], row['entries']) for row in sim.journal[-6:]]
+                + [(sim.turn, sim.current)]
+                if (entries := [compact_order(event) for event in events
+                               if event['subject'] == actor and event['kind'] in visible_kinds])
+            ]
+            body['history_window'] = {'reports_recent': 40, 'own_decisions': 4, 'own_order_turns': 6}
+
+    @staticmethod
+    def _trim_history(body, keep):
+        while len(json.dumps(body, ensure_ascii=False, sort_keys=True,
+                             separators=(',', ':')).encode()) > MAX_CONTEXT_BYTES:
+            if len(body['evidence']) > len(keep):
+                drop = next(row['id'] for row in body['evidence'] if row['id'] not in keep)
+                body['evidence'] = [row for row in body['evidence'] if row['id'] != drop]
+                body['older_evidence'] += 1
+            elif len(body.get('order_history', [])) > 1:
+                body['order_history'] = body['order_history'][1:]
+            elif len(body.get('decision_history', [])) > 1:
+                body['decision_history'] = body['decision_history'][1:]
+            else:
+                break
+
+    def context(self, actor, evidence, previous, cause):
+        strategy = self.strategy
+        sim = strategy.simulation
+        council = sim.council
+        view = council.actor_view(actor)
+        units, known_nodes = self._units(actor)
+        links = ({key: list(nodes) for key, nodes in sorted(sim.surveys.links.items())
+                  if key in view.surveys and set(nodes) & known_nodes}
+                 if sim.surveys is not None else {})
+        accords = sim.allegiances.accords.visible(actor)
+        actions = {action.id: sparse_fields(asdict(action), ACTION_ALWAYS, ACTION_DEFAULTS)
+                   for action in view.actions if view.turn >= action.starts
+                   and (action.kind not in ACCORD_ACTIONS or action.resource in accords)
+                   and (action.kind not in DEVASTATION_ACTIONS or view.political_limits.get(action.id) is None)
+                   and (action.incident is None or action.incident in view.incidents)}
+        requests = {str(index): asdict(request) for index, request in enumerate(view.requests)}
+        availability = {action.id: unavailable(view, action) for action in view.actions if action.id in actions}
+        visible, keep = self._visible_evidence(evidence, previous, sim.turn)
+        body = {
+            'version': strategy.context_version, 'actor': actor, 'turn': sim.turn,
+            'profile': {key: value for key, value in council.profiles[actor].items() if key != 'source'},
+            'cause': cause, 'resources': view.resources, 'retain': view.retained,
+            'goals': [asdict(goal) for goal in view.goals if goal.starts <= sim.turn],
+            'actions': actions, 'action_limits_now': availability, 'requests': requests,
+            'relations': view.relations,
+            'projects': [asdict(row) for row in view.projects], 'pending': sorted(view.pending),
+            'declined': sorted(view.declined), 'incidents': view.incidents, 'mana': view.mana,
+            'transit': council.transit_until(actor, known=True),
+            'commitments': [asdict(row) for row in council.commitments(actor)],
+            'units': units, 'links': links, 'evidence': visible,
+            'older_evidence': len(evidence) - len(visible),
+            'previous': (dict(previous) if previous is not None else None),
+            'unit_history': [
+                {'turn': row['turn'], 'entries': entries}
+                for row in sim.journal[-6:]
+                if (entries := [event for event in row['entries']
+                               if event['subject'] in units and event['kind'] in
+                               ('unit_move', 'unit_blocked', 'unit_shortage', 'unit_readiness',
+                                'unit_desertion', 'unit_supply_hold', 'unit_emergency_retreat',
+                                'unit_recovery', 'unit_rest_blocked')])
+            ],
+            'operations': ({**OPERATIONS, **SUPPLY_CRISIS_OPERATIONS}
+                           if any(unit.get('supply_crisis') for unit in units.values()) else OPERATIONS),
+        }
+        self._add_politics(body, actor, actions, accords)
+        self._add_profile(body, actor, view, known_nodes)
+        self._trim_history(body, keep)
+        return Context(actor, sim.turn, fingerprint(body),
+                       json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(',', ':')))

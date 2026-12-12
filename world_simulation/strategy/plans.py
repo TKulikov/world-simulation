@@ -1,0 +1,324 @@
+"""Схема и проверка стратегических планов."""
+
+from dataclasses import asdict, dataclass
+import json
+from typing import Protocol
+
+from world_simulation.core.model import integer, require
+
+
+SCHEMA = 1
+CONTEXT = 2
+MAX_HORIZON = 30
+MAX_STAGES = 8
+MAX_TEXT = 1000
+MAX_STAGE_ID = 48
+MAX_EVIDENCE = 16
+MAX_HYPOTHESES = 6
+MAX_WATCH = 8
+MAX_CONTEXT_BYTES = 7800
+HYPOTHESIS_FIELDS = ('claim', 'confidence', 'evidence')
+WATCH_FIELDS = ('resource', 'below')
+FORECAST_FIELDS = ('resource', 'at_least', 'by_turn')
+INTENT_FIELDS = ('effect', 'participants', 'means', 'constraints')
+STAGE_FIELDS = ('id', 'op', 'args', 'after', 'earliest')
+OPERATIONS = {
+    'action': ('action',), 'offer': ('action', 'amount'),
+    'move': ('unit', 'node'), 'retreat': ('unit', 'node'),
+    'stop': ('unit',), 'rest': ('unit',), 'survey': ('unit', 'link'),
+    'grant': ('request',), 'decline': ('request',), 'wait': (),
+}
+SUPPLY_CRISIS_OPERATIONS = {'hold': ('unit',), 'surrender': ('unit', 'opponent')}
+
+
+def decision_template(actor, turn, snapshot):
+    return {
+        'schema': SCHEMA, 'actor': actor, 'snapshot': snapshot,
+        'reason': 'Краткое основание решения', 'objective': 'Наблюдаемый промежуточный результат',
+        'evidence': [], 'hypotheses': [], 'review_turn': turn + 1,
+        'watch': [], 'forecast': None, 'steps': [], 'intent': None,
+    }
+
+
+PLAN_FIELDS = tuple(decision_template('', 0, ''))
+
+
+class PlanError(ValueError):
+    def __init__(self, code, path, condition):
+        super().__init__(f'{path}: {condition}')
+        self.diagnostic = {'code': code, 'path': path, 'condition': condition}
+
+
+class Paused(Exception):
+    """Фаза выбора сохранена. Исполнение можно продолжить с неё."""
+
+    def __init__(self, message, category=None):
+        super().__init__(message)
+        self.category = category
+
+
+class ProviderError(Exception):
+    def __init__(self, message, metadata=None, superseded=None):
+        super().__init__(message)
+        self.metadata = metadata or {}
+        self.superseded = superseded
+
+
+class ProviderInterrupted(ProviderError):
+    pass
+
+
+class InvalidProposal(ProviderError):
+    pass
+
+
+@dataclass(frozen=True)
+class Context:
+    actor: str
+    turn: int
+    snapshot: str
+    json: str
+
+
+@dataclass(frozen=True)
+class Reply:
+    proposal: dict
+    metadata: dict
+    superseded: dict | None = None
+    invalid: str | None = None
+
+
+class StrategicAgent(Protocol):
+    def decide(self, context: Context) -> Reply: ...
+
+
+@dataclass(frozen=True)
+class Stage:
+    id: str
+    op: str
+    args: dict
+    after: tuple[str, ...]
+    earliest: int
+
+
+@dataclass(frozen=True)
+class Plan:
+    review_turn: int
+    steps: tuple[Stage, ...]
+
+
+@dataclass(frozen=True)
+class StrategicOrder:
+    actor: str
+    stage: Stage
+
+
+@dataclass(frozen=True)
+class ActorReport:
+    turn: int
+    actor: str
+    id: str
+    source: str
+    observed: int
+    statement: str
+    confidence: int
+    status: str = 'reported'
+    fact: str | None = None
+
+    def record(self):
+        record = asdict(self)
+        if self.fact is None:
+            del record['fact']
+        return record
+
+
+def validate_reports(reports, actors, facts_for):
+    ids = set()
+    for report in reports:
+        require(report.actor in actors and integer(report.observed, 1)
+                and integer(report.turn, report.observed)
+                and all(bounded_text(value) for value in (report.id, report.source, report.statement))
+                and integer(report.confidence) and report.confidence <= 100
+                and report.status in ('reported', 'observed', 'disputed', 'refuted'),
+                'Некорректное донесение актору')
+        require(report.fact is None or isinstance(report.fact, str)
+                and report.fact in facts_for(report.actor), 'Неизвестный измеримый факт для голосования')
+        key = (report.actor, report.id)
+        require(key not in ids, 'Повторяющийся ID донесения')
+        ids.add(key)
+
+
+def bounded_text(value):
+    return isinstance(value, str) and 0 < len(value.strip()) and len(value) <= MAX_TEXT
+
+
+def check(condition, code, path, requirement):
+    if not condition:
+        raise PlanError(code, path, requirement)
+
+
+def fields(value, expected, path):
+    check(type(value) is dict, 'type', path, 'ожидается объект JSON')
+    for key in expected:
+        check(key in value, 'missing_field', f'{path}.{key}' if path != '$' else key, 'обязательное поле')
+    check(len(value) == len(expected), 'extra_field', path, f'разрешены только ключи {", ".join(expected)}')
+
+
+def array(value, limit, path):
+    check(type(value) is list, 'type', path, 'ожидается массив')
+    check(len(value) <= limit, 'length', path, f'не более {limit} элементов')
+
+
+def text(value, path, limit=MAX_TEXT):
+    check(bounded_text(value) and len(value) <= limit, 'text', path,
+          f'ожидается непустая строка длиной до {limit} символов')
+
+
+def number(value, path, minimum, maximum=None):
+    check(type(value) is int, 'type', path, 'ожидается целое число JSON')
+    condition = f'допустимое целое от {minimum} до {maximum}' if maximum is not None else f'допустимое целое >= {minimum}'
+    check(integer(value, minimum) and (maximum is None or value <= maximum), 'range', path, condition)
+
+
+def identifier(value, allowed, path, requirement, code='reference'):
+    check(type(value) is str, 'type', path, 'ожидается строковый ID')
+    check(value in allowed, code, path, requirement)
+
+
+def references(values, allowed, path, requirement, limit=MAX_EVIDENCE):
+    array(values, limit, path)
+    seen = set()
+    for i, value in enumerate(values):
+        item = f'{path}[{i}]'
+        identifier(value, allowed, item, requirement)
+        check(value not in seen, 'duplicate', item, 'ID уже указан в этом массиве')
+        seen.add(value)
+
+
+def parse_plan(proposal, context):
+    data = json.loads(context.json)
+    fields(proposal, PLAN_FIELDS, '$')
+    number(proposal['schema'], 'schema', SCHEMA, SCHEMA)
+    for key in ('actor', 'snapshot'):
+        identifier(proposal[key], (getattr(context, key),), key, f'скопируй {key} из текущего шаблона')
+    for key in ('reason', 'objective'):
+        text(proposal[key], key)
+    evidence = {row['id'] for row in data['evidence']}
+    evidence_rule = 'нужен ID из view.evidence'
+    references(proposal['evidence'], evidence, 'evidence', evidence_rule)
+    hypotheses = proposal['hypotheses']
+    array(hypotheses, MAX_HYPOTHESES, 'hypotheses')
+    for i, hypothesis in enumerate(hypotheses):
+        path = f'hypotheses[{i}]'
+        fields(hypothesis, HYPOTHESIS_FIELDS, path)
+        text(hypothesis['claim'], path + '.claim')
+        number(hypothesis['confidence'], path + '.confidence', 0, 100)
+        references(hypothesis['evidence'], evidence, path + '.evidence', evidence_rule)
+    review = proposal['review_turn']
+    number(review, 'review_turn', context.turn + 1, context.turn + MAX_HORIZON)
+    watch = proposal['watch']
+    array(watch, MAX_WATCH, 'watch')
+    resource_rule = 'нужен существующий ключ view.resources'
+    for i, condition in enumerate(watch):
+        path = f'watch[{i}]'
+        fields(condition, WATCH_FIELDS, path)
+        identifier(condition['resource'], data['resources'], path + '.resource',
+                   resource_rule + ', при пустом view.resources укажи watch=[]')
+        number(condition['below'], path + '.below', 1)
+
+    forecast = proposal['forecast']
+    if forecast is not None:
+        fields(forecast, FORECAST_FIELDS, 'forecast')
+        identifier(forecast['resource'], data['resources'], 'forecast.resource',
+                   resource_rule + ', при отсутствии обоснованного прогноза укажи null')
+        number(forecast['at_least'], 'forecast.at_least', 1)
+        number(forecast['by_turn'], 'forecast.by_turn', context.turn + 1, review)
+
+    intent = proposal['intent']
+    if intent is not None:
+        fields(intent, INTENT_FIELDS, 'intent')
+        for key in INTENT_FIELDS:
+            text(intent[key], 'intent.' + key)
+
+    steps = proposal['steps']
+    array(steps, MAX_STAGES, 'steps')
+    seen = set()
+    for i, step in enumerate(steps):
+        path = f'steps[{i}]'
+        fields(step, STAGE_FIELDS, path)
+        key, op, args = step['id'], step['op'], step['args']
+        text(key, path + '.id', MAX_STAGE_ID)
+        check(key not in seen, 'duplicate', path + '.id', 'ID этапа уже указан в плане')
+        operations = data['operations']
+        identifier(op, operations, path + '.op', 'нужен ключ из view.operations')
+        arg = path + '.args'
+        fields(args, operations[op], arg)
+        for name in operations[op]:
+            if name != 'amount':
+                text(args[name], f'{arg}.{name}')
+        references(step['after'], seen, path + '.after', 'нужен ID предшествующего этапа из steps', MAX_STAGES)
+        number(step['earliest'], path + '.earliest', context.turn, review - 1)
+        immediate = not step['after'] and step['earliest'] == context.turn
+        if 'unit' in args:
+            identifier(args['unit'], data['units'], arg + '.unit',
+                       'нужен ID своего формирования из view.units', 'mandate')
+        if op in SUPPLY_CRISIS_OPERATIONS:
+            unit = data['units'][args['unit']]
+            check(unit.get('supply_crisis') is True,
+                  'unavailable_now', arg + '.unit', 'формирование должно испытывать кризис снабжения')
+            if op == 'surrender' and immediate:
+                identifier(args['opponent'], unit['besiegers'], arg + '.opponent',
+                           'нужно указать сторону, осаждающую узел')
+        if 'node' in args:
+            unit = data['units'][args['unit']]
+            check(args['node'] in unit.get('flight_destinations', {})
+                  or any(args['node'] in edge for edge in unit['edges']),
+                  'mandate', arg + '.node', 'узел должен входить в известные edges или flight_destinations')
+        if 'link' in args:
+            identifier(args['link'], data['links'], arg + '.link',
+                       'нужен ID из view.links, доступных для разведки', 'mandate')
+        if 'action' in args:
+            identifier(args['action'], data['actions'], arg + '.action',
+                       'нужен ID действия из view.actions', 'mandate')
+            if immediate:
+                check(data['action_limits_now'][args['action']] is None, 'unavailable_now',
+                      arg + '.action', 'для немедленного действия в view.action_limits_now требуется null')
+        if op == 'offer':
+            terms = data['actions'][args['action']]
+            check(terms['kind'] in ('request', 'treaty', 'ultimatum'), 'mandate', arg + '.action',
+                  'для offer требуется действие с kind request, treaty или ultimatum')
+            number(args['amount'], arg + '.amount', 1, terms['amount'])
+        if 'request' in args:
+            identifier(args['request'], data['requests'], arg + '.request', 'нужен ID из view.requests')
+        if immediate:
+            if op == 'grant' and data['version'] >= 2:
+                request = data['requests'][args['request']]
+                resource = request['resource']
+                check(request['amount'] <= data['resources'].get(resource, 0) - data['retain'].get(resource, 0),
+                      'unavailable_now', arg + '.request',
+                      'для поставки требуется свободный остаток view.resources за вычетом view.retain')
+            if op in ('move', 'retreat'):
+                unit = data['units'][args['unit']]
+                emergency = op == 'retreat' and args['node'] in unit.get('emergency_retreat', ())
+                check(unit['target'] is None and not unit['posted'] and unit['speed'] > 0
+                      and (unit['reserve'] >= unit['upkeep'] or emergency), 'unavailable_now', arg + '.unit',
+                      'для немедленного перехода нужны target=null, posted=false, speed>0 и reserve>=upkeep')
+                if 'flight_destinations' in unit:
+                    turns = unit['flight_destinations'].get(args['node'])
+                    check(turns is not None and unit['reserve'] >= turns * unit['upkeep'],
+                          'unavailable_now', arg + '.node', 'для перелёта нужен запас на весь путь')
+                else:
+                    check(any(set(edge) == {unit['node'], args['node']} and unit['node'] != args['node']
+                              for edge in unit['edges']), 'unavailable_now', arg + '.node',
+                          'немедленное назначение должно быть соседним узлом на известном ребре')
+            if op == 'survey':
+                unit = data['units'][args['unit']]
+                check(unit['target'] is None, 'unavailable_now', arg + '.unit',
+                      'для немедленной разведки требуется target=null')
+                check(unit['node'] in data['links'][args['link']], 'unavailable_now', arg + '.link',
+                      'формирование должно быть у известного конца связи')
+            if op == 'rest':
+                check(not data['units'][args['unit']].get('recovery_remaining'),
+                      'unavailable_now', arg + '.unit', 'ещё не завершён период восстановления снабжения')
+        seen.add(key)
+    return Plan(review, tuple(Stage(**{**step, 'after': tuple(step['after'])}) for step in steps))

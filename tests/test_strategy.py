@@ -8,9 +8,11 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-from world_simulation.strategy.providers import DeepSeekAgent, MockAgent, SessionBudget, configure_strategy
+from world_simulation.strategy.deepseek import DeepSeekAgent, SessionBudget
+from world_simulation.strategy.providers import MockAgent, configure_strategy
 from world_simulation.core.persistence import read_json
-from world_simulation.strategy.controller import Paused, ReplayAgent, ReplayMismatch, decision_template
+from world_simulation.strategy.plans import Paused, decision_template
+from world_simulation.strategy.replay import ReplayAgent, ReplayMismatch
 from turns import Simulation
 
 

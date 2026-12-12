@@ -34,7 +34,9 @@ from world_simulation.forces.pockets import Pockets
 from world_simulation.economy.production import Production
 from world_simulation.forces.siege_parks import SiegeParks
 from world_simulation.forces.encounters import Contacts, SceneResolution
-from world_simulation.strategy.controller import ActorReport, Paused, ReplayMismatch, StrategicOrder, Strategy, validate_reports
+from world_simulation.strategy.plans import ActorReport, Paused, StrategicOrder, validate_reports
+from world_simulation.strategy.replay import ReplayMismatch
+from world_simulation.strategy.controller import Strategy
 
 
 def parse_split(**record) -> Split:

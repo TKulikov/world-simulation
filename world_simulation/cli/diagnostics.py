@@ -4,7 +4,8 @@ from collections import Counter
 import json
 
 from world_simulation.core.model import require
-from world_simulation.strategy.controller import bounded_text, recovered_after_retry
+from world_simulation.strategy.plans import bounded_text
+from world_simulation.strategy.replay import recovered_after_retry
 
 
 def strategy_report(simulation, notes):

@@ -8,11 +8,13 @@ from copy import deepcopy
 from datetime import date
 from pathlib import Path
 
-from world_simulation.core.model import integer, require
-from world_simulation.strategy.providers import LocalAgent, configure_strategy
 from world_simulation.cli.diagnostics import strategy_report, text_report
+from world_simulation.core.model import integer, require
 from world_simulation.core.persistence import read_json, save_json
-from world_simulation.strategy.controller import Paused, ReplayAgent, decision_template
+from world_simulation.strategy.local import LocalAgent
+from world_simulation.strategy.plans import Paused, decision_template
+from world_simulation.strategy.providers import configure_strategy
+from world_simulation.strategy.replay import ReplayAgent
 
 
 def run_cli(simulation_model) -> int:

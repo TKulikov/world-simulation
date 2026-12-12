@@ -1,0 +1,119 @@
+from dataclasses import asdict, replace
+import json
+from typing import TYPE_CHECKING
+
+from world_simulation.actors.choices import Action, Choice, Station
+from world_simulation.forces.records import UnitOrder
+from world_simulation.strategy.plans import SUPPLY_CRISIS_OPERATIONS
+
+if TYPE_CHECKING:
+    from world_simulation.strategy.controller import Strategy
+
+
+class PlanExecution:
+    def __init__(self, strategy: "Strategy"):
+        self.strategy = strategy
+
+    def execute(self, order):
+        strategy = self.strategy
+        actor, stage = order.actor, order.stage
+        sim = strategy.simulation
+        council = sim.council
+        view = council.actor_view(actor)
+        args, op = stage.args, stage.op
+        status = 'done'
+        if op in ('action', 'offer'):
+            action = next((a for a in view.actions if a.id == args['action']), None)
+            if action is not None and op == 'offer':
+                action = replace(action, amount=args['amount'])
+            if action is None or not council.execute(actor, Choice(action.kind, 'этап стратегического плана', action=action)):
+                status = 'failed'
+            elif ((actor, action.id) in council.projects
+                  or action.kind == 'domain' and council.domains[actor].pending is not None):
+                status = 'project'
+            elif action.kind == 'deploy':
+                status = 'moving'
+            elif action.kind == 'survey':
+                status = 'survey'
+        elif op in ('grant', 'decline'):
+            record = strategy.records[strategy.plans[actor]['record']]
+            request = json.loads(record['context'][3])['requests'][args['request']]
+            current = next((item for item in view.requests if asdict(item) == request), None)
+            if current is None or (op == 'grant' and current.amount >
+                    view.resources[current.resource] - view.retained.get(current.resource, 0)):
+                status = 'failed'
+            elif not council.execute(actor, Choice(op, 'ответ по плану', request=current)):
+                status = 'failed'
+        elif op == 'survey':
+            station = next((item for item in view.stationed if item.unit == args['unit']), None)
+            if (station is None or args['link'] not in sim.surveys.available(actor)
+                    or station.node not in sim.surveys.links[args['link']]):
+                status = 'failed'
+            else:
+                action = Action(stage.id, 'survey', args['link'], 1, {}, station=Station(station.unit, station.node))
+                applied = council.execute(actor, Choice('survey', 'этап стратегического плана', action=action))
+                status = 'survey' if applied else 'failed'
+        elif op != 'wait':
+            unit = args['unit']
+            destination = args.get('node')
+            commanded = strategy.briefing.commanded_units(actor).get(unit)
+            known = commanded is not None and (
+                op in ('stop', 'rest') or (unit, destination) in view.deployable
+                or op in SUPPLY_CRISIS_OPERATIONS and sim.units.supply_crises.active(commanded)
+                or op == 'retreat' and sim.units.supply_crises.allows_withdrawal(unit, destination))
+            target = sim.units.forms[unit].node if known and op == 'surrender' else destination
+            if (not known or any(row.turn == sim.turn and row.unit == unit for row in sim.units.orders)
+                    or not sim.units.issue(unit, UnitOrder(sim.turn, actor, unit, op, target,
+                                                         opponent=args.get('opponent')), sim.note)):
+                status = 'failed'
+            elif destination is not None:
+                status = 'moving'
+            elif op == 'rest':
+                strategy.rested.add(unit)
+        strategy.plans[actor]['status'][stage.id] = status
+        sim.note('actor_stage', actor, 'Этап плана', stage=stage.id, operation=op, status=status,
+                 **({'decision': strategy.plans[actor]['record']} if strategy.context_version >= 2 else {}))
+        return status != 'failed'
+
+    def finish(self):
+        strategy = self.strategy
+        sim = strategy.simulation
+        for actor, plan in strategy.plans.items():
+            if not plan['accepted']:
+                continue
+            proposal = strategy.records[plan['record']]['proposal']
+            for stage in proposal['steps']:
+                status = plan['status'][stage['id']]
+                args = stage['args']
+                if status == 'project' and (actor, args['action']) not in sim.council.projects:
+                    domain = sim.council.domains.get(actor)
+                    if (domain and domain.pending
+                            and domain.pending['action'] == args['action']):
+                        continue
+                    self.finish_stage(actor, plan, stage, 'done')
+                if status == 'survey':
+                    link = args.get('link')
+                    if link is None:
+                        link = next(action.resource for action in sim.council.actions[actor]
+                                    if action.id == args['action'])
+                    if (actor, link) in sim.surveys.findings:
+                        self.finish_stage(actor, plan, stage, 'done')
+                if status != 'moving':
+                    continue
+                if stage['op'] == 'action':
+                    action = next(action for action in sim.council.actions[actor] if action.id == args['action'])
+                    key, destination = action.resource, action.target
+                else:
+                    key, destination = args['unit'], args['node']
+                unit = strategy.briefing.commanded_units(actor).get(key)
+                if unit is not None and unit.target == destination:
+                    continue
+                arrived = unit is not None and unit.target is None and sim.units.forms[key].node == destination
+                self.finish_stage(actor, plan, stage, 'done' if arrived else 'failed')
+
+    def finish_stage(self, actor, plan, stage, status):
+        strategy = self.strategy
+        plan['status'][stage['id']] = status
+        if strategy.context_version >= 2:
+            strategy.simulation.note('actor_stage_result', actor, 'Итог этапа плана',
+                                 decision=plan['record'], stage=stage['id'], operation=stage['op'], status=status)
