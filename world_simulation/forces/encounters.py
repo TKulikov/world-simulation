@@ -1,10 +1,10 @@
 """Местные споры двух согласованных сторон в общем календаре."""
 
 from dataclasses import dataclass, field
-from world_simulation.core.model import COMBAT_SCALE, combat_points, combat_rating, combat_value
-
-from world_simulation.world.records import Condition
 from random import Random
+
+from world_simulation.core.model import COMBAT_SCALE, combat_points, combat_rating, combat_value
+from world_simulation.world.records import Condition
 
 
 @dataclass(frozen=True)

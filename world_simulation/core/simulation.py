@@ -14,7 +14,8 @@ from world_simulation.actors.council import Council
 from world_simulation.economy.depot_supply import DepotSupply
 from world_simulation.core.dispatcher import Commitment, MessageQueue, OrderBudget, PlannedOrder, order_id, record_id
 from world_simulation.transport.paths import known_paths
-from world_simulation.forces.formations import UnitOrder, Units
+from world_simulation.forces.records import UnitOrder
+from world_simulation.forces.formations import Units
 from world_simulation.forces.fortifications import Fortifications
 from world_simulation.economy.harvests import GrainHarvests
 from world_simulation.world.records import Intervention, KitOrder

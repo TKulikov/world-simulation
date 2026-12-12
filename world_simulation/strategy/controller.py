@@ -10,7 +10,7 @@ from world_simulation.politics.accords import ACCORD_ACTIONS
 from world_simulation.politics.allegiances import POLITICAL_ACTIONS
 from world_simulation.politics.devastation import DEVASTATION_ACTIONS
 from world_simulation.core.dispatcher import PlannedOrder, order_id, record_id
-from world_simulation.forces.formations import UnitOrder
+from world_simulation.forces.records import UnitOrder
 from world_simulation.core.model import integer, require
 from world_simulation.core.persistence import fingerprint
 

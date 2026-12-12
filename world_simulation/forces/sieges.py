@@ -2,8 +2,8 @@
 
 from dataclasses import asdict, dataclass, field, replace
 
-from world_simulation.forces.battles import OCCUPATION
 from world_simulation.core.model import combat_points, combat_value, integer, named_records, require
+from world_simulation.forces.battles import OCCUPATION
 
 
 @dataclass(frozen=True)
