@@ -61,6 +61,8 @@ class SimulationCheckpoint:
             'scenario': deepcopy(sim.scenario), 'turn': sim.turn, 'state': self.snapshot(),
             'queue': [list(entry) for entry in sorted(sim.queue)], 'serial': sim.messages.serial,
             'journal': deepcopy(sim.journal),
+            **({'legacy_contacts_through': min(len(sim.journal), sim.contacts.legacy_through)}
+               if sim.journal and sim.contacts is not None and sim.contacts.legacy_through else {}),
             **({'strategy': deepcopy(sim.strategy.snapshot())} if sim.strategy.enabled else {}),
             **({'planning': deepcopy(sim.current)} if sim.strategy.paused else {}),
             **({'pending_days': sim.pending_days} if sim.pending_days else {}),

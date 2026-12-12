@@ -13,6 +13,9 @@ class Movement:
     def __init__(self, roster: "Units"):
         self.roster = roster
 
+    def speed(self, key):
+        return self.roster.troops.speed(self.roster.forms[key], self.roster.units[key])
+
     def air_distances(self, node):
         roster = self.roster
         if node not in roster.distances:

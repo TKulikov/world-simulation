@@ -9,7 +9,7 @@ from pathlib import Path
 from world_simulation.core.model import require
 
 
-VERSION = 2
+VERSION = 3
 
 
 def fingerprint(data: dict) -> str:
@@ -23,13 +23,13 @@ def checkpoint(payload: dict) -> dict:
 
 
 def read_checkpoint(document: dict) -> dict:
-    if document.get('version') != VERSION:
+    if type(document.get('version')) is not int or document['version'] not in (2, VERSION):
         raise ValueError('Неподдерживаемая версия сохранения')
     data = {key: value for key, value in document.items() if key != 'checksum'}
     if document.get('checksum') != fingerprint(data):
         raise ValueError('Нарушена целостность сохранения')
     expected = {'version', 'scenario', 'turn', 'state', 'queue', 'serial', 'journal'}
-    if not expected <= data.keys() <= expected | {'strategy', 'planning', 'pending_days'}:
+    if not expected <= data.keys() <= expected | {'strategy', 'planning', 'pending_days', 'legacy_contacts_through'}:
         raise ValueError('Неполная контрольная точка')
     return data
 

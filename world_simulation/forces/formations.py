@@ -24,6 +24,8 @@ class Units:
         self.organization = UnitOrganization(self)
         self.simulation = simulation
         self.contacts = simulation.contacts
+        self.contacts.units = self
+        self.troops = self.contacts.troops
         self.forms = self.contacts.formations
         self.units = named_records(data, 'units', Unit)
         self.supply_crises = SupplyCrises(self, data)
@@ -36,6 +38,8 @@ class Units:
         self.sieges = Sieges(self)
         self.origin = {key: self.forms[key].owner for key in self.units if key in self.forms}
         for key, unit in self.units.items():
+            if 'readiness' not in data['units'][key] and key in self.forms:
+                unit.readiness = self.forms[key].combat
             require(key in self.forms and self.forms[key].scale == 'ordinary'
                     and self.validate_unit(unit) and unit.readiness <= self.forms[key].combat
                     and unit.edge is None and unit.target is None and unit.progress == 0 and not unit.retreating
@@ -119,6 +123,11 @@ class Units:
     def restore(self, state):
         units = named_records(state, 'units', Unit)
         forms = named_records(state, 'formations', Formation)
+        for key, form in forms.items():
+            require(form.scale in ('ordinary', 'unknown', 'exceptional') and form.node in self.simulation.nodes
+                    and integer(form.control) and (key not in units or form.scale == 'ordinary'),
+                    'Некорректное состояние формирования в сохранении')
+            forms[key] = self.troops.prepare(key, form, saved=True)
         marches = named_records(state, 'marches', LocalMarch) if 'marches' in state else {}
         require(units.keys() <= forms.keys() and all(self.validate_unit(unit)
                     and combat_rating(forms[key].combat) and unit.readiness <= forms[key].combat
@@ -145,9 +154,9 @@ class Units:
                     'Некорректный маршрут формирования в сохранении')
         self.units = units
         self.marches = marches
-        self.reinforcements.restore(state)
         self.forms.clear()
         self.forms.update(forms)
+        self.reinforcements.restore(state)
         if 'assaults' in state:
             self.battles.restore(state)
 

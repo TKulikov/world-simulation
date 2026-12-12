@@ -13,7 +13,7 @@ class Unit:
     speed: int
     reserve: int
     capacity: int
-    readiness: int | float
+    readiness: int | float | None = None
     upkeep: int = 1
     routes: list[str] = field(default_factory=list)
     edge: str | None = None
@@ -33,11 +33,12 @@ class UnitOrder:
     unit: str
     action: str
     target: str | None = None
-    share: dict[str, int | float] | None = None
+    share: dict[str, int | float | dict[str, int]] | None = None
     via: list[str] | None = None
     opponent: str | None = None
     committed: bool = False
     when: dict[str, bool] | None = None
+    troop: str | None = None
 
     def record(self):
         fields = asdict(self)
@@ -49,6 +50,8 @@ class UnitOrder:
             del fields['committed']
         if self.when is None:
             del fields['when']
+        if self.troop is None:
+            del fields['troop']
         return fields
 
 
@@ -75,6 +78,19 @@ class ReinforcementTransfer:
     owner: str
     started: int
     due: int
+    troop: str | None = None
+    people: int | None = None
+
+
+@dataclass(frozen=True)
+class TroopSource:
+    actor: str
+    store: str
+    cost: int
+    amount: int
+    authorized: list[str] = field(default_factory=list)
+    origin: str | None = None
+    speed: int = 1
 
 
 @dataclass(frozen=True)
@@ -82,5 +98,5 @@ class ReinforcementSite:
     store: str
     cost: int
     amount: int | float
-    max_combat: int | float
+    max_combat: int | float | None
     recruitment: Recruitment | None = None

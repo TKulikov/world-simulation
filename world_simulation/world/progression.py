@@ -90,7 +90,7 @@ class CrisisProgression:
         world = self.world
         units = world.council.units
         return next((key for key, unit in sorted(units.units.items())
-                     if unit.target is None and units.forms[key].owner == crisis.subject
+                     if unit.target is None and units.forms[key].troops and units.forms[key].owner == crisis.subject
                      and units.forms[key].node == crisis.node), None)
 
     def step(self, turn, note, lose_inventory):

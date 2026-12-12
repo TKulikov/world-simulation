@@ -41,11 +41,14 @@ class UnitCommands:
             if order.action == 'reinforce':
                 require(isinstance(order.target, str) and order.target in roster.reinforcement_sites
                         and order.share is None, 'Приказу на пополнение нужен объявленный пункт пополнения')
+            else:
+                require(order.troop is None, 'Поле troop предназначено для пополнения')
             if order.action == 'cancel_reinforcement':
                 require(order.target is None and order.share is None,
                         'Для отмены подвоза пополнения не нужна цель или доля')
             if order.action == 'hold':
                 require(order.target is None and order.share is None, 'Для удержания позиции не нужна цель')
+            require(order.action == 'split' or order.share is None, 'Доля share задаётся только при делении')
             require(type(order.committed) is bool and (not order.committed or order.action == 'attack')
                     and (isinstance(order.opponent, str) and order.opponent in actors
                          and order.opponent != owners[order.unit] if order.action in ('attack', 'besiege', 'surrender')
@@ -63,8 +66,11 @@ class UnitCommands:
             if order.action == 'split':
                 require(isinstance(order.target, str) and order.target and order.target not in owners
                         and isinstance(order.share, dict)
-                        and set(order.share) == {'control', 'combat', 'reserve', 'capacity', 'readiness', 'upkeep'}
-                        and all((combat_rating(value) if name in ('combat', 'readiness') else integer(value))
+                        and set(order.share) - {'combat', 'troops'} ==
+                        {'control', 'reserve', 'capacity', 'readiness', 'upkeep'}
+                        and ('combat' in order.share or 'troops' in order.share)
+                        and all((roster.troops.valid_counts(value) if name == 'troops' else
+                                 combat_rating(value) if name in ('combat', 'readiness') else integer(value))
                                 for name, value in order.share.items()),
                         'Некорректное деление формирования')
                 owners[order.target] = order.authority
@@ -103,6 +109,8 @@ class UnitCommands:
             roster.marches.pop(key, None)
             roster.battles.cancel(key)
             return True
+        if not form.troops and order.action not in ('reinforce', 'merge'):
+            return False
         if order.action == 'hold':
             if unit.target is not None or not roster.supply_crises.active(unit):
                 return False
@@ -230,6 +238,8 @@ class UnitCommands:
         else:
             message = 'Приказ формирования принят' if applied else 'Приказ формирования отклонён'
         note('unit_order', order.unit, message, action=order.action, applied=applied, target=order.target,
+             **({'share': order.record()['share']} if order.action == 'split'
+                and order.turn > roster.contacts.legacy_through else {}),
              **({'via': order.via} if order.via is not None else {}),
              **({'opponent': order.opponent} if order.opponent is not None else {}),
              **({'committed': order.committed} if order.action == 'attack' else {}),

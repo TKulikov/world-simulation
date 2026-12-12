@@ -9,7 +9,7 @@ OCCUPATION = 'военный контроль'
 
 
 def combat_loss(engaged, own, enemy, side, winner):
-    if not enemy:
+    if not engaged or not enemy:
         return 0
     rate = 30 if winner is None else 20 if winner == side else 40
     divisor = (own + enemy) * 100
@@ -116,33 +116,24 @@ class Battles:
                 position_record['siege_reduction'] = combat_value(reduction)
             if winner is not None:
                 contacts.claims.setdefault(node, {})[OCCUPATION] = winner
-            losses = {}
+            losses = contacts.casualties(sides, engaged, effective, winner)
             for side, keys in sides.items():
                 for key in keys:
                     unit = self.units.units[key]
                     form = self.units.forms[key]
                     assault = self.assaults.get(key)
-                    opposing_side = opponent if side == owner else owner
-                    loss = combat_loss(engaged[key], effective[side], effective[opposing_side], side, winner)
-                    if loss:
-                        form = replace(form, combat=combat_value(combat_points(form.combat) - loss))
-                        self.units.forms[key] = form
-                        losses[key] = combat_value(loss)
-                        unit.readiness = min(unit.readiness, form.combat)
-                        if side != owner and not unit.readiness and assault is not None:
-                            self.cancel(key)
+                    if side != owner and not unit.readiness and assault is not None:
+                        self.cancel(key)
                     if side == owner:
                         if winner == owner:
                             self.units.forms[key] = replace(form, node=node)
                             note('unit_move', key, 'Формирование заняло узел', node=node)
                         if winner == owner or not assault.committed or not unit.readiness:
                             self.cancel(key)
-                    commander = self.units.simulation.allegiances.commander(key, side)
-                    note('battle_report', commander, 'Получен исход боя за узел', unit=key, node=node,
-                         winner=winner, combat=form.combat, combat_lost=losses.get(key, 0),
-                         readiness=unit.readiness, continuing=key in self.assaults, **position_record)
+                    contacts.report(key, winner, losses, note, kind='battle_report', text='Получен исход боя за узел',
+                                    node=node, continuing=key in self.assaults, **position_record)
             note('battle', node, 'Бой за узел' if defenders else 'Узел занят без боя',
-                 turn=turn, sides=sides, rolls=rolls, winner=winner, combat_losses=losses,
+                 turn=turn, sides=sides, rolls=rolls, winner=winner, **losses,
                  strength={side: combat_value(points) for side, points in strength.items()},
                  scores={side: combat_value(points) for side, points in scores.items()}, **position_record)
 

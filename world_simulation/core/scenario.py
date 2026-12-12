@@ -62,7 +62,7 @@ class ScenarioLoader:
                     'actor_reports', 'splits', 'politics', 'political_events', 'government_profiles',
                     'council_mandate', 'house_governance', 'ground_supply_anchors',
                     'siege_parks', 'fortification_repairs', 'reinforcement_sites', 'production_sites',
-                    'depot_replenishment', 'supply_crises'}
+                    'depot_replenishment', 'supply_crises', 'troop_types', 'troop_scale'}
         require(isinstance(scenario, dict), 'Сценарий должен быть объектом JSON')
         require(required <= scenario.keys(), f'В сценарии отсутствуют поля: {sorted(required - scenario.keys())}')
         require(scenario.keys() <= required | optional,
@@ -133,7 +133,8 @@ class ScenarioLoader:
 
     def _map_and_units(self, scenario: dict, owners: set[str]) -> None:
         sim = self.sim
-        contact_fields = {'formations', 'contacts', 'posts', 'seed', 'scene_resolutions', 'units', 'unit_orders'} & scenario.keys()
+        contact_fields = {'formations', 'contacts', 'posts', 'seed', 'scene_resolutions',
+                          'units', 'unit_orders', 'troop_types', 'troop_scale'} & scenario.keys()
         require(not contact_fields or (sim.version == 2 and {'formations', 'seed'} <= contact_fields),
                 'Столкновения требуют версии 2, formations и seed')
         sim.scales = Scales(scenario, sim.nodes)

@@ -1,9 +1,9 @@
 """Сценарные последствия длительного дефицита у формирований."""
 
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 
 from world_simulation.core.model import (
-    combat_points, combat_rating, combat_value, integer, named_records, require,
+    combat_points, combat_rating, integer, named_records, require,
 )
 from world_simulation.forces.battles import OCCUPATION
 
@@ -50,8 +50,9 @@ class SupplyCrises:
             return []
         node = self.units.forms[key].node
         roads = self.units.simulation.edges.values()
+        speed = self.units.movement.speed(key)
         return [target for target in self.rules[unit.profile].withdraw_to if target != node
-                and any(node in edge.nodes and target in edge.nodes and edge.cost <= unit.speed
+                and any(node in edge.nodes and target in edge.nodes and edge.cost <= speed
                         for edge in roads)]
 
     def allows_withdrawal(self, key, target):
@@ -76,11 +77,12 @@ class SupplyCrises:
             remaining = combat_points(form.combat)
             lost = min(remaining, combat_points(rule.desertion_combat))
             if lost:
-                form = replace(form, combat=combat_value(remaining - lost))
-                self.units.forms[key] = form
-                unit.readiness = min(unit.readiness, form.combat)
+                number = self.units.troops.engaged(form, lost)
+                people, change = self.units.contacts.lose_people(key, number, desertion=True)
+                form = self.units.forms[key]
                 note('unit_desertion', key, 'Дезертирство из-за длительной нехватки снабжения',
-                     node=form.node, owner=form.owner, streak=streak, lost=combat_value(lost),
+                     node=form.node, owner=form.owner, streak=streak, lost=change, troop_losses=people,
+                     branch_losses=self.units.troops.by_branch(people), headcount=sum(form.troops.values()),
                      combat=form.combat, readiness=unit.readiness)
         if streak == rule.decision_after:
             commander = self.units.simulation.allegiances.commander(key, form.owner)

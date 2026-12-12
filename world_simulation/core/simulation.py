@@ -134,6 +134,9 @@ class Simulation:
             self.contacts.step(self.turn, self.note,
                                {node for node, scale in self.scales.focus.items() if scale == 'pf2e'},
                                occupied)
+            self.contacts.balance.record(self.current)
+            if not self.contacts.balance.matches():
+                raise RuntimeError('Нарушен баланс численности или штата формирований')
         self._finish_operations()
         if self.pockets is not None:
             self.pockets.advance(self.note)
@@ -200,7 +203,8 @@ class Simulation:
         return self.inventory.inventory_totals()
 
     def balance_ok(self) -> bool:
-        return self.inventory.balance_ok()
+        return self.inventory.balance_ok() and (
+            self.contacts is None or self.contacts.balance.matches())
 
     def snapshot(self) -> dict:
         return self.checkpoints.snapshot()

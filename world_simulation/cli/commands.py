@@ -17,6 +17,17 @@ from world_simulation.strategy.providers import configure_strategy
 from world_simulation.strategy.replay import ReplayAgent
 
 
+def formation_detail(event):
+    kind = event['kind']
+    if kind == 'unit_move':
+        return event['node']
+    if kind in ('battle_report', 'contact_report', 'unit_desertion') and event.get('troop_losses'):
+        losses = ', '.join(f"{name} −{count}" for name, count in event['troop_losses'].items())
+        unit = f"{event['unit']} · " if 'unit' in event else ''
+        return f"{unit}{losses} · в строю {event['headcount']} · сила {event['combat']}"
+    return ''
+
+
 def run_cli(simulation_model) -> int:
     parser = argparse.ArgumentParser(description='Пошаговая симуляция по сценарию')
     commands = parser.add_subparsers(dest='command', required=True)
@@ -112,6 +123,8 @@ def run_cli(simulation_model) -> int:
         if args.replay:
             recorded = simulation_model.restore(read_json(args.replay)).strategy
             require(recorded.enabled, 'В сохранении отсутствуют стратегические решения')
+            if simulation.contacts is not None and recorded.simulation.contacts is not None:
+                simulation.contacts.legacy_through = recorded.simulation.contacts.legacy_through
             replay = ReplayAgent(recorded.records.values())
             actors = (simulation.strategy.actors if simulation.strategy.paused
                       else recorded.actors & simulation.council.resources.keys())
@@ -189,6 +202,6 @@ def run_cli(simulation_model) -> int:
     for entry in simulation.journal[played:]:
         print(f"Ход {entry['turn']} · {entry['start']} — {entry['end']}")
         for action in entry['entries']:
-            position = f" · {action['node']}" if action['kind'] == 'unit_move' else ''
-            print(f"  {action['subject']} · {action['text']}{position}")
+            line = [action['subject'], action['text'], formation_detail(action)]
+            print('  ' + ' · '.join(part for part in line if part))
     return 0

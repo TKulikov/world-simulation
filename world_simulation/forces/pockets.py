@@ -51,7 +51,7 @@ class Pockets:
         sim = self.sim
         units = sim.units
         ground = {key: units.forms[key].node for key, unit in units.units.items()
-                  if unit.mobility == 'ground' and units.forms[key].owner == actor}
+                  if unit.mobility == 'ground' and units.forms[key].owner == actor and units.forms[key].troops}
         if not ground:
             return
         roads = {edge for key, route in sim.routes.items() if units.route_allowed(key, actor)

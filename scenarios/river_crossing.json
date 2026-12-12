@@ -39,9 +39,14 @@
     "west": {"provenance": "example", "resources": {}, "goals": [], "actions": []},
     "east": {"provenance": "example", "resources": {}, "goals": [], "actions": []}
   },
+  "troop_scale": 100,
+  "troop_types": {
+    "стражники": {"branch": "пехота", "quality": 100, "speed": 1, "exposure": 2},
+    "лучники": {"branch": "стрелки", "quality": 125, "speed": 1}
+  },
   "formations": {
-    "west_patrol": {"owner": "west", "node": "западный берег", "control": 2, "combat": 2, "scale": "ordinary", "provenance": "example"},
-    "east_guard": {"owner": "east", "node": "восточный берег", "control": 2, "combat": 2, "scale": "ordinary", "provenance": "example"}
+    "west_patrol": {"owner": "west", "node": "западный берег", "control": 2, "troops": {"стражники": 150, "лучники": 40}, "scale": "ordinary", "provenance": "example"},
+    "east_guard": {"owner": "east", "node": "восточный берег", "control": 2, "troops": {"стражники": 200}, "scale": "ordinary", "provenance": "example"}
   },
   "units": {
     "west_patrol": {"role": "дозор", "profile": "гарнизон", "speed": 1, "reserve": 6, "capacity": 6, "readiness": 2, "routes": ["речной тракт"]},

@@ -1,4 +1,4 @@
-"""Проверка сохранения и восстановление состояния без повторного расчёта ходов версии 2."""
+"""Проверка сохранения и восстановление состояния без повторного расчёта ходов."""
 
 from __future__ import annotations
 
@@ -8,7 +8,9 @@ from typing import TYPE_CHECKING
 from world_simulation.core.model import integer, named_records, require
 from world_simulation.core.persistence import read_checkpoint
 from world_simulation.economy.records import Debt, Depot, Reservation, Store
+from world_simulation.forces.legacy import upgrade_formations
 from world_simulation.politics.splits import parse_split
+from world_simulation.strategy.plans import CONTEXT
 from world_simulation.transport.records import Caravan, Evacuation
 
 if TYPE_CHECKING:
@@ -24,6 +26,10 @@ class CheckpointReader:
             turn = document['turn']
             require(integer(turn), 'Неверный номер хода в сохранении версии 1')
             simulation = self.factory(document['scenario'])
+            if simulation.contacts is not None:
+                document = deepcopy(document)
+                upgrade_formations(simulation, document)
+                simulation.contacts.legacy_through = turn
             simulation.run(turn)
             require(document['state'] == simulation.snapshot() and document['journal'] == simulation.journal,
                     'Сохранение версии 1 создано с несовместимыми правилами')
@@ -57,11 +63,22 @@ class CheckpointReader:
         self._communications(simulation, data, completed)
         self._actors(simulation, state)
         self._world(simulation, state, completed)
+        if data['version'] == 2 and simulation.contacts is not None:
+            upgrade_formations(simulation, data)
+            simulation.contacts.legacy_through = completed
+        elif 'legacy_contacts_through' in data:
+            require(simulation.contacts is not None and integer(data['legacy_contacts_through'], 1)
+                    and data['legacy_contacts_through'] <= completed, 'Некорректная граница старых столкновений')
+            simulation.contacts.legacy_through = data['legacy_contacts_through']
         self._forces(simulation, data)
         require(simulation.balance_ok(), 'Контрольная точка нарушает баланс ресурсов')
         simulation.journal = data['journal']
         if 'strategy' in data:
             simulation.strategy.restore(data['strategy'])
+            if data['version'] == 2 and simulation.contacts is not None and simulation.strategy.context_version == 2:
+                # Открытый ручной выбор тоже требует прежнего снимка до конца своего хода.
+                simulation.strategy.context_v2_through = simulation.turn
+                simulation.strategy.context_version = CONTEXT
         require(planning == (simulation.strategy.waiting is not None),
                 'Ожидающий выбор не соответствует стратегической фазе')
         if planning:
@@ -199,6 +216,9 @@ class CheckpointReader:
             simulation.units.restore(state['units'])
         if simulation.contacts is not None:
             simulation.contacts.restore(state['contacts'], require)
+            simulation.contacts.balance.restore(data['journal'])
+            require(simulation.contacts.balance.matches(),
+                    'Нарушен баланс численности или штата формирований')
             if 'pending' not in state['contacts']:
                 for record in data['journal']:
                     for event in record['entries']:

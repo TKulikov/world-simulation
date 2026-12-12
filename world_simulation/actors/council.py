@@ -156,7 +156,7 @@ class Council:
                     self.energy.known_mana(actor) if self.energy is not None else {},
                     self.units.known_moves(actor) if self.units is not None else frozenset(),
                     frozenset(Station(key, form.node) for key, form in self.units.forms.items()
-                              if key in self.units.units and form.owner == actor
+                              if key in self.units.units and form.owner == actor and form.troops
                               and self.units.units[key].target is None) if self.units is not None else frozenset(),
                     self.survey.available(actor) if self.survey is not None else frozenset(),
                     frozenset((terms.recipient if terms.sender == actor else terms.sender, terms.resource)

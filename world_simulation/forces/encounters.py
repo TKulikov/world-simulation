@@ -1,9 +1,11 @@
 """Местные споры двух согласованных сторон в общем календаре."""
 
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from random import Random
 
-from world_simulation.core.model import COMBAT_SCALE, combat_points, combat_rating, combat_value
+from world_simulation.core.model import COMBAT_SCALE, combat_points, combat_value
+from world_simulation.forces.battles import combat_loss
+from world_simulation.forces.troops import TroopBalance, Troops
 from world_simulation.world.records import Condition
 
 
@@ -12,10 +14,12 @@ class Formation:
     owner: str
     node: str
     control: int
-    combat: int | float
     scale: str
     provenance: str
+    combat: int | float | None = None
     card: dict | None = None
+    troops: dict[str, int] | None = None
+    branch_limits: dict[str, int] | None = None
 
 
 @dataclass(frozen=True)
@@ -48,6 +52,8 @@ class Contacts:
         seed = data['seed']
         require(type(seed) is int, 'seed: требуется целое число')
         self.rng = Random(seed)
+        self.legacy_through = 0
+        self.troops = Troops(data)
         self.formations = named_records(data, 'formations', Formation)
         self.posts = named_records(data, 'posts', Post) if 'posts' in data else {}
         self.holders: dict[str, str] = {}
@@ -61,11 +67,16 @@ class Contacts:
         self.conditions = []
         self.events = [Contact(**entry) for entry in data.get('contacts', [])]
         for key, formation in self.formations.items():
+            for name in ('troops', 'branch_limits', 'combat'):
+                require(name not in data['formations'][key] or getattr(formation, name) is not None,
+                        f'{key}: {name} не может быть null')
             require(formation.owner in owners and formation.node in nodes
-                    and integer(formation.control) and combat_rating(formation.combat) and formation.combat <= 3
+                    and integer(formation.control)
                     and formation.scale in ('ordinary', 'exceptional', 'unknown')
                     and formation.provenance in ('canon', 'hypothesis', 'example'),
                     f'{key}: проверьте владельца, узел, масштаб и показатели формирования')
+            self.formations[key] = self.troops.prepare(key, formation)
+        self.balance = TroopBalance(self.troops, self.formations)
         for key, post in self.posts.items():
             require(post.owner in owners and post.node in nodes and isinstance(post.roster, list)
                     and bool(post.roster) and len(set(post.roster)) == len(post.roster)
@@ -114,7 +125,8 @@ class Contacts:
         roster = self.posts[key].roster
         offset = roster.index(self.holders[key]) + 1
         occupied = set(self.holders.values())
-        return next((group for group in roster[offset:] + roster[:offset] if group not in occupied), None)
+        return next((group for group in roster[offset:] + roster[:offset] if group not in occupied
+                     and self.present(group, self.posts[key].node)), None)
 
     def rotatable_posts(self, owner: str) -> frozenset[str]:
         return frozenset(key for key, post in self.posts.items() if post.owner == owner and self.relief(key))
@@ -180,13 +192,48 @@ class Contacts:
     def present(self, key, node):
         unit = self.units.units.get(key) if self.units is not None else None
         return (key in self.formations and self.formations[key].node == node
-                and (unit is None or unit.mobility != 'flight' or unit.target is None))
+                and (self.formations[key].scale != 'ordinary' or bool(self.formations[key].troops))
+                and (unit is None or unit.target is None))
 
     def roll(self, strength):
         rolls = {owner: self.rng.randint(1, 6) for owner in sorted(strength)}
         scores = {owner: strength[owner] + rolls[owner] * COMBAT_SCALE for owner in strength}
         first, second = sorted(scores, key=scores.get, reverse=True)
         return rolls, scores, first if scores[first] > scores[second] else None
+
+    def lose_people(self, key, number, *, desertion=False):
+        form = self.formations[key]
+        after, lost = self.troops.losses(form, number, desertion=desertion)
+        self.formations[key] = after
+        if self.units is not None and key in self.units.units:
+            unit = self.units.units[key]
+            unit.readiness = min(unit.readiness, after.combat)
+        return lost, combat_value(combat_points(form.combat) - combat_points(after.combat))
+
+    def casualties(self, sides, engaged, strength, winner):
+        """Все потери считаются по силам сторон до столкновения."""
+        combat, troops, branches = {}, {}, {}
+        for side, keys in sides.items():
+            enemy = next(value for owner, value in strength.items() if owner != side)
+            for key in keys:
+                people = self.troops.engaged(self.formations[key], engaged[key])
+                number = combat_loss(people, strength[side], enemy, side, winner)
+                if number:
+                    troops[key], combat[key] = self.lose_people(key, number)
+                    branches[key] = self.troops.by_branch(troops[key])
+        return dict(combat_losses=combat, troop_losses=troops, branch_losses=branches)
+
+    def report(self, key, winner, losses, note, *, kind, text, **details):
+        """Донесение командиру содержит только состав его формирования."""
+        form = self.formations[key]
+        commander = form.owner
+        if self.units is not None and key in self.units.units:
+            commander = self.units.simulation.allegiances.commander(key, form.owner)
+            details['readiness'] = self.units.units[key].readiness
+        note(kind, commander, text, unit=key, winner=winner, combat=form.combat,
+             combat_lost=losses['combat_losses'].get(key, 0), headcount=sum(form.troops.values()),
+             troop_losses=losses['troop_losses'].get(key, {}),
+             branch_losses=losses['branch_losses'].get(key, {}), **details)
 
     def resolve(self, contact, occupied, note, track_pending=True):
         participants = {key for groups in contact.sides.values() for key in groups}
@@ -203,12 +250,16 @@ class Contacts:
         eligible = {owner: [key for key in groups if penalties.get(key, 0) < 2]
                     for owner, groups in contact.sides.items()}
         def effective(key):
+            if not self.formations[key].troops:
+                return 0
             base = getattr(self.formations[key], contact.metric)
-            if contact.metric == 'combat' and self.units is not None and key in self.units.units:
+            if (contact.metric == 'combat' and contact.turn > self.legacy_through
+                    and self.units is not None and key in self.units.units):
                 base = min(base, self.units.units[key].readiness)
             return max(0, combat_points(base) - penalties.get(key, 0) * COMBAT_SCALE)
 
-        strength = {owner: sum(effective(key) for key in groups) for owner, groups in eligible.items()}
+        engaged = {key: effective(key) for key in participants}
+        strength = {owner: sum(engaged[key] for key in groups) for owner, groups in eligible.items()}
         if not all(strength.values()):
             if track_pending:
                 self.pending[(contact.node, contact.objective)] = sorted(contact.sides)
@@ -217,6 +268,20 @@ class Contacts:
                  strength={owner: combat_value(value) for owner, value in strength.items()})
             return
         rolls, scores, winner = self.roll(strength)
+        losses = {}
+        if contact.metric == 'combat' and contact.turn > self.legacy_through:
+            losses = self.casualties(eligible, engaged, strength, winner)
+            location = {'node' if track_pending else 'edge': contact.node}
+            for groups in eligible.values():
+                for key in groups:
+                    self.report(key, winner, losses, note, kind='contact_report', text='Получен исход столкновения',
+                                objective=contact.objective, **location)
+            if self.units is not None:
+                for key in losses['troop_losses']:
+                    if key in self.units.units and not self.formations[key].troops:
+                        self.units.battles.cancel(key)
+                        self.units.marches.pop(key, None)
+                        self.units.stop(self.units.units[key])
         if winner is not None:
             self.claims.setdefault(contact.node, {})[contact.objective] = winner
             for owner, groups in eligible.items():
@@ -225,7 +290,7 @@ class Contacts:
                         penalties[key] = penalties.get(key, 0) + 1
         self.pending.pop((contact.node, contact.objective), None)
         note('contact', contact.node, 'Спор разрешён' if winner else 'Спор остаётся открытым',
-                 objective=contact.objective, metric=contact.metric, rolls=rolls,
+                 objective=contact.objective, metric=contact.metric, rolls=rolls, **losses,
                  strength={owner: combat_value(value) for owner, value in strength.items()},
                  scores={owner: combat_value(value) for owner, value in scores.items()}, winner=winner)
         return winner
@@ -234,6 +299,8 @@ class Contacts:
         version, words, gaussian = self.rng.getstate()
         return {
             'rng': [version, list(words), gaussian],
+            **({'formations': {key: asdict(form) for key, form in self.formations.items()}}
+               if self.units is None else {}),
             **({'fired': sorted(self.fired)} if self.fired else {}),
             **({'pending': [[node, objective, sides] for (node, objective), sides in sorted(self.pending.items())]}
                if self.pending else {}),
@@ -245,6 +312,16 @@ class Contacts:
 
     def restore(self, state, require):
         expected = {'rng', 'claims', 'losses'} | ({'posts'} if self.posts else set())
+        if self.units is None:
+            expected.add('formations')
+            require(isinstance(state.get('formations'), dict)
+                    and state['formations'].keys() == self.formations.keys(),
+                    'Некорректное состояние местных формирований')
+            for key, form in self.formations.items():
+                saved = state['formations'][key]
+                require(isinstance(saved, dict) and saved.keys() == asdict(form).keys(),
+                        'Некорректный состав местного формирования')
+                self.formations[key] = self.troops.prepare(key, Formation(**saved), saved=True)
         require(set(state) - {'fired', 'pending'} == expected, 'Неверное состояние столкновений')
         self.fired = set(state.get('fired', []))
         require(all(type(index) is int and 0 <= index < len(self.events) and self.conditions[index]

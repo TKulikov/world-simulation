@@ -1,7 +1,9 @@
+from collections import Counter
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from world_simulation.core.model import combat_points, combat_value
+from world_simulation.forces.troops import STANDARD
 
 if TYPE_CHECKING:
     from world_simulation.forces.formations import Units
@@ -16,17 +18,29 @@ class UnitOrganization:
         form, unit = roster.forms[key], roster.units[key]
         available = {'control': form.control, 'combat': form.combat, 'capacity': unit.capacity,
                      'reserve': unit.reserve, 'readiness': unit.readiness, 'upkeep': unit.upkeep}
-        if (child in roster.forms or any(share[name] > value for name, value in available.items())
-                or not 1 <= share['upkeep'] < unit.upkeep or share['readiness'] > share['combat']
+        if (child in roster.forms or any(share.get(name, 0) > value for name, value in available.items())
+                or not 1 <= share['upkeep'] < unit.upkeep
                 or share['reserve'] > share['capacity']
                 or unit.reserve - share['reserve'] > unit.capacity - share['capacity']):
             return False
-        remaining_combat = combat_points(form.combat) - combat_points(share['combat'])
-        remaining_readiness = combat_points(unit.readiness) - combat_points(share['readiness'])
-        if remaining_readiness > remaining_combat:
+        moved = share.get('troops')
+        if moved is None:
+            number = roster.troops.standard_count(combat_points(share['combat']))
+            moved = {STANDARD: number} if number else {}
+        if any(count > form.troops.get(kind, 0) for kind, count in moved.items()):
             return False
-        roster.forms[child] = replace(form, card=None, control=share['control'], combat=share['combat'])
-        roster.forms[key] = replace(form, control=form.control-share['control'], combat=combat_value(remaining_combat))
+        limits = roster.troops.by_branch(moved)
+        detached = roster.troops.with_counts(form, moved, branch_limits=limits,
+                                             card=None, control=share['control'])
+        parent = roster.troops.with_counts(form, Counter(form.troops) - Counter(moved),
+                                          branch_limits=dict(Counter(form.branch_limits) - Counter(limits)),
+                                          control=form.control - share['control'])
+        remaining_readiness = combat_points(unit.readiness) - combat_points(share['readiness'])
+        if (share.get('combat', detached.combat) != detached.combat or share['readiness'] > detached.combat
+                or remaining_readiness > combat_points(parent.combat)):
+            return False
+        roster.forms[child] = detached
+        roster.forms[key] = parent
         roster.units[child] = replace(unit, reserve=share['reserve'], capacity=share['capacity'],
                                     readiness=share['readiness'], upkeep=share['upkeep'])
         unit.reserve -= share['reserve']
@@ -51,11 +65,14 @@ class UnitOrganization:
                 or (unit.role, unit.profile, unit.speed, unit.routes, unit.review_after, unit.mobility)
                 != (added.role, added.profile, added.speed, added.routes, added.review_after, added.mobility)):
             return False
-        combat = combat_value(combat_points(form.combat) + combat_points(joined.combat))
-        roster.forms[key] = replace(form, control=form.control+joined.control, combat=combat)
+        combined = roster.troops.with_counts(
+            form, Counter(form.troops) + Counter(joined.troops), control=form.control + joined.control,
+            branch_limits=dict(Counter(form.branch_limits) + Counter(joined.branch_limits)))
+        roster.forms[key] = combined
         unit.capacity += added.capacity
         unit.reserve += added.reserve
-        unit.readiness = combat_value(combat_points(unit.readiness) + combat_points(added.readiness))
+        readiness = combat_value(combat_points(unit.readiness) + combat_points(added.readiness))
+        unit.readiness = min(combined.combat, readiness)
         unit.upkeep += added.upkeep
         unit.missed_streak = max(unit.missed_streak, added.missed_streak)
         unit.recovery_remaining = max(unit.recovery_remaining, added.recovery_remaining)

@@ -140,7 +140,7 @@ class CouncilMandate:
         threat = 100 * self.confirmed(*rules.threat_facts)
         deployed_without_command = (
             seats[rules.command] is None and sim.units is not None
-            and any(form.owner == self.actor
+            and any(form.owner == self.actor and form.troops
                     and (form.node == self.target or sim.units.units[key].target == self.target)
                     for key, form in sim.units.forms.items() if key in sim.units.units)
         )

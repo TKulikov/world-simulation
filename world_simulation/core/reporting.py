@@ -14,6 +14,25 @@ class SimulationReports:
     def __init__(self, sim: Simulation):
         self.sim = sim
 
+    def formations(self, actor=None):
+        sim = self.sim
+        result = {}
+        if sim.contacts is None:
+            return result
+        for key, form in sorted(sim.contacts.formations.items()):
+            if (form.scale != 'ordinary'
+                    or actor is not None and sim.allegiances.commander(key, form.owner) != actor):
+                continue
+            row = sim.contacts.troops.describe(form)
+            row.update(owner=form.owner, node=form.node)
+            if sim.units is not None and key in sim.units.units:
+                unit = sim.units.units[key]
+                row.update(readiness=unit.readiness, speed=sim.units.movement.speed(key), reserve=unit.reserve)
+                if unit.target is not None:
+                    row.update(target=unit.target, progress=unit.progress)
+            result[key] = row
+        return result
+
     def commitments(self, actor: str | None = None) -> list[dict]:
         sim = self.sim
         records = list(sim.council.commitments(actor)) if sim.council is not None else []
@@ -43,7 +62,8 @@ class SimulationReports:
                    'political_title', 'diplomatic_accord', 'diplomatic_guarantee', 'devastation',
                    'grain_harvest', 'production', 'production_blocked', 'depot_replenished',
                    'unit_supply_crisis', 'unit_desertion', 'unit_supply_hold', 'unit_emergency_retreat',
-                   'unit_recovery', 'unit_rest_blocked',
+                   'unit_recovery', 'unit_rest_blocked', 'unit_march', 'unit_move', 'unit_progress',
+                   'unit_blocked', 'unit_recruitment_blocked',
                    'permit_policy', 'evacuation', 'front_blocked', 'front_confirmation',
                    'siege_started', 'siege_ended', 'siege_prepared', 'siege_surrender',
                    'pocket_started', 'pocket_ended', 'fortification_damage', 'fortification_repaired',
@@ -67,6 +87,8 @@ class SimulationReports:
                 if domain.kind == 'roaming' and sim.world.fronts[key].status == 'active'
             }) else {}),
             **({'political_weight': sim.allegiances.weight()} if sim.allegiances.regions else {}),
+            **({'formations': self.formations(), 'personnel': sim.contacts.balance.summary()}
+                if sim.contacts is not None else {}),
             **({'sieges': sim.units.sieges.summary()} if sim.units and sim.units.sieges.active else {}),
             **({'pockets': sim.pockets.snapshot()} if sim.pockets is not None else {}),
             **({'fortifications': sim.fortifications.summary()} if sim.fortifications is not None else {}),
@@ -121,6 +143,7 @@ class SimulationReports:
         result = {
             'turn': sim.turn, 'actor': actor, 'resources': view.resources,
             'profile': dict(sim.council.profiles[actor]),
+            **({'formations': self.formations(actor)} if sim.contacts is not None else {}),
             **({'offices': offices} if offices else {}),
             'survey_requests': ([row for row in sim.surveys.open_requests() if row['actor'] == actor]
                                 if sim.surveys is not None else []),
@@ -156,7 +179,8 @@ class SimulationReports:
             'incidents': sim.world.reports[actor] if sim.world is not None else [],
             **({'strategic': sim.strategy.actor_summary(actor)} if sim.strategy.enabled else {}),
             **({'evidence': evidence} if sim.actor_reports or sim.allegiances.enabled
-               or any(row.get('kind') in ('battle_report', 'unit_supply_crisis') for row in evidence) else {}),
+               or any(row.get('kind') in ('battle_report', 'contact_report', 'unit_supply_crisis')
+                      for row in evidence) else {}),
         }
         if with_journal:
             result['journal'] = [
