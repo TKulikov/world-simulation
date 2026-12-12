@@ -2,8 +2,8 @@
 
 from dataclasses import dataclass
 
-from world_simulation.forces.battles import OCCUPATION
 from world_simulation.core.model import integer, named_records, require
+from world_simulation.forces.battles import OCCUPATION
 
 
 @dataclass(frozen=True)

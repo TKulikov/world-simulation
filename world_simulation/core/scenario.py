@@ -1,0 +1,196 @@
+"""Сборка зависимых подсистем в порядке проверки сценария."""
+
+from __future__ import annotations
+
+from copy import deepcopy
+from datetime import date
+from typing import TYPE_CHECKING
+
+from world_simulation.actors.council import Council
+from world_simulation.core.dispatcher import MessageQueue
+from world_simulation.core.model import integer, named_records, require
+from world_simulation.economy.depot_supply import DepotSupply
+from world_simulation.economy.harvests import GrainHarvests
+from world_simulation.economy.production import Production
+from world_simulation.economy.records import Debt, Depot, Offer, Store
+from world_simulation.economy.resources import Resources
+from world_simulation.forces.encounters import Contacts
+from world_simulation.forces.formations import Units
+from world_simulation.forces.fortifications import Fortifications
+from world_simulation.forces.pockets import Pockets
+from world_simulation.forces.siege_parks import SiegeParks
+from world_simulation.politics.allegiances import Allegiances
+from world_simulation.politics.governance import Politics
+from world_simulation.politics.splits import parse_split
+from world_simulation.strategy.controller import Strategy
+from world_simulation.strategy.plans import ActorReport, validate_reports
+from world_simulation.transport.records import (
+    Caravan, DestinationEvent, Edge, PermitEvent, RoadEvent, Route,
+)
+from world_simulation.world.crises import World
+from world_simulation.world.geography import Scales, regional_map
+from world_simulation.world.surveys import Surveys
+
+if TYPE_CHECKING:
+    from world_simulation.core.simulation import Simulation
+
+
+class ScenarioLoader:
+    def __init__(self, sim: Simulation):
+        self.sim = sim
+
+    def load(self, scenario: dict) -> None:
+        self._validate_header(scenario)
+        self._actors(scenario)
+        self._economy(scenario)
+        owners = set(self.sim.wallets)
+        if self.sim.council is not None:
+            owners.update(self.sim.council.resources)
+        self._map_and_units(scenario, owners)
+        self._government(scenario)
+        self._resources_and_crises(scenario, owners)
+
+    def _validate_header(self, scenario: dict) -> None:
+        sim = self.sim
+        required = {'start', 'nodes', 'wallets', 'edges', 'routes', 'stores', 'offers', 'caravans'}
+        optional = {'version', 'days_per_turn', 'depots', 'events', 'permit_events', 'destination_events', 'actors',
+                    'political_regions', 'political_jurisdictions', 'political_coalitions', 'political_services',
+                    'political_garrisons', 'service_terms', 'diplomatic_accords', 'food_reserves', 'grain_harvests',
+                    'formations', 'contacts', 'posts', 'seed', 'credit_limits', 'market_delay', 'crises',
+                    'crisis_orders', 'map', 'scene_resolutions', 'mines', 'mana_sources', 'scale_events',
+                    'personalities', 'elite_kits', 'units', 'unit_orders', 'kit_orders', 'survey_results',
+                    'actor_reports', 'splits', 'politics', 'political_events', 'government_profiles',
+                    'council_mandate', 'house_governance', 'ground_supply_anchors',
+                    'siege_parks', 'fortification_repairs', 'reinforcement_sites', 'production_sites',
+                    'depot_replenishment', 'supply_crises'}
+        require(isinstance(scenario, dict), 'Сценарий должен быть объектом JSON')
+        require(required <= scenario.keys(), f'В сценарии отсутствуют поля: {sorted(required - scenario.keys())}')
+        require(scenario.keys() <= required | optional,
+                f'Неизвестные поля сценария: {sorted(scenario.keys() - required - optional)}')
+        require('house_governance' not in scenario
+                and (scenario.get('politics') is not True or 'government_profiles' in scenario),
+                'Для старого сценария нужны явные government_profiles и правила власти')
+        require(isinstance(scenario['wallets'], dict)
+                and all(isinstance(key, str) and key for key in scenario['wallets']),
+                'wallets: требуется объект с идентификаторами владельцев')
+        for field in (
+            'events', 'permit_events', 'destination_events', 'contacts', 'crisis_orders',
+            'scene_resolutions', 'scale_events', 'unit_orders', 'kit_orders', 'survey_results',
+            'actor_reports', 'splits', 'political_events',
+        ):
+            require(isinstance(scenario.get(field, []), list), f'{field}: ожидается массив событий')
+        sim.version = scenario.get('version', 1)
+        require(type(sim.version) is int and sim.version in (1, 2), 'Неизвестная версия сценария')
+        require(sim.version == 2 or 'actors' not in scenario, 'Акторы требуют версии 2')
+
+    def _actors(self, scenario: dict) -> None:
+        sim = self.sim
+        sim.council = Council(scenario['actors'], require, integer) if 'actors' in scenario else None
+        if sim.council is not None and 'map' in scenario:
+            sim.council.attach_territory(scenario['map'].get('places', {}), require)
+        sim.actor_reports = [ActorReport(**row) for row in scenario.get('actor_reports', [])]
+        sim.strategy = Strategy(sim)
+
+    def _economy(self, scenario: dict) -> None:
+        sim = self.sim
+        sim.market_delay = scenario.get('market_delay', 0)
+        require(integer(sim.market_delay) and (sim.version == 2 or not sim.market_delay),
+                'market_delay: требуется неотрицательная задержка, ненулевая только в версии 2')
+        sim.market: dict[str, bool] = {}
+        sim.reported_depots: dict[str, int] = {}
+        sim.market_bulletins = MessageQueue()
+        sim.scenario = deepcopy(scenario)
+        sim.start = date.fromisoformat(scenario['start'])
+        sim.days_per_turn = scenario.get('days_per_turn', 3)
+        require(integer(sim.days_per_turn, 1), 'days_per_turn: требуется положительное целое число')
+        sim.nodes = scenario['nodes']
+        sim.wallets = dict(scenario['wallets'])
+        sim.credit_limits = scenario.get('credit_limits', {})
+        sim.debts: dict[str, Debt] = {}
+        sim.edges = named_records(scenario, 'edges', Edge)
+        sim.routes = named_records(scenario, 'routes', Route)
+        sim.stores = named_records(scenario, 'stores', Store)
+        sim.harvests = GrainHarvests(
+            sim.start, sim.days_per_turn, sim.stores, scenario.get('grain_harvests', {}),
+        )
+        sim.offers = named_records(scenario, 'offers', Offer)
+        sim.caravans = named_records(scenario, 'caravans', Caravan)
+        require(sim.version == 2 or 'depots' not in scenario, 'Склады обеспечения требуют версии 2')
+        sim.depots = named_records(scenario, 'depots', Depot) if sim.version == 2 else {}
+        sim.events = [RoadEvent(**entry) for entry in scenario.get('events', [])]
+        sim.permit_events = [PermitEvent(**entry) for entry in scenario.get('permit_events', [])]
+        sim.destination_events = [DestinationEvent(**entry) for entry in scenario.get('destination_events', [])]
+        sim.revoked: set[tuple[str, str]] = set()
+        sim.last_revocation: dict[tuple[str, str], int] = {}
+        sim.validation.validate()
+        sim.depot_supply = DepotSupply(sim, scenario)
+        if sim.council is not None:
+            for actions in sim.council.actions.values():
+                for action in actions:
+                    require(all(route in sim.routes and sim.routes[route].authority == action.target
+                                for route in action.transit_routes),
+                            f'{action.id}: право прохода может предоставить только владелец маршрута')
+
+    def _map_and_units(self, scenario: dict, owners: set[str]) -> None:
+        sim = self.sim
+        contact_fields = {'formations', 'contacts', 'posts', 'seed', 'scene_resolutions', 'units', 'unit_orders'} & scenario.keys()
+        require(not contact_fields or (sim.version == 2 and {'formations', 'seed'} <= contact_fields),
+                'Столкновения требуют версии 2, formations и seed')
+        sim.scales = Scales(scenario, sim.nodes)
+        sim.map = regional_map(deepcopy(scenario['map']), sim.nodes, sim.edges, owners) if 'map' in scenario else None
+        if sim.council is not None and sim.map is not None:
+            sim.council.territory = sim.map['places']
+        sim.contacts = Contacts(scenario, owners, sim.nodes, named_records, require, integer, sim.council) if contact_fields else None
+        sim.surveys = (Surveys(sim.map, sim.council.resources, scenario.get('survey_results', []))
+                        if sim.map is not None and sim.council is not None else None)
+        require(sim.surveys is not None or not scenario.get('survey_results'), 'Нет объявленных связей для разведки')
+        sim.units = Units(scenario, sim) if 'units' in scenario else None
+        require(sim.units is not None or not scenario.get('unit_orders'), 'Нет объявленных формирований')
+        require(sim.units is not None or 'reinforcement_sites' not in scenario,
+                'Пункты пополнения требуют формирований')
+        require(sim.units is not None or 'supply_crises' not in scenario,
+                'supply_crises требует формирований')
+        sim.allegiances = Allegiances(sim, scenario)
+        sim.pockets = (Pockets(sim, scenario['ground_supply_anchors'], owners)
+                        if 'ground_supply_anchors' in scenario else None)
+        sim.fortifications = (Fortifications(sim, scenario.get('fortification_repairs', {}))
+                               if {'fortification_repairs', 'siege_parks'} & scenario.keys() else None)
+        sim.siege_parks = (SiegeParks(sim, scenario['siege_parks'])
+                            if 'siege_parks' in scenario else None)
+
+    def _government(self, scenario: dict) -> None:
+        sim = self.sim
+        if sim.council is not None:
+            sim.council.attach_allegiances(sim.allegiances)
+            sim.council.attach_posts(sim.contacts, require)
+            sim.council.attach_units(sim.units, require)
+            sim.council.attach_survey(sim.surveys, require)
+        sim.splits = [parse_split(**record) for record in scenario.get('splits', [])]
+        sim.succession.validate_splits(sim.splits)
+        sim.politics = Politics(sim, scenario)
+        validate_reports(sim.actor_reports, sim.council.resources if sim.council is not None else {},
+                         sim.politics.report_facts)
+
+    def _resources_and_crises(self, scenario: dict, owners: set[str]) -> None:
+        sim = self.sim
+        sim.resources = (Resources(scenario, sim.stores, sim.nodes, owners)
+                          if 'mines' in scenario or 'mana_sources' in scenario else None)
+        sim.production = Production(sim, scenario)
+        if sim.council is not None:
+            sim.council.energy = sim.resources
+            for actor, actions in sim.council.actions.items():
+                for action in actions:
+                    require(not action.mana or sim.resources is not None
+                            and action.mana.keys() <= sim.resources.known_mana(actor).keys(),
+                            f'{action.id}: нет полномочий на источник маны')
+        sim.world = (World(scenario, sim.council, sim.nodes, sim.resources, sim.stores)
+                      if {'crises', 'personalities', 'elite_kits'} & scenario.keys() else None)
+        require(sim.world is not None or not (scenario.get('crisis_orders') or scenario.get('kit_orders')), 'Нет объявленных кризисов или комплектов')
+        if sim.council is not None:
+            for actor, actions in sim.council.actions.items():
+                for action in actions:
+                    personal = sim.world.personalities.get(actor) if sim.world is not None else None
+                    require(action.ability is None or personal is not None and action.ability in personal.capabilities,
+                            f'{action.id}: способность недоступна')
+                    require(action.incident is None or sim.world is not None and action.incident in sim.world.crises,
+                            f'{action.id}: неизвестный сигнал')

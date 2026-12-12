@@ -1,0 +1,169 @@
+from __future__ import annotations
+
+from dataclasses import asdict
+from typing import TYPE_CHECKING
+
+from world_simulation.core.dispatcher import Commitment, record_id
+from world_simulation.core.model import require
+
+if TYPE_CHECKING:
+    from world_simulation.core.simulation import Simulation
+
+
+class SimulationReports:
+    def __init__(self, sim: Simulation):
+        self.sim = sim
+
+    def commitments(self, actor: str | None = None) -> list[dict]:
+        sim = self.sim
+        records = list(sim.council.commitments(actor)) if sim.council is not None else []
+        for key, booking in sim.reservations.items():
+            offer = sim.offers[booking.offer]
+            records.append(Commitment(record_id('booking', booking.created, key), 'booking',
+                                      sim.caravans[key].owner, booking.expires, booking.offer,
+                                      sim.stores[offer.source].owner))
+        for key, debt in sim.debts.items():
+            records.append(Commitment(record_id('debt', key), 'debt', debt.debtor, debt.due, key, debt.creditor))
+        for key, ride in sim.evacuations.items():
+            records.append(Commitment(record_id('evacuation', key, ride.passenger), 'evacuation',
+                                      sim.caravans[key].owner, None, ride.haven,
+                                      sim.caravans[ride.passenger].owner))
+        visible = [record for record in records if actor is None or actor in (record.owner, record.beneficiary)]
+        return [asdict(record) for record in sorted(
+            visible, key=lambda record: (record.due is None, record.due or 0, record.id),
+        )]
+
+    def summary(self) -> dict:
+        sim = self.sim
+        recent = sim.journal[-1] if sim.journal else None
+        changes = {'darkness_event', 'mobile_threat', 'front', 'crisis_effect', 'crisis_transfer', 'contact', 'battle', 'battle_pending', 'booking_cancelled', 'debt_overdue', 'political_vote',
+                   'actor_treaty', 'actor_split', 'political_crisis', 'political_support',
+                   'political_independence', 'political_recognition', 'shortage',
+                   'political_service', 'political_local_service', 'political_control', 'political_coalition',
+                   'political_title', 'diplomatic_accord', 'diplomatic_guarantee', 'devastation',
+                   'grain_harvest', 'production', 'production_blocked', 'depot_replenished',
+                   'unit_supply_crisis', 'unit_desertion', 'unit_supply_hold', 'unit_emergency_retreat',
+                   'unit_recovery', 'unit_rest_blocked',
+                   'permit_policy', 'evacuation', 'front_blocked', 'front_confirmation',
+                   'siege_started', 'siege_ended', 'siege_prepared', 'siege_surrender',
+                   'pocket_started', 'pocket_ended', 'fortification_damage', 'fortification_repaired',
+                   'park_deployed', 'park_used', 'park_folded', 'unit_reinforced',
+                   'unit_reinforcement_dispatched', 'unit_reinforcement_delayed', 'unit_reinforcement_cancelled'}
+        pending = {}
+        for turn in sim.journal:
+            for entry in turn['entries']:
+                key = (entry['subject'], entry.get('objective'))
+                if entry['kind'] == 'contact_pending':
+                    pending[key] = entry
+                elif entry['kind'] == 'contact':
+                    pending.pop(key, None)
+        return {
+            'turn': sim.turn,
+            'date': recent['end'] if recent else sim.start.isoformat(),
+            **({'completed_turns': len(sim.journal)} if sim.strategy.paused else {}),
+            **({'domain': sim.world.domain.snapshot()} if sim.world and sim.world.domain else {}),
+            **({'mobile_threats': roaming} if sim.world and (roaming := {
+                key: domain.snapshot() for key, domain in sim.world.domains.items()
+                if domain.kind == 'roaming' and sim.world.fronts[key].status == 'active'
+            }) else {}),
+            **({'political_weight': sim.allegiances.weight()} if sim.allegiances.regions else {}),
+            **({'sieges': sim.units.sieges.summary()} if sim.units and sim.units.sieges.active else {}),
+            **({'pockets': sim.pockets.snapshot()} if sim.pockets is not None else {}),
+            **({'fortifications': sim.fortifications.summary()} if sim.fortifications is not None else {}),
+            **({'siege_parks': sim.siege_parks.snapshot()} if sim.siege_parks is not None else {}),
+            'fronts': ({key: vars(front).copy() for key, front in sim.world.fronts.items()
+                        if front.status == 'active'} if sim.world is not None else {}),
+            'changes': ([entry for entry in recent['entries'] if entry['kind'] in changes] if recent else []),
+            'conflicts': ([entry for entry in recent['entries']
+                           if entry['kind'] == 'report' and 'Противоречивое' in entry['text']]
+                          if recent else []),
+            'gm_requests': list(pending.values()) + [
+                {'node': node, 'scale': 'pf2e', 'text': 'Требуется исход детальной сцены'}
+                for node, scale in sim.scales.focus.items() if scale == 'pf2e'
+            ] + ([{'crisis': key, 'node': sim.world.fronts[key].location or front.node, 'scene': front.scene,
+                   'toward': front.toward, 'author_intent': front.author_intent}
+                  for key, front in sim.world.crises.items() if front.scene is not None
+                  and sim.world.fronts[key].status == 'active'] if sim.world is not None else []),
+            'open_requests': (
+                [{'kind': 'permit', 'subject': key, 'route': caravan.pending}
+                 for key, caravan in sim.caravans.items() if caravan.pending is not None]
+                + [{'kind': 'field_help', 'subject': key, 'since': caravan.help_since}
+                   for key, caravan in sim.caravans.items() if caravan.help_since is not None]
+                + ([{'kind': 'diplomacy', **asdict(request)}
+                    for requests in sim.council.inboxes.values() for request in requests]
+                   if sim.council is not None else [])
+            ),
+            'survey_requests': sim.surveys.open_requests() if sim.surveys is not None else [],
+            'next_deadlines': self.commitments()[:10],
+            **({'strategy': sim.strategy.summary()} if sim.strategy.enabled else {}),
+            **({'pending_days': sim.pending_days} if sim.pending_days else {}),
+        }
+
+    def inspect(self, actor: str | None, with_journal: bool) -> dict:
+        sim = self.sim
+        if actor is None:
+            result = {'turn': sim.turn, 'state': sim.checkpoints.snapshot(), 'commitments': self.commitments()}
+            if sim.allegiances.regions:
+                result['political_weight'] = sim.allegiances.weight()
+            if sim.map is not None:
+                result['map'] = sim.map
+            if sim.world is not None:
+                result['personalities'] = {key: asdict(value) for key, value in sim.world.personalities.items()}
+                result['elite_kits'] = {key: asdict(value) for key, value in sim.world.kits.items()}
+            if with_journal:
+                result['journal'] = sim.journal
+            return result
+        require(sim.council is not None and actor in sim.council.resources,
+                f'Неизвестный актор: {actor}')
+        view = sim.council.actor_view(actor)
+        offices = sim.politics.offices(actor)
+        evidence = sim.strategy.evidence(actor)
+        result = {
+            'turn': sim.turn, 'actor': actor, 'resources': view.resources,
+            'profile': dict(sim.council.profiles[actor]),
+            **({'offices': offices} if offices else {}),
+            'survey_requests': ([row for row in sim.surveys.open_requests() if row['actor'] == actor]
+                                if sim.surveys is not None else []),
+            'survey_findings': ([row for row in sim.surveys.snapshot()['findings'] if row['actor'] == actor]
+                                if sim.surveys is not None else []),
+            'personality': (asdict(sim.world.personalities[actor]) if sim.world is not None
+                            and actor in sim.world.personalities else None),
+            'goal_status': {
+                goal.id: {'value': view.resources[goal.resource],
+                          'status': ('scheduled' if sim.turn < goal.starts else
+                                     'fulfilled' if view.resources[goal.resource] >= goal.minimum else
+                                     'expired' if sim.turn > goal.deadline else 'open')}
+                for goal in view.goals
+            },
+            'goals': [asdict(goal) for goal in view.goals],
+            'projects': [asdict(project) for project in view.projects],
+            'mana': view.mana,
+            'posts': ({key: holder for key, holder in sim.contacts.holders.items()
+                       if sim.contacts.posts[key].owner == actor} if sim.contacts is not None else {}),
+            'relations': view.relations,
+            **({'political_support': support} if (support := sim.allegiances.visible(actor)) else {}),
+            **({'independence_claims': claims} if (claims := sim.allegiances.visible_claims(actor)) else {}),
+            **({'service_terms': terms} if (terms := sim.allegiances.feudal.visible(actor)) else {}),
+            **({'coalitions': groups} if (groups := sim.allegiances.feudal.visible_coalitions(actor)) else {}),
+            **({'titles': titles} if (titles := sim.allegiances.succession.visible(actor)) else {}),
+            **({'local_services': services} if (services := sim.allegiances.services.visible(actor)) else {}),
+            **({'diplomatic_accords': accords} if (accords := sim.allegiances.accords.visible(actor)) else {}),
+            **({'local_control': control} if (control := sim.allegiances.feudal.known_nodes(actor)) else {}),
+            'transit': sim.council.transit_until(actor, known=True),
+            'commitments': self.commitments(actor),
+            'observations': [asdict(request) for _, request in sorted(view.observations.items())],
+            'reports': sim.council.reports[actor],
+            'incidents': sim.world.reports[actor] if sim.world is not None else [],
+            **({'strategic': sim.strategy.actor_summary(actor)} if sim.strategy.enabled else {}),
+            **({'evidence': evidence} if sim.actor_reports or sim.allegiances.enabled
+               or any(row.get('kind') in ('battle_report', 'unit_supply_crisis') for row in evidence) else {}),
+        }
+        if with_journal:
+            result['journal'] = [
+                {'turn': entry['turn'], 'entries': [
+                    item for item in entry['entries']
+                    if item['subject'] == actor and item['kind'].startswith('actor_')
+                ]}
+                for entry in sim.journal
+            ]
+        return result

@@ -1,0 +1,220 @@
+"""Проверка сохранения и восстановление состояния без повторного расчёта ходов версии 2."""
+
+from __future__ import annotations
+
+from copy import deepcopy
+from typing import TYPE_CHECKING
+
+from world_simulation.core.model import integer, named_records, require
+from world_simulation.core.persistence import read_checkpoint
+from world_simulation.economy.records import Debt, Depot, Reservation, Store
+from world_simulation.politics.splits import parse_split
+from world_simulation.transport.records import Caravan, Evacuation
+
+if TYPE_CHECKING:
+    from world_simulation.core.simulation import Simulation
+
+
+class CheckpointReader:
+    def __init__(self, factory: type[Simulation]):
+        self.factory = factory
+
+    def load(self, document: dict) -> Simulation:
+        if type(document.get('version')) is int and document['version'] == 1:
+            turn = document['turn']
+            require(integer(turn), 'Неверный номер хода в сохранении версии 1')
+            simulation = self.factory(document['scenario'])
+            simulation.run(turn)
+            require(document['state'] == simulation.snapshot() and document['journal'] == simulation.journal,
+                    'Сохранение версии 1 создано с несовместимыми правилами')
+            return simulation
+
+        data = deepcopy(read_checkpoint(document))
+        simulation = self.factory(data['scenario'])
+        simulation.turn = data['turn']
+        state = data['state']
+        planning = 'planning' in data
+        require(integer(simulation.turn)
+                and (not planning or 'strategy' in data and isinstance(data['planning'], list)),
+                'Некорректный ход или стратегическая фаза')
+        completed = simulation.turn - int(planning)
+        require(integer(completed) and isinstance(data['journal'], list)
+                and len(data['journal']) == completed, 'Некорректный ход или журнал')
+        require(not data['journal'] or (data['journal'][-1]['turn'] == completed
+                and (planning or data['journal'][-1]['state'] == state)), 'Журнал и состояние расходятся')
+        simulation.pending_days = data.get('pending_days', 0)
+        require(integer(simulation.pending_days) and simulation.pending_days < simulation.days_per_turn,
+                'Некорректный остаток игровых дней')
+        optional_state = {'reservations', 'evacuations', 'debts', 'scales', 'surveys', 'political_splits'}
+        require(set(state) - optional_state - simulation.politics.state_fields == set(simulation.snapshot()),
+                'Неизвестный состав сохранённого состояния')
+        simulation.politics.restore(state)
+        if simulation.pockets is not None:
+            previous = data['journal'][-1]['state'] if completed else {}
+            simulation.pockets.restore(state['pockets'], previous, completed)
+        self._trade(simulation, state)
+        self._inventory(simulation, state)
+        self._communications(simulation, data, completed)
+        self._actors(simulation, state)
+        self._world(simulation, state, completed)
+        self._forces(simulation, data)
+        require(simulation.balance_ok(), 'Контрольная точка нарушает баланс ресурсов')
+        simulation.journal = data['journal']
+        if 'strategy' in data:
+            simulation.strategy.restore(data['strategy'])
+        require(planning == (simulation.strategy.waiting is not None),
+                'Ожидающий выбор не соответствует стратегической фазе')
+        if planning:
+            simulation.strategy.paused = True
+            simulation.current = data['planning']
+        return simulation
+
+    @staticmethod
+    def _trade(simulation: Simulation, state: dict) -> None:
+        if 'reservations' in state:
+            simulation.reservations = named_records(state, 'reservations', Reservation)
+            require(simulation.version == 2 and all(
+                key in simulation.caravans and record.offer in simulation.offers
+                and integer(record.expires, simulation.turn) and integer(record.arrival, record.expires)
+                for key, record in simulation.reservations.items()), 'Некорректное резервирование партии')
+        if 'debts' in state:
+            simulation.debts = named_records(state, 'debts', Debt)
+            require(simulation.version == 2 and all(
+                debt.debtor in simulation.credit_limits and debt.creditor in simulation.wallets
+                and debt.debtor != debt.creditor and integer(debt.principal, 1) and integer(debt.due, 2)
+                for debt in simulation.debts.values()), 'Некорректная запись о долге')
+        if 'evacuations' in state:
+            simulation.evacuations = named_records(state, 'evacuations', Evacuation)
+            passengers = {ride.passenger for ride in simulation.evacuations.values()}
+            require(simulation.version == 2 and len(passengers) == len(simulation.evacuations)
+                    and not passengers & simulation.evacuations.keys()
+                    and all(key in simulation.caravans and ride.passenger in simulation.caravans
+                            and ride.haven in simulation.nodes and integer(ride.price)
+                            for key, ride in simulation.evacuations.items()),
+                    'Некорректная запись об оплаченной перевозке')
+
+    @staticmethod
+    def _inventory(simulation: Simulation, state: dict) -> None:
+        require(set(state['wallets']) == set(simulation.wallets)
+                and all(integer(amount) for amount in state['wallets'].values()), 'Неверные остатки казны')
+        simulation.wallets = dict(state['wallets'])
+        store_resources = {key: store.resource for key, store in simulation.stores.items()}
+        caravan_resources = {key: store_resources[caravan.destination] for key, caravan in simulation.caravans.items()}
+        for key, model in (('stores', Store), ('caravans', Caravan), ('depots', Depot)):
+            if key not in state:
+                continue
+            records = named_records(state, key, model)
+            require(set(records) == set(getattr(simulation, key)), f'Изменился состав записей {key}')
+            setattr(simulation, key, records)
+        for key, store in simulation.stores.items():
+            require(store.resource == store_resources[key]
+                    and all(integer(amount) for amount in (store.grain, store.issued, store.missed)),
+                    'Неверный ресурс, остаток или выдача склада')
+        for key, caravan in simulation.caravans.items():
+            require(caravan.node in simulation.nodes and caravan.destination in store_resources
+                    and store_resources[caravan.destination] == caravan_resources[key]
+                    and integer(caravan.cargo) and integer(caravan.reserve)
+                    and (caravan.help_since is None or simulation.version == 2
+                         and integer(caravan.help_since, 1) and caravan.help_since <= simulation.turn)
+                    and (caravan.edge is None and caravan.heading is None and caravan.progress == 0
+                         or caravan.edge in simulation.edges and caravan.heading in simulation.nodes
+                         and integer(caravan.progress, 1) and caravan.progress < simulation.edges[caravan.edge].cost
+                         and caravan.node in simulation.edges[caravan.edge].nodes),
+                    'Некорректное положение, груз или резерв обоза')
+        require(all(integer(depot.stock) for depot in simulation.depots.values()),
+                'Неверный остаток профильного склада')
+        require(all(integer(amount) for amount in state.get('consumed_supply', {}).values()),
+                'Неверный расход профильного обеспечения')
+
+    @staticmethod
+    def _communications(simulation: Simulation, data: dict, completed: int) -> None:
+        state = data['state']
+        simulation.closed = set(state['closed_edges'])
+        require(simulation.closed <= simulation.edges.keys(), 'Неизвестное закрытое ребро')
+        for event in sorted(simulation.permit_events, key=lambda event: event.turn):
+            if event.turn <= simulation.turn:
+                simulation.fleet.reports.apply_permit_event(event)
+        entries = [tuple(entry) for entry in data['queue']]
+        for _, _, kind, recipient, target, value, observed in entries:
+            require(recipient in simulation.caravans and type(value) is bool
+                    and integer(observed, 1) and observed <= simulation.turn
+                    and (kind == 'road' and target in simulation.edges
+                         or kind in ('permit', 'permit_request', 'permit_timeout', 'permit_policy')
+                         and target in simulation.routes),
+                    'Неверное сообщение в очереди')
+        simulation.messages.restore(entries, data['serial'], simulation.turn)
+        if simulation.market_delay:
+            market = state['market']
+            bulletins = [tuple(row) if len(row) == 4 else (*row, {}) for row in market['queue']]
+            require(all(key in simulation.offers and type(available) is bool
+                        for listing in [market['listings'], *(row[2] for row in bulletins)]
+                        for key, available in listing.items()), 'Некорректное сведение о рынке')
+            levels = market.get('depots', {})
+            require(all(key in simulation.depots and integer(amount)
+                        for listing in [levels, *(row[3] for row in bulletins)]
+                        for key, amount in listing.items()), 'Некорректное сведение о мобильном снабжении')
+            simulation.market = market['listings']
+            simulation.reported_depots = levels
+            # Market bulletins are delivered after strategic planning.
+            simulation.market_bulletins.restore(bulletins, market['serial'], completed)
+        simulation.consumed_supply = state.get('consumed_supply', {})
+
+    @staticmethod
+    def _actors(simulation: Simulation, state: dict) -> None:
+        if simulation.council is not None:
+            simulation.politics.splits = [parse_split(**record) for record in state.get('political_splits', [])]
+            require(all(split.turn <= simulation.turn and split.actor in simulation.politics.profiles
+                        for split in simulation.politics.splits), 'Некорректный итог кризиса власти')
+            splits = simulation.splits + simulation.politics.splits
+            simulation.succession.validate_splits(splits, state.get('units', {}).get('formations', {}))
+            for split in sorted(splits, key=lambda item: item.turn):
+                if split.turn <= simulation.turn:
+                    simulation.apply_split(split, structural=True)
+            for split in simulation.politics.splits:
+                simulation.politics.partition.transfer_control(split)
+            simulation.council.restore(state['council'], simulation.turn, require)
+
+    @staticmethod
+    def _world(simulation: Simulation, state: dict, completed: int) -> None:
+        if 'surveys' in state:
+            require(simulation.surveys is not None and simulation.units is not None, 'Неизвестный реестр разведки')
+            survey_owners = {**simulation.units.origin,
+                             **{order.target: order.authority for order in simulation.units.orders
+                                if order.action == 'split' and order.turn <= simulation.turn}}
+            simulation.surveys.restore(state['surveys'], simulation.turn, survey_owners)
+        simulation.scales.restore(state.get('scales', {}))
+        if simulation.resources is not None:
+            simulation.resources.restore(state['resources'])
+        if simulation.production.sites:
+            simulation.production.restore(state['production'], simulation.turn)
+        if simulation.depot_supply.rules:
+            simulation.depot_supply.restore(state['depot_replenishment'], completed)
+        if simulation.world is not None:
+            simulation.world.restore(state['world'], simulation.turn)
+
+    @staticmethod
+    def _forces(simulation: Simulation, data: dict) -> None:
+        state = data['state']
+        if simulation.units is not None:
+            simulation.units.restore(state['units'])
+        if simulation.contacts is not None:
+            simulation.contacts.restore(state['contacts'], require)
+            if 'pending' not in state['contacts']:
+                for record in data['journal']:
+                    for event in record['entries']:
+                        key = (event['subject'], event.get('objective'))
+                        if event['kind'] == 'contact_pending':
+                            template = next((item for item in simulation.contacts.events
+                                             if (item.node, item.objective) == key), None)
+                            if template is not None:
+                                simulation.contacts.pending[key] = sorted(template.sides)
+                        elif event['kind'] == 'contact':
+                            simulation.contacts.pending.pop(key, None)
+        if simulation.allegiances.enabled:
+            simulation.allegiances.restore(state['allegiances'])
+        if simulation.units is not None and 'sieges' in state['units']:
+            simulation.units.sieges.restore(state['units'])
+        if simulation.fortifications is not None:
+            simulation.fortifications.restore(state['fortifications'])
+        if simulation.siege_parks is not None:
+            simulation.siege_parks.restore(state['siege_parks'])

@@ -1,0 +1,67 @@
+from __future__ import annotations
+
+from copy import deepcopy
+from dataclasses import asdict
+from typing import TYPE_CHECKING
+
+from world_simulation.core.persistence import checkpoint
+
+if TYPE_CHECKING:
+    from world_simulation.core.simulation import Simulation
+
+
+class SimulationCheckpoint:
+    def __init__(self, sim: Simulation):
+        self.sim = sim
+
+    def snapshot(self) -> dict:
+        sim = self.sim
+        return {
+            'wallets': dict(sim.wallets),
+            'stores': {key: {name: value for name, value in asdict(store).items()
+                             if name != 'resource' or value != 'grain'} for key, store in sim.stores.items()},
+            'caravans': {
+                key: {name: value for name, value in asdict(caravan).items()
+                      if (sim.version == 2 or name not in ('capacity', 'profile'))
+                      and (name not in ('denied_passes', 'priority', 'aid_recipients', 'help_since', 'observed_permits', 'permit_issued', 'offer_issued', 'suspended_routes') or value)
+                      and (name != 'evacuation_price' or value is not None)}
+                for key, caravan in sim.caravans.items()
+            },
+            'closed_edges': sorted(sim.closed),
+            **({'surveys': sim.surveys.snapshot()} if sim.surveys is not None and (sim.surveys.requests or sim.surveys.findings) else {}),
+            **({'units': sim.units.snapshot()} if sim.units is not None else {}),
+            **({'pockets': sim.pockets.snapshot()} if sim.pockets is not None else {}),
+            **({'fortifications': sim.fortifications.snapshot()} if sim.fortifications is not None else {}),
+            **({'siege_parks': sim.siege_parks.snapshot()} if sim.siege_parks is not None else {}),
+            **({'scales': dict(sim.scales.focus)} if sim.scales.focus else {}),
+            **({'resources': sim.resources.snapshot()} if sim.resources is not None else {}),
+            **({'production': dict(sim.production.produced)} if sim.production.sites else {}),
+            **({'depot_replenishment': dict(sim.depot_supply.batches)} if sim.depot_supply.rules else {}),
+            **({'world': sim.world.snapshot()} if sim.world is not None else {}),
+            **({'market': {'listings': dict(sim.market), 'depots': dict(sim.reported_depots), 'queue': [list(row) for row in sorted(sim.market_bulletins.entries)],
+                           'serial': sim.market_bulletins.serial}} if sim.market_delay else {}),
+            **({'debts': {key: asdict(value) for key, value in sim.debts.items()}} if sim.debts else {}),
+            **({'evacuations': {key: asdict(value) for key, value in sim.evacuations.items()}}
+               if sim.evacuations else {}),
+            **({'contacts': sim.contacts.snapshot()} if sim.contacts is not None else {}),
+            **({'reservations': {key: asdict(value) for key, value in sim.reservations.items()}}
+               if sim.reservations else {}),
+            **({'council': sim.council.snapshot()} if sim.council is not None else {}),
+            **({'political_splits': [asdict(split) for split in sim.politics.splits]}
+               if sim.politics.splits else {}),
+            **({'allegiances': sim.allegiances.snapshot()} if sim.allegiances.enabled else {}),
+            **sim.politics.snapshot(),
+            **({'depots': {key: asdict(depot) for key, depot in sim.depots.items()},
+                'consumed_supply': dict(sim.consumed_supply)} if sim.version == 2 else {}),
+        }
+
+    def save(self) -> dict:
+        sim = self.sim
+        return checkpoint({
+            'scenario': deepcopy(sim.scenario), 'turn': sim.turn, 'state': self.snapshot(),
+            'queue': [list(entry) for entry in sorted(sim.queue)], 'serial': sim.messages.serial,
+            'journal': deepcopy(sim.journal),
+            **({'strategy': deepcopy(sim.strategy.snapshot())} if sim.strategy.enabled else {}),
+            **({'planning': deepcopy(sim.current)} if sim.strategy.paused else {}),
+            **({'pending_days': sim.pending_days} if sim.pending_days else {}),
+        })
