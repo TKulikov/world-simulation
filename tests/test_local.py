@@ -12,15 +12,15 @@ from time import sleep
 import unittest
 from unittest.mock import Mock, patch
 
-from world_simulation.cli.diagnostics import strategy_report
-from tests.test_strategy import ROOT, scenario, stage, wire_mock
-from world_simulation.strategy.settings import _model_setting
-from world_simulation.strategy.protocol import SYSTEM, prompt_for
-from world_simulation.strategy.local import LocalAgent, LocalLimits
-from world_simulation.strategy.providers import configure_strategy
-from world_simulation.core.persistence import read_json, save_json
-from world_simulation.strategy.plans import Paused
+from tests.support import ROOT, scenario, stage, wire_mock
 from turns import Simulation
+from world_simulation.cli.diagnostics import strategy_report
+from world_simulation.core.persistence import read_json, save_json
+from world_simulation.strategy.local import LocalAgent, LocalLimits
+from world_simulation.strategy.plans import Paused
+from world_simulation.strategy.protocol import SYSTEM, prompt_for
+from world_simulation.strategy.providers import configure_strategy
+from world_simulation.strategy.settings import _model_setting
 
 
 @contextmanager

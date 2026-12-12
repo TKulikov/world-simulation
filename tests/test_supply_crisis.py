@@ -3,10 +3,10 @@
 from pathlib import Path
 import unittest
 
+from turns import Simulation, read_json
 from world_simulation.forces.battles import OCCUPATION
 from world_simulation.strategy.providers import MockAgent
 from world_simulation.strategy.replay import ReplayAgent
-from turns import Simulation, read_json
 
 
 SCENARIO = Path(__file__).resolve().parents[1] / 'scenarios' / 'field_supply_delivery.json'

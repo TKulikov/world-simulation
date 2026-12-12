@@ -69,6 +69,11 @@ class CoreTest(unittest.TestCase):
 
                 sys.path.insert(0, sys.argv[1])
                 from turns import Simulation
+                from world_simulation import Simulation as PackageSimulation
+                from world_simulation.strategy.settings import _ENV_FILE
+
+                assert PackageSimulation is Simulation
+                assert _ENV_FILE == Path(sys.argv[1]).resolve() / '.env'
 
                 scenario = json.loads(Path('scenario.json').read_text(encoding='utf-8'))
                 sim = Simulation(scenario)

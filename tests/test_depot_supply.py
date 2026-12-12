@@ -3,9 +3,9 @@
 from pathlib import Path
 import unittest
 
-from world_simulation.forces.battles import OCCUPATION
-from world_simulation.economy.records import Reservation
 from turns import Simulation, read_json
+from world_simulation.economy.records import Reservation
+from world_simulation.forces.battles import OCCUPATION
 
 
 SCENARIO = Path(__file__).resolve().parents[1] / 'scenarios' / 'field_supply_delivery.json'

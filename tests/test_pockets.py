@@ -3,10 +3,10 @@
 from pathlib import Path
 import unittest
 
-from world_simulation.core.persistence import checkpoint
-from world_simulation.strategy.providers import HumanAgent
-from world_simulation.strategy.plans import Paused
 from turns import Simulation, read_json
+from world_simulation.core.persistence import checkpoint
+from world_simulation.strategy.plans import Paused
+from world_simulation.strategy.providers import HumanAgent
 
 
 SCENARIO = Path(__file__).resolve().parents[1] / 'scenarios' / 'river_pocket.json'

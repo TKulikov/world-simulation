@@ -8,43 +8,16 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-from world_simulation.strategy.deepseek import DeepSeekAgent, SessionBudget
-from world_simulation.strategy.providers import MockAgent, configure_strategy
-from world_simulation.core.persistence import read_json
-from world_simulation.strategy.plans import Paused, decision_template
-from world_simulation.strategy.replay import ReplayAgent, ReplayMismatch
+from tests.support import ROOT, scenario, stage, wire_mock
 from turns import Simulation
+from world_simulation.core.persistence import read_json
+from world_simulation.strategy.deepseek import DeepSeekAgent, SessionBudget
+from world_simulation.strategy.plans import Paused, decision_template
+from world_simulation.strategy.providers import MockAgent, configure_strategy
+from world_simulation.strategy.replay import ReplayAgent, ReplayMismatch
 
 
-ROOT = Path(__file__).resolve().parents[1]
 TARIFF = {'date': '2026-12-01', 'cache_hit': '0.006', 'cache_miss': '0.30', 'output': '1.20'}
-
-
-def scenario(name):
-    return read_json(ROOT / 'scenarios' / (name + '.json'))
-
-
-def stage(key, op, args, turn, after=()):
-    return {'id': key, 'op': op, 'args': args, 'earliest': turn, 'after': list(after)}
-
-
-def wire_mock(payload, modify=lambda answer: None):
-    context = json.loads(payload['messages'][1]['content'])
-    view = context['view']
-    proposal = {
-        'schema': 1, 'actor': view['actor'], 'snapshot': context['snapshot'],
-        'reason': 'Имитатор API', 'objective': 'Удержать позицию', 'evidence': [],
-        'hypotheses': [], 'review_turn': view['turn'] + 6, 'steps': [], 'watch': [],
-        'forecast': None, 'intent': None,
-    }
-    modify(proposal)
-    return {
-        'id': f'fixture-{view["actor"]}-{view["turn"]}',
-        'choices': [{'finish_reason': 'stop', 'message': {
-            'content': json.dumps(proposal), 'reasoning_content': 'Текст вне журнала'}}],
-        'usage': {'prompt_tokens': 100, 'prompt_cache_hit_tokens': 10, 'prompt_cache_miss_tokens': 90,
-                  'completion_tokens': 25, 'completion_tokens_details': {'reasoning_tokens': 12}},
-    }
 
 
 class StrategicTest(unittest.TestCase):
