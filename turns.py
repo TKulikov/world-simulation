@@ -1754,7 +1754,8 @@ class Simulation:
                    'permit_policy', 'evacuation', 'front_blocked', 'front_confirmation',
                    'siege_started', 'siege_ended', 'siege_prepared', 'siege_surrender',
                    'pocket_started', 'pocket_ended', 'fortification_damage', 'fortification_repaired',
-                   'park_deployed', 'park_used', 'park_folded', 'unit_reinforced'}
+                   'park_deployed', 'park_used', 'park_folded', 'unit_reinforced',
+                   'unit_reinforcement_dispatched', 'unit_reinforcement_delayed', 'unit_reinforcement_cancelled'}
         pending = {}
         for turn in self.journal:
             for entry in turn['entries']:

@@ -1,0 +1,46 @@
+{
+  "version": 2,
+  "start": "0021-09-01",
+  "seed": 7,
+  "nodes": ["тыловой посёлок", "переправа", "дальний пост"],
+  "edges": {
+    "дорога к переправе": {"nodes": ["тыловой посёлок", "переправа"], "cost": 1},
+    "дорога к посту": {"nodes": ["переправа", "дальний пост"], "cost": 2}
+  },
+  "routes": {
+    "тракт": {"edges": ["дорога к переправе", "дорога к посту"], "authority": "west"}
+  },
+  "wallets": {"west": 0},
+  "stores": {
+    "склад у переправы": {"owner": "west", "node": "переправа", "resource": "equipment", "grain": 2},
+    "склад на посту": {"owner": "west", "node": "дальний пост", "resource": "equipment", "grain": 2}
+  },
+  "offers": {},
+  "caravans": {},
+  "depots": {},
+  "actors": {
+    "west": {"provenance": "example", "resources": {"volunteers": 5}, "retain": {"volunteers": 1}, "goals": [], "actions": []}
+  },
+  "formations": {
+    "patrol": {"owner": "west", "node": "тыловой посёлок", "control": 1, "combat": 1, "scale": "ordinary", "provenance": "example"}
+  },
+  "units": {
+    "patrol": {"role": "дозор", "profile": "гарнизон", "speed": 1, "reserve": 10, "capacity": 10, "readiness": 1, "routes": ["тракт"]}
+  },
+  "reinforcement_sites": {
+    "переправа": {
+      "store": "склад у переправы", "cost": 2, "amount": 0.3, "max_combat": 2,
+      "recruitment": {"actor": "west", "resource": "volunteers", "cost": 2, "origin": "тыловой посёлок"}
+    },
+    "дальний пост": {
+      "store": "склад на посту", "cost": 2, "amount": 0.3, "max_combat": 2,
+      "recruitment": {"actor": "west", "resource": "volunteers", "cost": 2, "origin": "тыловой посёлок"}
+    }
+  },
+  "unit_orders": [
+    {"turn": 1, "authority": "west", "unit": "patrol", "action": "move", "target": "переправа"},
+    {"turn": 2, "authority": "west", "unit": "patrol", "action": "reinforce", "target": "переправа"},
+    {"turn": 4, "authority": "west", "unit": "patrol", "action": "move", "target": "дальний пост"},
+    {"turn": 6, "authority": "west", "unit": "patrol", "action": "reinforce", "target": "дальний пост"}
+  ]
+}

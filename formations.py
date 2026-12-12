@@ -72,6 +72,16 @@ class Recruitment:
     resource: str
     cost: int
     authorized: list[str] = field(default_factory=list)
+    origin: str | None = None
+    speed: int = 1
+
+
+@dataclass(frozen=True)
+class ReinforcementTransfer:
+    node: str
+    owner: str
+    started: int
+    due: int
 
 
 @dataclass(frozen=True)
@@ -113,7 +123,11 @@ class Units:
                             and (actor in pools or actor in simulation.wallets) for actor in terms.authorized)
                     and len(set(terms.authorized)) == len(terms.authorized),
                     f'{node}: для набора нужны ресурс местного актора, стоимость и допустимые стороны')
+            require((terms.origin is None or isinstance(terms.origin, str) and terms.origin in simulation.nodes)
+                    and integer(terms.speed, 1) and (terms.origin is not None or terms.speed == 1),
+                    f'{node}: для подвоза нужны известный узел резерва и положительная целая скорость')
             self.reinforcement_sites[node] = replace(site, recruitment=terms)
+        self.reinforcement_transfers: dict[str, ReinforcementTransfer] = {}
         self.marches: dict[str, LocalMarch] = {}
         self.battles = Battles(self)
         self.sieges = Sieges(self)
@@ -161,7 +175,7 @@ class Units:
                     and owners[order.unit] == order.authority
                     and order.action in ('move', 'retreat', 'rest', 'stop', 'split', 'merge',
                                          'attack', 'defend', 'besiege', 'prepare_siege', 'surrender',
-                                         'repair_fort', 'reinforce', 'hold', *PARK_ORDERS),
+                                         'repair_fort', 'reinforce', 'cancel_reinforcement', 'hold', *PARK_ORDERS),
                     'Некорректный приказ формирования или нет полномочий')
             occurrence.add(key)
             if order.action in ('move', 'retreat', 'attack', 'defend', 'besiege', 'prepare_siege',
@@ -173,6 +187,9 @@ class Units:
             if order.action == 'reinforce':
                 require(isinstance(order.target, str) and order.target in self.reinforcement_sites
                         and order.share is None, 'Приказу на пополнение нужен объявленный пункт пополнения')
+            if order.action == 'cancel_reinforcement':
+                require(order.target is None and order.share is None,
+                        'Для отмены подвоза пополнения не нужна цель или доля')
             if order.action == 'hold':
                 require(order.target is None and order.share is None, 'Для удержания позиции не нужна цель')
             require(type(order.committed) is bool and (not order.committed or order.action == 'attack')
@@ -269,7 +286,7 @@ class Units:
 
     def issue(self, key, order, note, *, continuing=False):
         applied = self.apply_order(key, order, note, continuing=continuing)
-        if applied and order.action not in ('besiege', 'prepare_siege', *PARK_ORDERS):
+        if applied and order.action not in ('besiege', 'prepare_siege', 'cancel_reinforcement', *PARK_ORDERS):
             self.sieges.cancel(key, note)
         if applied and order.action == 'stop' and self.simulation.siege_parks is not None:
             self.simulation.siege_parks.cancel(key, note)
@@ -282,6 +299,13 @@ class Units:
         commander = self.simulation.allegiances.commander(key, form.owner)
         if order.authority != commander or commander != form.owner and order.action in ('split', 'merge', 'surrender'):
             return False
+        if order.action == 'cancel_reinforcement':
+            transfer = self.reinforcement_transfers.pop(key, None)
+            if transfer is None:
+                return False
+            note('unit_reinforcement_cancelled', key, 'Подвоз пополнения отменён приказом',
+                 node=transfer.node, reason='order')
+            return True
         if order.action == 'stop':
             if unit.mobility == 'flight' and unit.target is not None:
                 return False
@@ -405,15 +429,33 @@ class Units:
             return self.split(key, order.target, order.share)
         return self.merge(key, order.target)
 
-    def reinforce(self, key, node, note):
+    def node_holder(self, node):
+        sim = self.simulation
+        owner = sim.map['places'][node].get('owner') if sim.map is not None else None
+        return self.contacts.claims.get(node, {}).get(OCCUPATION, owner)
+
+    def reinforcement_delay(self, unit, owner, origin, node, speed):
+        sim = self.simulation
+        if origin == node:
+            return 0
+        graph = distance_graph(
+            (edge.nodes, edge.cost) for key, edge in sim.edges.items()
+            if self.allowed(unit, key, owner)
+            and all(self.node_holder(end) in (None, owner) and sim.scales.focus.get(end) != 'pf2e'
+                    for end in edge.nodes)
+        )
+        distance = shortest_distances(graph, origin, node).get(node)
+        return None if distance is None else (distance + speed - 1) // speed
+
+    def reinforce(self, key, node, note, *, arriving=False):
         sim = self.simulation
         form, unit = self.forms[key], self.units[key]
         site = self.reinforcement_sites.get(node)
         if (site is None or form.node != node or unit.target is not None or key in self.marches
-                or unit.missed_streak or sim.scales.focus.get(node) == 'pf2e'):
+                or unit.missed_streak or sim.scales.focus.get(node) == 'pf2e'
+                or key in self.reinforcement_transfers and not arriving):
             return False
-        owner = sim.map['places'][node].get('owner') if sim.map is not None else None
-        holder = self.contacts.claims.get(node, {}).get(OCCUPATION, owner)
+        holder = self.node_holder(node)
         store = sim.stores[site.store]
         current = combat_points(form.combat)
         gain = min(combat_points(site.amount), combat_points(site.max_combat) - current)
@@ -427,6 +469,23 @@ class Units:
             if (form.owner != terms.actor and (holder != form.owner or form.owner not in terms.authorized)
                     or pool[terms.resource] - retained < terms.cost):
                 return False
+            if not arriving:
+                already_requested = sum(
+                    other.cost for transfer in self.reinforcement_transfers.values()
+                    if (other := self.reinforcement_sites[transfer.node].recruitment).actor == terms.actor
+                    and other.resource == terms.resource
+                )
+                if pool[terms.resource] - retained - already_requested < terms.cost:
+                    return False
+                if terms.origin is not None and terms.origin != node:
+                    delay = self.reinforcement_delay(unit, form.owner, terms.origin, node, terms.speed)
+                    if delay is None:
+                        return False
+                    due = sim.turn + delay
+                    self.reinforcement_transfers[key] = ReinforcementTransfer(node, form.owner, sim.turn, due)
+                    note('unit_reinforcement_dispatched', key, 'Назначен подвоз пополнения',
+                         origin=terms.origin, node=node, due=due, people=terms.cost)
+                    return True
         if not sim.issue_inventory(site.store, site.cost):
             return False
         recruitment = {}
@@ -440,6 +499,29 @@ class Units:
              store=site.store, resource=store.resource, spent=site.cost, gained=combat_value(gain),
              combat=self.forms[key].combat, readiness=unit.readiness, **recruitment)
         return True
+
+    def advance_reinforcements(self, turn, note):
+        transfers = self.reinforcement_transfers
+        for key, transfer in sorted(transfers.items(), key=lambda item: (item[1].due, item[0])):
+            terms = self.reinforcement_sites[transfer.node].recruitment
+            unit, form = self.units.get(key), self.forms.get(key)
+            delay = None
+            if (unit is not None and form.owner == transfer.owner and form.node == transfer.node
+                    and unit.target is None and key not in self.marches and key not in self.battles.assaults):
+                delay = self.reinforcement_delay(unit, form.owner, terms.origin, transfer.node, terms.speed)
+            if delay is not None:
+                due = max(transfer.due, transfer.started + delay)
+                if due > turn:
+                    if due != transfer.due:
+                        transfers[key] = replace(transfer, due=due)
+                        note('unit_reinforcement_delayed', key, 'Срок подвоза увеличен',
+                             node=transfer.node, due=due)
+                    continue
+                if self.reinforce(key, transfer.node, note, arriving=True):
+                    del transfers[key]
+                    continue
+            del transfers[key]
+            note('unit_reinforcement_cancelled', key, 'Подвоз пополнения отменён', node=transfer.node)
 
     def split(self, key, child, share):
         form, unit = self.forms[key], self.units[key]
@@ -668,6 +750,7 @@ class Units:
             self.resolve_order(order, note)
         for order in sorted(repairs, key=lambda order: (order.target, order.unit)):
             self.resolve_order(order, note)
+        self.advance_reinforcements(turn, note)
         for order in sorted(reinforcements, key=lambda order: (order.target, order.unit)):
             self.resolve_order(order, note)
         return occupied
@@ -678,6 +761,9 @@ class Units:
                                 and (field != 'recovery_remaining' or value)}
                           for key, unit in self.units.items()},
                 'formations': {key: asdict(form) for key, form in self.forms.items()},
+                **({'reinforcement_transfers': {key: asdict(transfer)
+                                                for key, transfer in self.reinforcement_transfers.items()}}
+                   if self.reinforcement_transfers else {}),
                 **({'assaults': self.battles.snapshot()} if self.battles.assaults else {}),
                 **({'sieges': self.sieges.snapshot()} if self.sieges.active else {}),
                 **({'marches': {key: asdict(march) for key, march in self.marches.items()}}
@@ -687,6 +773,8 @@ class Units:
         units = named_records(state, 'units', Unit)
         forms = named_records(state, 'formations', Formation)
         marches = named_records(state, 'marches', LocalMarch) if 'marches' in state else {}
+        transfers = (named_records(state, 'reinforcement_transfers', ReinforcementTransfer)
+                     if 'reinforcement_transfers' in state else {})
         require(units.keys() <= forms.keys() and all(self.validate_unit(unit)
                     and combat_rating(forms[key].combat) and unit.readiness <= forms[key].combat
                     and (unit.edge is None and unit.target is None and unit.progress == 0
@@ -712,6 +800,16 @@ class Units:
                     'Некорректный маршрут формирования в сохранении')
         self.units = units
         self.marches = marches
+        for key, transfer in transfers.items():
+            require(isinstance(transfer.node, str) and transfer.node in self.reinforcement_sites
+                    and key in units and isinstance(transfer.owner, str)
+                    and integer(transfer.started, 1) and integer(transfer.due, transfer.started + 1)
+                    and transfer.started <= self.simulation.turn and transfer.due >= self.simulation.turn,
+                    'Некорректная запись о подвозе пополнения')
+            terms = self.reinforcement_sites[transfer.node].recruitment
+            require(terms is not None and terms.origin is not None and terms.origin != transfer.node,
+                    'Для подвоза пополнения нужен удалённый резерв')
+        self.reinforcement_transfers = transfers
         self.forms.clear()
         self.forms.update(forms)
         if 'assaults' in state:

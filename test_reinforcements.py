@@ -7,6 +7,7 @@ from turns import Simulation, read_json
 
 
 SCENARIO = Path(__file__).resolve().parent / 'scenarios' / 'crossing_reinforcements.json'
+TRANSPORT = SCENARIO.with_name('frontline_reinforcements.json')
 POST = 'западный пост'
 STORE = 'склад снаряжения'
 GUARD = 'west_guard'
@@ -17,6 +18,96 @@ def reinforce(unit=GUARD):
 
 
 class ReinforcementTest(unittest.TestCase):
+    def test_travel_time_and_resume_before_delivery(self):
+        sim = Simulation(read_json(TRANSPORT))
+        sim.run(6)
+        self.assertEqual(sim.council.resources['west']['volunteers'], 3)
+        self.assertEqual(sim.stores['склад на посту'].grain, 2)
+        self.assertEqual(sim.units.forms['patrol'].combat, 1.3)
+
+        resumed = Simulation.restore(sim.save())
+        resumed.run(3)
+        arrivals = [turn['turn'] for turn in resumed.journal
+                    if any(row['kind'] == 'unit_reinforced' for row in turn['entries'])]
+        self.assertEqual(arrivals, [3, 9])
+        self.assertEqual(resumed.units.forms['patrol'].combat, 1.6)
+        self.assertEqual(resumed.council.resources['west']['volunteers'], 1)
+        self.assertEqual(resumed.stores['склад на посту'].grain, 0)
+        self.assertTrue(resumed.balance_ok() and resumed.council.balance_ok())
+        sim.run(3)
+        self.assertEqual(resumed.save(), sim.save())
+
+    def test_road_closure_cancels_or_delays_delivery(self):
+        for detour in (False, True):
+            with self.subTest(detour=detour):
+                data = read_json(TRANSPORT)
+                data['events'] = [{'turn': 7, 'edge': 'дорога к посту', 'open': False}]
+                if detour:
+                    data['edges']['обход'] = {'nodes': ['тыловой посёлок', 'дальний пост'], 'cost': 4}
+                    data['routes']['тракт']['edges'].append('обход')
+                sim = Simulation(data)
+                sim.run(9)
+                self.assertEqual(sim.council.resources['west']['volunteers'], 3)
+                self.assertEqual(sim.stores['склад на посту'].grain, 2)
+                change = 'unit_reinforcement_delayed' if detour else 'unit_reinforcement_cancelled'
+                self.assertIn(change, {row['kind'] for row in sim.journal[6]['entries']})
+                sim.step()
+                self.assertEqual(sim.council.resources['west']['volunteers'], 1 if detour else 3)
+                self.assertTrue(sim.balance_ok() and sim.council.balance_ok())
+
+    def test_in_transit_requests_share_the_same_pool(self):
+        data = read_json(TRANSPORT)
+        data['actors']['west']['resources']['volunteers'] = 3
+        data['formations']['second'] = dict(data['formations']['patrol'])
+        data['units']['second'] = dict(data['units']['patrol'])
+        data['unit_orders'] = [dict(order, unit=unit) for order in data['unit_orders'][:2]
+                               for unit in ('second', 'patrol')]
+        sim = Simulation(data)
+        sim.run(2)
+        self.assertEqual(set(sim.units.reinforcement_transfers), {'patrol'})
+        self.assertEqual(sim.council.resources['west']['volunteers'], 3)
+        sim.step()
+        self.assertEqual(sim.council.resources['west']['volunteers'], 1)
+        self.assertEqual(sim.units.forms['second'].combat, 1)
+
+    def test_cancel_on_due_turn_frees_volunteers_for_another_unit(self):
+        data = read_json(TRANSPORT)
+        data['actors']['west']['resources']['volunteers'] = 3
+        data['formations']['second'] = dict(data['formations']['patrol'], node='дальний пост')
+        data['units']['second'] = dict(data['units']['patrol'])
+        data['unit_orders'] = data['unit_orders'][:2]
+        sim = Simulation(data)
+        sim.run(2)
+        resumed = Simulation.restore(sim.save())
+        cancel = dict(turn=3, authority='west', unit='patrol', action='cancel_reinforcement')
+        resumed.add_events({'unit_orders': [
+            dict(reinforce('second'), turn=3, target='дальний пост'), cancel, dict(cancel, turn=4),
+        ]})
+        resumed.step()
+        self.assertEqual(set(resumed.units.reinforcement_transfers), {'second'})
+        self.assertEqual(resumed.council.resources['west']['volunteers'], 3)
+        self.assertEqual(resumed.stores['склад у переправы'].issued, 0)
+        event, = (row for row in resumed.current if row['kind'] == 'unit_reinforcement_cancelled')
+        self.assertEqual((event['subject'], event['reason']), ('patrol', 'order'))
+
+        resumed.step()
+        order, = (row for row in resumed.current if row['kind'] == 'unit_order')
+        self.assertFalse(order['applied'])
+        resumed.run(2)
+        self.assertEqual(resumed.units.forms['patrol'].combat, 1)
+        self.assertEqual(resumed.units.forms['second'].combat, 1.3)
+        self.assertEqual(resumed.council.resources['west']['volunteers'], 1)
+        self.assertTrue(resumed.balance_ok() and resumed.council.balance_ok())
+
+    def test_cancel_order_checks_authority_and_fields(self):
+        sim = Simulation(read_json(TRANSPORT))
+        cancel = dict(turn=3, authority='west', unit='patrol', action='cancel_reinforcement')
+        for fields, message in (({'authority': 'east'}, 'нет полномочий'),
+                                ({'target': 'переправа'}, 'не нужна цель'),
+                                ({'share': {}}, 'не нужна цель')):
+            with self.subTest(fields=fields), self.assertRaisesRegex(ValueError, message):
+                sim.add_events({'unit_orders': [dict(cancel, **fields)]})
+
     def test_battle_rest_reinforcement_and_resume(self):
         data = read_json(SCENARIO)
         sim = Simulation(data)
