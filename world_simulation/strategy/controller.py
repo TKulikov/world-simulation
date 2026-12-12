@@ -3,7 +3,7 @@
 import json
 
 from world_simulation.core.dispatcher import PlannedOrder, order_id
-from world_simulation.core.model import require
+from world_simulation.core.model import integer, require
 from world_simulation.core.persistence import fingerprint
 from world_simulation.strategy.context import ContextBuilder
 from world_simulation.strategy.decisions import Decisions
@@ -28,6 +28,7 @@ class Strategy:
         self.waiting = None
         self.pause_reason = None
         self.context_version = CONTEXT
+        self.context_v2_through = 0
         self.retry_local = False
         self.manual = {}
         self.should_stop = lambda: False
@@ -70,6 +71,8 @@ class Strategy:
                 'reviews': self.reviews, 'fallback': self.fallback,
                 **({'context_version': self.context_version, 'controls': self.controls}
                    if self.context_version != 1 else {}),
+                **({'context_v2_through': min(self.simulation.turn, self.context_v2_through)}
+                   if self.context_v2_through and self.simulation.turn else {}),
                 **({'waiting': self.waiting} if self.waiting is not None else {}),
                 **({'pause_reason': self.pause_reason} if self.pause_reason is not None else {})}
 
@@ -77,7 +80,11 @@ class Strategy:
         require(self.simulation.council is not None, 'Неизвестный реестр стратегии')
         self.enabled = True
         self.context_version = state.get('context_version', 1)
-        require(self.context_version in (1, CONTEXT), 'Неизвестная версия стратегического снимка')
+        self.context_v2_through = state.get('context_v2_through', 0)
+        require(integer(self.context_version) and self.context_version in (1, 2, CONTEXT)
+                and integer(self.context_v2_through) and self.context_v2_through <= self.simulation.turn
+                and (not self.context_v2_through or self.context_version == CONTEXT),
+                'Неизвестная версия стратегического снимка')
         self.actors = set(state['actors'])
         require(self.actors <= self.simulation.council.resources.keys(), 'Неизвестный стратегический актор')
         self.plans, self.records, self.reviews = state['plans'], state['records'], state['reviews']
@@ -103,8 +110,15 @@ class Strategy:
             if row['accepted']:
                 plan = parse_plan(record['proposal'], Context(actor, turn, digest, body))
                 require(set(row['status']) == {stage.id for stage in plan.steps}
-                        and all(status in ('ready', 'done', 'moving', 'project', 'survey', 'failed')
+                        and all(status in ('ready', 'done', 'moving', 'project', 'survey', 'recruiting', 'failed')
                                 for status in row['status'].values()), 'Некорректное состояние этапов')
+                for stage in plan.steps:
+                    if row['status'][stage.id] == 'recruiting':
+                        roster = self.simulation.units
+                        require(stage.op == 'reinforce' and roster is not None
+                                and stage.args['unit'] in roster.reinforcement_transfers
+                                and roster.reinforcement_transfers[stage.args['unit']].troop == stage.args['troop'],
+                                'Нет ожидаемого пополнения для этапа плана')
 
     def submit(self, proposal):
         require(self.paused and self.waiting is not None, 'Нет ожидающего выбора для ручного ответа')

@@ -32,6 +32,7 @@ class Units:
         self.graph = distance_graph((edge.nodes, edge.cost) for edge in simulation.edges.values())
         self.distances = {}
         self.orders = [UnitOrder(**record) for record in data.get('unit_orders', [])]
+        self.planned_reinforcements: list[UnitOrder] = []
         self.reinforcements = Reinforcements(self, data)
         self.marches: dict[str, LocalMarch] = {}
         self.battles = Battles(self)
@@ -79,7 +80,7 @@ class Units:
             order.when and 'opponent_arrived' in order.when for order in orders) else set())
         surrenders = []
         repairs = []
-        reinforcements = []
+        reinforcements, self.planned_reinforcements = self.planned_reinforcements, []
         for order in orders:
             if order.action == 'surrender':
                 surrenders.append(order)
@@ -94,7 +95,10 @@ class Units:
         self.movement.resume_marches(turn, rested, note)
         arrivals = self.movement.advance_assaults(turn, note)
         occupied = self.movement.resolve_crossings(turn, note)
+        recruiting = {order.unit for order in reinforcements} | self.reinforcement_transfers.keys()
         for key, unit in sorted(self.units.items()):
+            if not self.forms[key].troops and key not in recruiting and turn > self.contacts.legacy_through:
+                continue
             assault_arrival = self.movement.advance_unit(key, unit, arrivals, note)
             if key not in rested:
                 self.supply.consume(key, unit, assault_arrival, arrivals, note)

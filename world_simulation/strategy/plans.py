@@ -8,7 +8,7 @@ from world_simulation.core.model import integer, require
 
 
 SCHEMA = 1
-CONTEXT = 2
+CONTEXT = 3
 MAX_HORIZON = 30
 MAX_STAGES = 8
 MAX_TEXT = 1000
@@ -262,6 +262,16 @@ def parse_plan(proposal, context):
         if 'unit' in args:
             identifier(args['unit'], data['units'], arg + '.unit',
                        'нужен ID своего формирования из view.units', 'mandate')
+        if op == 'reinforce':
+            unit = data['units'][args['unit']]
+            identifier(args['troop'], unit.get('recruitment', {}), arg + '.troop',
+                       'нужен доступный вариант набора из recruitment', 'mandate')
+        if op == 'cancel_reinforcement':
+            check('reinforcement' in data['units'][args['unit']], 'unavailable_now',
+                  arg + '.unit', 'у формирования нет заявки на пополнение')
+        if op == 'march':
+            check('flight_destinations' not in data['units'][args['unit']], 'mandate',
+                  arg + '.unit', 'для марша нужно наземное формирование')
         if op in SUPPLY_CRISIS_OPERATIONS:
             unit = data['units'][args['unit']]
             check(unit.get('supply_crisis') is True,
@@ -297,13 +307,16 @@ def parse_plan(proposal, context):
                 check(request['amount'] <= data['resources'].get(resource, 0) - data['retain'].get(resource, 0),
                       'unavailable_now', arg + '.request',
                       'для поставки требуется свободный остаток view.resources за вычетом view.retain')
-            if op in ('move', 'retreat'):
+            if op in ('move', 'retreat', 'march'):
                 unit = data['units'][args['unit']]
                 emergency = op == 'retreat' and args['node'] in unit.get('emergency_retreat', ())
                 check(unit['target'] is None and not unit['posted'] and unit['speed'] > 0
                       and (unit['reserve'] >= unit['upkeep'] or emergency), 'unavailable_now', arg + '.unit',
                       'для немедленного перехода нужны target=null, posted=false, speed>0 и reserve>=upkeep')
-                if 'flight_destinations' in unit:
+                if op == 'march':
+                    check(unit['node'] != args['node'], 'unavailable_now', arg + '.node',
+                          'марш требует другого узла')
+                elif 'flight_destinations' in unit:
                     turns = unit['flight_destinations'].get(args['node'])
                     check(turns is not None and unit['reserve'] >= turns * unit['upkeep'],
                           'unavailable_now', arg + '.node', 'для перелёта нужен запас на весь путь')

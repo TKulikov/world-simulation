@@ -41,6 +41,9 @@ class UnitCommands:
             if order.action == 'reinforce':
                 require(isinstance(order.target, str) and order.target in roster.reinforcement_sites
                         and order.share is None, 'Приказу на пополнение нужен объявленный пункт пополнения')
+                require((order.troop is None or isinstance(order.troop, str))
+                        and order.troop in roster.reinforcement_sites[order.target],
+                        'Для пополнения нужен тип бойцов troop, доступный в этом пункте')
             else:
                 require(order.troop is None, 'Поле troop предназначено для пополнения')
             if order.action == 'cancel_reinforcement':
@@ -100,7 +103,8 @@ class UnitCommands:
             if transfer is None:
                 return False
             note('unit_reinforcement_cancelled', key, 'Подвоз пополнения отменён приказом',
-                 node=transfer.node, reason='order')
+                 node=transfer.node, reason='order',
+                 **({'troop': transfer.troop, 'people': transfer.people} if transfer.troop else {}))
             return True
         if order.action == 'stop':
             if unit.mobility == 'flight' and unit.target is not None:
@@ -137,7 +141,7 @@ class UnitCommands:
             fortifications = roster.simulation.fortifications
             return fortifications is not None and fortifications.repair(key, order, note)
         if order.action == 'reinforce':
-            return roster.reinforcements.reinforce(key, order.target, note)
+            return roster.reinforcements.reinforce(key, order.target, note, order.troop)
         if order.action == 'defend':
             if order.target != form.node or unit.target is not None or not unit.readiness:
                 return False
@@ -243,6 +247,7 @@ class UnitCommands:
         note('unit_order', order.unit, message, action=order.action, applied=applied, target=order.target,
              **({'share': order.record()['share']} if order.action == 'split'
                 and order.turn > roster.contacts.legacy_through else {}),
+             **({'troop': order.troop} if order.troop is not None else {}),
              **({'via': order.via} if order.via is not None else {}),
              **({'opponent': order.opponent} if order.opponent is not None else {}),
              **({'committed': order.committed} if order.action == 'attack' else {}),

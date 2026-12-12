@@ -34,6 +34,15 @@ ACTION_DEFAULTS = {'duration': 1, 'risk': 0, 'period': 0, 'starts': 1, 'deliveri
                    'evidence': None, 'incident': None, 'ability': None, 'station': None}
 
 
+def formation_event(event, version, actor):
+    if event['kind'] == 'unit_reinforced' and event.get('recruitment', {}).get('actor') != actor:
+        return {key: value for key, value in event.items() if key != 'recruitment'}
+    if version >= 3 or event['kind'] not in ('battle_report', 'contact_report', 'unit_desertion'):
+        return event
+    return {key: value for key, value in event.items()
+            if key not in ('troop_losses', 'branch_losses', 'headcount')}
+
+
 def sparse_fields(record, always, defaults):
     return {key: value for key, value in record.items()
             if key in always or key not in defaults or value != defaults[key]}
@@ -52,6 +61,13 @@ def compact_evidence(row):
 class ContextBuilder:
     def __init__(self, strategy: "Strategy"):
         self.strategy = strategy
+
+    @property
+    def version(self):
+        strategy = self.strategy
+        if strategy.context_v2_through and strategy.simulation.turn <= strategy.context_v2_through:
+            return 2
+        return strategy.context_version
 
     def evidence(self, actor):
         strategy = self.strategy
@@ -87,15 +103,17 @@ class ContextBuilder:
         for row in sim.actor_reports:
             if row.actor == actor and row.turn <= sim.turn:
                 rows.append({**row.record(), 'id': record_id('report', row.id)})
+        reports = {'battle_report': 'battle', 'contact_report': 'contact',
+                   'siege_report': 'siege', 'unit_supply_crisis': 'supply_crisis'}
         for previous in sim.journal:
             delivered = previous['turn'] + 1
             if delivered > sim.turn:
                 continue
             for index, entry in enumerate(previous['entries']):
-                if entry['kind'] in ('battle_report', 'siege_report', 'unit_supply_crisis') and entry['subject'] == actor:
-                    report = {'battle_report': 'battle', 'siege_report': 'siege',
-                              'unit_supply_crisis': 'supply_crisis'}[entry['kind']]
-                    rows.append({**entry, 'id': record_id(report, previous['turn'], index),
+                if entry['kind'] in reports and entry['subject'] == actor:
+                    report = reports[entry['kind']]
+                    rows.append({**formation_event(entry, self.version, actor),
+                                 'id': record_id(report, previous['turn'], index),
                                  'source': 'донесение формирования', 'turn': delivered,
                                  'observed': previous['turn']})
         rows.extend(sim.allegiances.evidence(actor))
@@ -125,6 +143,14 @@ class ContextBuilder:
                            'target', 'progress', 'missed_streak')}
             units[key].update(node=form.node, edges=[sim.edges[edge].nodes for edge in edges],
                               posted=key in sim.contacts.holders.values())
+            if self.version >= 3:
+                units[key].update(sim.units.troops.describe(form))
+                units[key]['speed'] = sim.units.movement.speed(key)
+                transfer = sim.units.reinforcement_transfers.get(key)
+                if transfer:
+                    units[key]['reinforcement'] = asdict(transfer)
+                elif options := sim.units.reinforcements.options(key, actor):
+                    units[key]['recruitment'] = options
             if unit.recovery_remaining:
                 units[key]['recovery_remaining'] = unit.recovery_remaining
             if sim.units.supply_crises.active(unit):
@@ -142,11 +168,12 @@ class ContextBuilder:
             if form.owner != actor:
                 units[key]['owner'] = form.owner
             if unit.mobility == 'flight':
+                speed = units[key]['speed']
                 units[key]['edges'] = []
                 units[key]['flight_destinations'] = {
-                    target: -(-cost // unit.speed)
+                    target: -(-cost // speed)
                     for target, cost in sim.units.air_distances(form.node).items()
-                    if cost and unit.speed and sim.politics.allows_move(form.owner, target, unit)
+                    if cost and speed and sim.politics.allows_move(form.owner, target, unit)
                     and (sim.map is None or sim.map['places'][target]['provenance'] != 'unknown')
                 }
                 known_nodes.update(units[key]['flight_destinations'])
@@ -210,7 +237,7 @@ class ContextBuilder:
             body['domain']['sites'] = {k: v['label'] for k, v in domain.sites.items()}
         if sim.world is not None and actor in sim.world.personalities:
             body['personality'] = asdict(sim.world.personalities[actor])
-        if strategy.context_version >= 2:
+        if self.version >= 2:
             dossier = council.dossiers[actor]
             if dossier:
                 body['dossier'] = dossier
@@ -275,8 +302,23 @@ class ContextBuilder:
         requests = {str(index): asdict(request) for index, request in enumerate(view.requests)}
         availability = {action.id: unavailable(view, action) for action in view.actions if action.id in actions}
         visible, keep = self._visible_evidence(evidence, previous, sim.turn)
+        operations = dict(OPERATIONS)
+        if any(unit.get('supply_crisis') for unit in units.values()):
+            operations.update(SUPPLY_CRISIS_OPERATIONS)
+        history = {'unit_move', 'unit_blocked', 'unit_shortage', 'unit_readiness', 'unit_desertion',
+                   'unit_supply_hold', 'unit_emergency_retreat', 'unit_recovery', 'unit_rest_blocked'}
+        if self.version >= 3:
+            if any('flight_destinations' not in unit for unit in units.values()):
+                operations['march'] = ('unit', 'node')
+            if any('recruitment' in unit for unit in units.values()):
+                operations['reinforce'] = ('unit', 'troop')
+            if any('reinforcement' in unit for unit in units.values()):
+                operations['cancel_reinforcement'] = ('unit',)
+            history.update(('unit_march', 'unit_progress', 'unit_reinforced', 'unit_recruitment_blocked',
+                            'unit_reinforcement_dispatched', 'unit_reinforcement_delayed',
+                            'unit_reinforcement_cancelled'))
         body = {
-            'version': strategy.context_version, 'actor': actor, 'turn': sim.turn,
+            'version': self.version, 'actor': actor, 'turn': sim.turn,
             'profile': {key: value for key, value in council.profiles[actor].items() if key != 'source'},
             'cause': cause, 'resources': view.resources, 'retain': view.retained,
             'goals': [asdict(goal) for goal in view.goals if goal.starts <= sim.turn],
@@ -292,16 +334,24 @@ class ContextBuilder:
             'unit_history': [
                 {'turn': row['turn'], 'entries': entries}
                 for row in sim.journal[-6:]
-                if (entries := [event for event in row['entries']
-                               if event['subject'] in units and event['kind'] in
-                               ('unit_move', 'unit_blocked', 'unit_shortage', 'unit_readiness',
-                                'unit_desertion', 'unit_supply_hold', 'unit_emergency_retreat',
-                                'unit_recovery', 'unit_rest_blocked')])
+                if (entries := [formation_event(event, self.version, actor) for event in row['entries']
+                               if event['subject'] in units and event['kind'] in history])
             ],
-            'operations': ({**OPERATIONS, **SUPPLY_CRISIS_OPERATIONS}
-                           if any(unit.get('supply_crisis') for unit in units.values()) else OPERATIONS),
+            'operations': operations,
         }
         self._add_politics(body, actor, actions, accords)
+        if units and self.version >= 3:
+            types = sim.units.troops.types
+            visible_types = {kind for unit in units.values() for kind in unit['troops']}
+            visible_types.update(kind for unit in units.values() for kind in unit.get('recruitment', {}))
+            visible_types.update(unit['reinforcement']['troop'] for unit in units.values()
+                                 if unit.get('reinforcement', {}).get('troop'))
+            body['troop_scale'] = sim.units.troops.scale
+            body['troop_types'] = {
+                key: dict(branch=types[key].branch, quality=round(types[key].quality),
+                          speed=types[key].speed, exposure=types[key].exposure)
+                for key in sorted(visible_types)
+            }
         self._add_profile(body, actor, view, known_nodes)
         self._trim_history(body, keep)
         return Context(actor, sim.turn, fingerprint(body),

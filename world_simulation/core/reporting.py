@@ -32,6 +32,10 @@ class SimulationReports:
                     row.update(target=unit.target, progress=unit.progress)
                 if key in sim.units.marches:
                     row['march'] = list(sim.units.marches[key].path)
+                if key in sim.units.reinforcement_transfers:
+                    row['reinforcement'] = asdict(sim.units.reinforcement_transfers[key])
+                elif options := sim.units.reinforcements.options(key, actor or form.owner):
+                    row['recruitment'] = options
             result[key] = row
         return result
 

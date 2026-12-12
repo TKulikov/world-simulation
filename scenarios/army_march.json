@@ -1,0 +1,81 @@
+{
+  "version": 2,
+  "start": "0100-05-01",
+  "days_per_turn": 2,
+  "seed": 7,
+  "nodes": ["лагерь", "развилка", "застава", "переправа"],
+  "edges": {
+    "лесная дорога": {"nodes": ["лагерь", "развилка"], "cost": 3},
+    "дорога на заставу": {"nodes": ["развилка", "застава"], "cost": 2},
+    "подход к реке": {"nodes": ["застава", "переправа"], "cost": 1}
+  },
+  "routes": {
+    "тракт": {"edges": ["лесная дорога", "дорога на заставу", "подход к реке"], "authority": "west"}
+  },
+  "wallets": {"west": 0, "east": 0},
+  "stores": {
+    "склад заставы": {"owner": "west", "node": "застава", "resource": "снаряжение", "grain": 70}
+  },
+  "offers": {},
+  "caravans": {},
+  "depots": {
+    "припасы заставы": {"owner": "west", "node": "застава", "profile": "полевой", "stock": 20}
+  },
+  "actors": {
+    "west": {
+      "provenance": "example",
+      "resources": {"крестьяне": 80, "ветераны": 30, "обученные стрелки": 6},
+      "retain": {"обученные стрелки": 1},
+      "goals": [], "actions": []
+    },
+    "east": {"provenance": "example", "resources": {}, "goals": [], "actions": []}
+  },
+  "troop_scale": 100,
+  "troop_types": {
+    "профессионалы": {
+      "branch": "пехота", "quality": 100, "speed": 2, "exposure": 2,
+      "recruit_from": "ветераны", "training_turns": 1
+    },
+    "ополченцы": {
+      "branch": "пехота", "quality": 50, "speed": 1, "exposure": 3,
+      "recruit_from": "крестьяне"
+    },
+    "лучники": {
+      "branch": "стрелки", "quality": 150, "speed": 2, "exposure": 1,
+      "recruit_from": "обученные стрелки", "training_turns": 2
+    }
+  },
+  "formations": {
+    "полк": {
+      "owner": "west", "node": "лагерь", "control": 2, "scale": "ordinary", "provenance": "example",
+      "troops": {"профессионалы": 120, "лучники": 40},
+      "branch_limits": {"пехота": 120, "стрелки": 40}
+    },
+    "охрана": {
+      "owner": "east", "node": "переправа", "control": 2, "scale": "ordinary", "provenance": "example",
+      "troops": {"профессионалы": 180}
+    }
+  },
+  "units": {
+    "полк": {"role": "полк", "profile": "полевой", "speed": 3, "reserve": 24, "capacity": 24, "upkeep": 2, "routes": ["тракт"]},
+    "охрана": {"role": "караул", "profile": "полевой", "speed": 2, "reserve": 20, "capacity": 20, "routes": ["тракт"]}
+  },
+  "reinforcement_sites": {
+    "застава": {
+      "troops": {
+        "ополченцы": {"actor": "west", "store": "склад заставы", "cost": 1, "amount": 30},
+        "профессионалы": {"actor": "west", "store": "склад заставы", "cost": 2, "amount": 30},
+        "лучники": {"actor": "west", "store": "склад заставы", "cost": 3, "amount": 10, "origin": "развилка", "speed": 2}
+      }
+    }
+  },
+  "unit_orders": [
+    {"turn": 1, "authority": "west", "unit": "полк", "action": "march", "target": "застава"},
+    {"turn": 4, "authority": "west", "unit": "полк", "action": "attack", "target": "переправа", "opponent": "east"},
+    {"turn": 5, "authority": "west", "unit": "полк", "action": "reinforce", "target": "застава", "troop": "ополченцы"},
+    {"turn": 6, "authority": "west", "unit": "полк", "action": "reinforce", "target": "застава", "troop": "ополченцы"},
+    {"turn": 7, "authority": "west", "unit": "полк", "action": "reinforce", "target": "застава", "troop": "лучники"},
+    {"turn": 11, "authority": "west", "unit": "полк", "action": "rest"},
+    {"turn": 12, "authority": "west", "unit": "полк", "action": "march", "target": "лагерь"}
+  ]
+}

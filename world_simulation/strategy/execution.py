@@ -58,13 +58,25 @@ class PlanExecution:
             destination = args.get('node')
             commanded = strategy.briefing.commanded_units(actor).get(unit)
             known = commanded is not None and (
-                op in ('stop', 'rest') or (unit, destination) in view.deployable
+                op in ('stop', 'rest', 'march', 'reinforce', 'cancel_reinforcement')
+                or (unit, destination) in view.deployable
                 or op in SUPPLY_CRISIS_OPERATIONS and sim.units.supply_crises.active(commanded)
                 or op == 'retreat' and sim.units.supply_crises.allows_withdrawal(unit, destination))
             target = sim.units.forms[unit].node if known and op == 'surrender' else destination
-            if (not known or any(row.turn == sim.turn and row.unit == unit for row in sim.units.orders)
-                    or not sim.units.issue(unit, UnitOrder(sim.turn, actor, unit, op, target,
-                                                         opponent=args.get('opponent')), sim.note)):
+            if not known or any(row.turn == sim.turn and row.unit == unit for row in sim.units.orders):
+                status = 'failed'
+            elif op == 'reinforce':
+                if (unit in sim.units.reinforcement_transfers
+                        or args['troop'] not in sim.units.reinforcements.options(unit, actor)):
+                    status = 'failed'
+                else:
+                    # Заявка конкурирует со сценарными приказами после боёв за узлы.
+                    target = sim.units.forms[unit].node
+                    sim.units.planned_reinforcements.append(
+                        UnitOrder(sim.turn, actor, unit, op, target, troop=args['troop']))
+                    status = 'recruiting'
+            elif not sim.units.issue(unit, UnitOrder(sim.turn, actor, unit, op, target,
+                                                     opponent=args.get('opponent')), sim.note):
                 status = 'failed'
             elif destination is not None:
                 status = 'moving'
@@ -98,6 +110,13 @@ class PlanExecution:
                                     if action.id == args['action'])
                     if (actor, link) in sim.surveys.findings:
                         self.finish_stage(actor, plan, stage, 'done')
+                if status == 'recruiting':
+                    key = args['unit']
+                    pending = sim.units.reinforcement_transfers.get(key)
+                    received = any(event['kind'] == 'unit_reinforced' and event['subject'] == key
+                                   and event.get('troop') == args['troop'] for event in sim.current)
+                    if received or pending is None or pending.troop != args['troop']:
+                        self.finish_stage(actor, plan, stage, 'done' if received else 'failed')
                 if status != 'moving':
                     continue
                 if stage['op'] == 'action':
@@ -106,6 +125,9 @@ class PlanExecution:
                 else:
                     key, destination = args['unit'], args['node']
                 unit = strategy.briefing.commanded_units(actor).get(key)
+                march = sim.units.marches.get(key)
+                if unit is not None and march is not None and march.path[-1] == destination:
+                    continue
                 if unit is not None and unit.target == destination:
                     continue
                 arrived = unit is not None and unit.target is None and sim.units.forms[key].node == destination

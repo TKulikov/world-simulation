@@ -29,9 +29,13 @@
     },
     "garrison": {"provenance": "example", "resources": {}, "goals": [], "actions": []}
   },
+  "troop_types": {
+    "дозорные": {"branch": "пехота", "quality": 100},
+    "новобранцы": {"branch": "пехота", "quality": 50, "exposure": 2, "recruit_from": "volunteers"}
+  },
   "formations": {
-    "partisans": {"owner": "community", "node": "лесной посёлок", "control": 1, "combat": 1, "scale": "ordinary", "provenance": "example"},
-    "river_guard": {"owner": "garrison", "node": "речной пост", "control": 2, "combat": 2, "scale": "ordinary", "provenance": "example"}
+    "partisans": {"owner": "community", "node": "лесной посёлок", "control": 1, "troops": {"дозорные": 10}, "branch_limits": {"пехота": 16}, "scale": "ordinary", "provenance": "example"},
+    "river_guard": {"owner": "garrison", "node": "речной пост", "control": 2, "troops": {"дозорные": 20}, "scale": "ordinary", "provenance": "example"}
   },
   "units": {
     "partisans": {"role": "партизанский отряд", "profile": "местный отряд", "speed": 1, "reserve": 2, "capacity": 2, "readiness": 1, "routes": ["тракт"]},
@@ -39,16 +43,14 @@
   },
   "reinforcement_sites": {
     "лесной посёлок": {
-      "store": "общинный склад",
-      "cost": 2,
-      "amount": 0.3,
-      "max_combat": 2,
-      "recruitment": {"actor": "community", "resource": "volunteers", "cost": 2}
+      "troops": {
+        "новобранцы": {"actor": "community", "store": "общинный склад", "cost": 1, "amount": 2}
+      }
     }
   },
   "unit_orders": [
-    {"turn": 1, "authority": "community", "unit": "partisans", "action": "reinforce", "target": "лесной посёлок"},
-    {"turn": 2, "authority": "community", "unit": "partisans", "action": "reinforce", "target": "лесной посёлок"},
+    {"turn": 1, "authority": "community", "unit": "partisans", "action": "reinforce", "target": "лесной посёлок", "troop": "новобранцы"},
+    {"turn": 2, "authority": "community", "unit": "partisans", "action": "reinforce", "target": "лесной посёлок", "troop": "новобранцы"},
     {"turn": 3, "authority": "community", "unit": "partisans", "action": "rest"},
     {"turn": 4, "authority": "community", "unit": "partisans", "action": "move", "target": "переправа"},
     {"turn": 4, "authority": "garrison", "unit": "river_guard", "action": "attack", "target": "переправа", "opponent": "community"},

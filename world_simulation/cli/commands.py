@@ -30,6 +30,12 @@ def formation_detail(event):
         losses = ', '.join(f"{name} −{count}" for name, count in event['troop_losses'].items())
         unit = f"{event['unit']} · " if 'unit' in event else ''
         return f"{unit}{losses} · в строю {event['headcount']} · сила {event['combat']}"
+    if kind == 'unit_reinforced':
+        return f"{event['troop']} +{event['people']} · в строю {event['headcount']} · сила {event['combat']}"
+    if kind == 'unit_reinforcement_dispatched' and event.get('troop'):
+        return f"{event['troop']} × {event['people']} · прибытие на ходу {event['due']}"
+    if kind == 'unit_recruitment_blocked':
+        return event['troop']
     return ''
 
 
@@ -138,6 +144,7 @@ def run_cli(simulation_model) -> int:
                 simulation.strategy.replay_controls = (recorded.controls, replay, args.fallback)
             simulation.strategy.reviews = deepcopy(recorded.reviews)
             simulation.strategy.context_version = recorded.context_version
+            simulation.strategy.context_v2_through = recorded.context_v2_through
         if args.command == 'resume' and args.retry_local:
             strategy = simulation.strategy
             require(args.save and args.strategy and not args.answer and strategy.waiting is not None,
