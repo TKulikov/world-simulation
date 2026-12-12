@@ -2,8 +2,10 @@
 
 from dataclasses import asdict, dataclass, field, replace
 
-from world_simulation.core.model import (COMBAT_SCALE, combat_points, combat_rating, combat_value, distance_graph, integer,
-                   named_records, require, shortest_distances)
+from world_simulation.core.model import (
+    COMBAT_SCALE, combat_points, combat_rating, combat_value, integer, named_records, require,
+)
+from world_simulation.core.graph import distance_graph, shortest_distances
 from world_simulation.forces.encounters import Contact, Formation
 from world_simulation.forces.battles import OCCUPATION, Assault, Battles
 from world_simulation.forces.sieges import Sieges

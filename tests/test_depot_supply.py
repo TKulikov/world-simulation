@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 
 from world_simulation.forces.battles import OCCUPATION
-from world_simulation.core.model import Reservation
+from world_simulation.economy.records import Reservation
 from turns import Simulation, read_json
 
 

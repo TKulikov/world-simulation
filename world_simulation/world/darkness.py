@@ -1,7 +1,8 @@
 """Решения исключительных сил и последствия их присутствия."""
 
 from world_simulation.actors.choices import Action
-from world_simulation.core.model import distance_graph, integer, require, shortest_distances
+from world_simulation.core.graph import distance_graph, shortest_distances
+from world_simulation.core.model import integer, require
 
 
 class MobileDomain:

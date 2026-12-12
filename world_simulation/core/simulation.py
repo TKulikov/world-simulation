@@ -17,12 +17,16 @@ from world_simulation.transport.paths import known_paths
 from world_simulation.forces.formations import UnitOrder, Units
 from world_simulation.forces.fortifications import Fortifications
 from world_simulation.economy.harvests import GrainHarvests
-from world_simulation.world.crises import Intervention, KitOrder, ScaleEvent, Scales, SurveyResult, Surveys, World, regional_map
+from world_simulation.world.records import Intervention, KitOrder
+from world_simulation.world.geography import ScaleEvent, Scales, regional_map
+from world_simulation.world.surveys import SurveyResult, Surveys
+from world_simulation.world.crises import World
 from world_simulation.economy.resources import Resources
-from world_simulation.core.model import (
-    Caravan, Debt, Depot, DestinationEvent, Edge, Evacuation, Journey, Offer, Order,
-    PermitEvent, Reservation, RoadEvent, Route, Store, integer, named_records, require,
+from world_simulation.transport.records import (
+    Caravan, DestinationEvent, Edge, Evacuation, Journey, Order, PermitEvent, RoadEvent, Route,
 )
+from world_simulation.economy.records import Debt, Depot, Offer, Reservation, Store
+from world_simulation.core.model import integer, named_records, require
 from world_simulation.core.persistence import checkpoint, read_checkpoint
 from world_simulation.politics.governance import PoliticalEvent, Politics
 from world_simulation.forces.pockets import Pockets

@@ -3,7 +3,7 @@
 import heapq
 from collections.abc import Iterator
 
-from world_simulation.core.model import Caravan, Edge, Journey
+from world_simulation.transport.records import Caravan, Edge, Journey
 
 
 def known_paths(
