@@ -1,0 +1,57 @@
+{
+  "version": 2,
+  "start": "0021-09-01",
+  "seed": 7,
+  "nodes": ["лесной посёлок", "переправа", "речной пост"],
+  "edges": {
+    "лесная дорога": {"nodes": ["лесной посёлок", "переправа"]},
+    "прибрежная дорога": {"nodes": ["переправа", "речной пост"]}
+  },
+  "routes": {
+    "тракт": {"edges": ["лесная дорога", "прибрежная дорога"], "authority": "garrison"}
+  },
+  "wallets": {"community": 0, "garrison": 0},
+  "stores": {
+    "общинный склад": {"owner": "community", "node": "лесной посёлок", "resource": "equipment", "grain": 4}
+  },
+  "offers": {},
+  "caravans": {},
+  "depots": {
+    "припасы общины": {"owner": "community", "node": "лесной посёлок", "profile": "местный отряд", "stock": 3}
+  },
+  "actors": {
+    "community": {
+      "provenance": "example",
+      "resources": {"volunteers": 3},
+      "retain": {"volunteers": 1},
+      "goals": [],
+      "actions": []
+    },
+    "garrison": {"provenance": "example", "resources": {}, "goals": [], "actions": []}
+  },
+  "formations": {
+    "partisans": {"owner": "community", "node": "лесной посёлок", "control": 1, "combat": 1, "scale": "ordinary", "provenance": "example"},
+    "river_guard": {"owner": "garrison", "node": "речной пост", "control": 2, "combat": 2, "scale": "ordinary", "provenance": "example"}
+  },
+  "units": {
+    "partisans": {"role": "партизанский отряд", "profile": "местный отряд", "speed": 1, "reserve": 2, "capacity": 2, "readiness": 1, "routes": ["тракт"]},
+    "river_guard": {"role": "гарнизон", "profile": "гарнизон", "speed": 1, "reserve": 5, "capacity": 5, "readiness": 2, "routes": ["тракт"]}
+  },
+  "reinforcement_sites": {
+    "лесной посёлок": {
+      "store": "общинный склад",
+      "cost": 2,
+      "amount": 0.3,
+      "max_combat": 2,
+      "recruitment": {"actor": "community", "resource": "volunteers", "cost": 2}
+    }
+  },
+  "unit_orders": [
+    {"turn": 1, "authority": "community", "unit": "partisans", "action": "reinforce", "target": "лесной посёлок"},
+    {"turn": 2, "authority": "community", "unit": "partisans", "action": "reinforce", "target": "лесной посёлок"},
+    {"turn": 3, "authority": "community", "unit": "partisans", "action": "rest"},
+    {"turn": 4, "authority": "community", "unit": "partisans", "action": "move", "target": "переправа"},
+    {"turn": 4, "authority": "garrison", "unit": "river_guard", "action": "attack", "target": "переправа", "opponent": "community"},
+    {"turn": 5, "authority": "community", "unit": "partisans", "action": "retreat", "target": "лесной посёлок"}
+  ]
+}
