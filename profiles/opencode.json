@@ -1,0 +1,11 @@
+{
+  "provider": "local",
+  "local": {
+    "allow_remote": true,
+    "base_url_env": "OPENCODE_BASE_URL",
+    "api_key_env": "OPENCODE_API_KEY",
+    "model": "deepseek-v4.1-flash",
+    "context_tokens": 65536,
+    "response_format": "json"
+  }
+}

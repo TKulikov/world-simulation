@@ -8,6 +8,7 @@ from ipaddress import ip_address
 import json
 from math import isfinite
 import os
+from pathlib import Path
 from time import monotonic
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
@@ -20,6 +21,26 @@ from strategy import (
     WATCH_FIELDS, InvalidProposal, Paused, PlanError, ProviderError, ProviderInterrupted,
     Reply, decision_template, parse_plan,
 )
+
+
+_ENV_FILE = Path(__file__).resolve().with_name('.env')
+
+
+def _model_setting(name):
+    if name in os.environ:
+        return os.environ[name]
+    try:
+        lines = _ENV_FILE.read_text(encoding='utf-8-sig').splitlines()
+    except FileNotFoundError:
+        return None
+    for line in lines:
+        key, separator, value = line.partition('=')
+        if separator and key.strip() == name:
+            value = value.strip()
+            if len(value) >= 2 and value[0] in ("'", '"') and value[-1] == value[0]:
+                value = value[1:-1]
+            return value or None
+    return None
 
 
 SYSTEM = f"""Стратегия одного актора настольной игры. Следуй его целям, мандату и сведениям;
@@ -103,7 +124,7 @@ def transport(endpoint, api_key, payload, timeout):
 
 
 def local_transport(endpoint, api_key, payload, timeout):
-    headers = {'Content-Type': 'application/json'}
+    headers = {'Content-Type': 'application/json', 'User-Agent': 'World-Simulation/1.0'}
     if api_key:
         headers['Authorization'] = f'Bearer {api_key}'
     request = Request(endpoint, data=json.dumps(payload, ensure_ascii=False).encode(),
@@ -168,7 +189,7 @@ class LocalLimits:
 
 
 class LocalAgent:
-    FIELDS = {'base_url', 'allow_remote', 'api_key_env', 'model', 'context_tokens', 'max_tokens',
+    FIELDS = {'base_url', 'base_url_env', 'allow_remote', 'api_key_env', 'model', 'context_tokens', 'max_tokens',
               'template_tokens', 'timeout', 'retries', 'response_format',
               'temperature', 'top_p', 'seed', 'frequency_penalty', 'presence_penalty'}
 
@@ -176,6 +197,13 @@ class LocalAgent:
                  should_stop=lambda: False):
         require(config.keys() <= self.FIELDS, 'Неизвестное поле профиля local')
         base_url = config.get('base_url', 'http://127.0.0.1:8080/v1')
+        if 'base_url_env' in config:
+            require('base_url' not in config, 'Выберите base_url или base_url_env')
+            name = config['base_url_env']
+            require(isinstance(name, str) and name.isascii() and name.isidentifier(),
+                    'Некорректное имя переменной base_url_env')
+            base_url = _model_setting(name)
+            require(bool(base_url), f'Укажите {name} в окружении или .env')
         require(isinstance(base_url, str) and not any(char.isspace() or ord(char) < 32 for char in base_url),
                 'Некорректный base_url local')
         url = urlsplit(base_url.rstrip('/'))
@@ -198,7 +226,7 @@ class LocalAgent:
             name = config['api_key_env']
             require(isinstance(name, str) and name.isascii() and name.isidentifier(),
                     'Некорректное имя переменной api_key_env')
-            api_key = os.environ.get(name)
+            api_key = _model_setting(name)
             require(bool(api_key and api_key.strip()), 'Не задана переменная api_key_env')
         require(loopback or not api_key or url.scheme == 'https',
                 'Для ключа удалённого local требуется HTTPS')
@@ -536,8 +564,8 @@ def configure_strategy(simulation, config, allow_paid, notify):
     agents = {}
     if 'deepseek' in selected.values():
         require(allow_paid, 'Запуск DeepSeek требует явного --allow-paid')
-        key = os.environ.get('DEEPSEEK_API_KEY')
-        require(bool(key), 'Укажите DEEPSEEK_API_KEY в окружении')
+        key = _model_setting('DEEPSEEK_API_KEY')
+        require(bool(key), 'Укажите DEEPSEEK_API_KEY в окружении или .env')
         budget = SessionBudget(**config['budget'])
         budget.restore_usage(simulation.strategy.records.values())
     if 'local' in selected.values():
@@ -552,7 +580,7 @@ def configure_strategy(simulation, config, allow_paid, notify):
             agents[actor] = DeepSeekAgent({**config['deepseek'], **changes}, budget, key, announce=notify)
         elif provider == 'local':
             agents[actor] = LocalAgent({**config.get('local', {}), **changes}, limits,
-                                       os.environ.get('WORLD_SIMULATION_LOCAL_API_KEY'), announce=notify,
+                                       _model_setting('WORLD_SIMULATION_LOCAL_API_KEY'), announce=notify,
                                        should_stop=lambda: simulation.strategy.should_stop())
         else:
             require(not changes, 'Неизвестная настройка профиля актора')

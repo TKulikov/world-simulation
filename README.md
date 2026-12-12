@@ -16,9 +16,35 @@ python -B -m unittest discover
 
 В примере дозор занимает переправу, а обоз везёт припасы на восточный склад. Mock-профиль задаёт приказы в JSON. Без `--strategy` решения принимаются встроенными правилами. `--replay` использует записанные решения и проверяет совпадение результатов.
 
-Для контроллера `local` ключ по умолчанию берётся из `WORLD_SIMULATION_LOCAL_API_KEY`. В профиле можно явно указать имя переменной через `api_key_env`.
+Ключи можно записать в файл `.env` рядом с `turns.py`. Git игнорирует этот файл. Заполните только нужные строки.
+
+```dotenv
+DEEPSEEK_API_KEY=
+WORLD_SIMULATION_LOCAL_API_KEY=
+```
+
+Движок читает ключи автоматически. Переменные окружения имеют приоритет, даже если они пустые. Для DeepSeek дополнительно нужен флаг `--allow-paid`.
+
+Для контроллера `local` ключ по умолчанию берётся из `WORLD_SIMULATION_LOCAL_API_KEY`. В профиле можно явно указать имя переменной через `api_key_env`. Такое имя тоже можно использовать в `.env`.
 
 Из другого каталога укажите путь к `turns.py` и передайте пути к своим JSON-файлам. Список команд и параметров доступен через `python -B turns.py --help`.
+
+### OpenCode
+
+Для профиля `profiles/opencode.json` добавьте в `.env` две строки и заполните ключ.
+
+```dotenv
+OPENCODE_BASE_URL=https://opencode.ai/inference/openai/v1
+OPENCODE_API_KEY=
+```
+
+Профиль использует клиент `local` с `allow_remote: true`. Поле `base_url_env` задаёт имя переменной вместо фиксированного `base_url`. Клиент сам добавляет `/chat/completions`. Для смены модели измените `model` в профиле. Выберите модель с поддержкой Chat Completions из [списка OpenCode](https://opencode.ai/docs/zen/).
+
+Следующая команда отправляет данные хода в OpenCode и может расходовать баланс без флага `--allow-paid`.
+
+```sh
+python -B turns.py run scenarios/river_crossing.json --turns 1 --strategy profiles/opencode.json --save opencode-run.json
+```
 
 ## Свой сценарий
 

@@ -14,7 +14,7 @@ from unittest.mock import Mock, patch
 
 from diagnostics import strategy_report
 from test_strategy import ROOT, scenario, stage, wire_mock
-from providers import SYSTEM, LocalAgent, LocalLimits, configure_strategy, prompt_for
+from providers import _model_setting, SYSTEM, LocalAgent, LocalLimits, configure_strategy, prompt_for
 from persistence import read_json, save_json
 from strategy import Paused
 from turns import Simulation
@@ -55,6 +55,21 @@ def configure(sim, address, **settings):
 
 
 class LocalTest(unittest.TestCase):
+    def test_model_settings_from_dotenv(self):
+        with tempfile.TemporaryDirectory() as directory, patch.dict('os.environ', {}, clear=True):
+            path = Path(directory) / '.env'
+            with patch('providers._ENV_FILE', path):
+                self.assertIsNone(_model_setting('DEEPSEEK_API_KEY'))
+                path.write_text('DEEPSEEK_API_KEY=fixture\nWORLD_SIMULATION_LOCAL_API_KEY=\n'
+                                'CUSTOM_KEY="a=b"\n', encoding='utf-8')
+                self.assertEqual(_model_setting('DEEPSEEK_API_KEY'), 'fixture')
+                self.assertIsNone(_model_setting('WORLD_SIMULATION_LOCAL_API_KEY'))
+                agent = LocalAgent({'model': 'x', 'api_key_env': 'CUSTOM_KEY'}, LocalLimits())
+                self.assertEqual(agent.api_key, 'a=b')
+                with patch.dict('os.environ', {'CUSTOM_KEY': 'override', 'DEEPSEEK_API_KEY': ''}):
+                    self.assertEqual(_model_setting('CUSTOM_KEY'), 'override')
+                    self.assertEqual(_model_setting('DEEPSEEK_API_KEY'), '')
+
     def test_request_mixed_profiles_reasoning_and_retry(self):
         def reply(payload, number):
             if number == 1:
@@ -97,6 +112,19 @@ class LocalTest(unittest.TestCase):
 
     def fail_if_paid(self, attempt):
         self.assertNotIn('upper_usd', attempt)
+
+    def test_opencode_profile(self):
+        config = read_json(ROOT / 'profiles/opencode.json')['local']
+        with patch.dict('os.environ', {'OPENCODE_BASE_URL': 'https://example.test/api/v1/',
+                                       'OPENCODE_API_KEY': 'fixture'}):
+            agent = LocalAgent(config, LocalLimits())
+            self.assertEqual(agent.endpoint, 'https://example.test/api/v1/chat/completions')
+            self.assertEqual(agent.api_key, 'fixture')
+            with self.assertRaisesRegex(ValueError, 'base_url_env'):
+                LocalAgent(dict(config, base_url='https://example.test'), LocalLimits())
+            for address in ('', 'http://example.test/v1', 'https://example.test/v1/chat/completions'):
+                with patch.dict('os.environ', {'OPENCODE_BASE_URL': address}), self.assertRaises(ValueError):
+                    LocalAgent(config, LocalLimits())
 
     def test_custom_api_keys_and_external_base_urls(self):
         with simulator(lambda payload, _: (200, wire_mock(payload), {})) as (address, calls), patch.dict(
