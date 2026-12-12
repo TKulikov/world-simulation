@@ -27,12 +27,12 @@ class UnitCommands:
             key = (order.turn, order.unit)
             require(integer(order.turn, 1) and key not in occurrence and order.unit in owners
                     and owners[order.unit] == order.authority
-                    and order.action in ('move', 'retreat', 'rest', 'stop', 'split', 'merge',
+                    and order.action in ('move', 'march', 'retreat', 'rest', 'stop', 'split', 'merge',
                                          'attack', 'defend', 'besiege', 'prepare_siege', 'surrender',
                                          'repair_fort', 'reinforce', 'cancel_reinforcement', 'hold', *PARK_ORDERS),
                     'Некорректный приказ формирования или нет полномочий')
             occurrence.add(key)
-            if order.action in ('move', 'retreat', 'attack', 'defend', 'besiege', 'prepare_siege',
+            if order.action in ('move', 'march', 'retreat', 'attack', 'defend', 'besiege', 'prepare_siege',
                                 'surrender', 'repair_fort', *PARK_ORDERS):
                 require(order.target in roster.simulation.nodes, 'Неизвестный узел назначения формирования')
             if order.action in PARK_ORDERS:
@@ -143,7 +143,10 @@ class UnitCommands:
                 return False
             roster.marches.pop(key, None)
             return True
+        if order.action == 'march':
+            return roster.movement.start_march(key, order, note)
         if order.action in ('move', 'retreat', 'attack'):
+            speed = roster.movement.speed(key)
             target = order.target
             assault = None
             if order.action == 'attack':
@@ -161,7 +164,7 @@ class UnitCommands:
                 target = order.via[0]
             emergency = (order.action == 'retreat' and order.via is None and unit.reserve < unit.upkeep
                          and roster.supply_crises.allows_withdrawal(key, target))
-            if (not unit.speed or unit.reserve < unit.upkeep and not emergency
+            if (not speed or unit.reserve < unit.upkeep and not emergency
                     or key in roster.contacts.holders.values()):
                 return False
             if not roster.simulation.politics.allows_move(form.owner, target, unit):
@@ -169,7 +172,7 @@ class UnitCommands:
             if unit.mobility == 'flight':
                 cost = roster.movement.air_distances(form.node).get(order.target)
                 if (unit.target is not None or not cost
-                        or unit.reserve < -(-cost // unit.speed) * unit.upkeep):
+                        or unit.reserve < -(-cost // speed) * unit.upkeep):
                     return False
                 unit.target = order.target
                 unit.retreating = order.action == 'retreat'
@@ -179,7 +182,7 @@ class UnitCommands:
             if emergency and roster.simulation.scales.focus.get(target) == 'pf2e':
                 return False
             edge = next((edge for edge in candidates if roster.movement.allowed(unit, edge, form.owner)
-                         and (not emergency or roster.simulation.edges[edge].cost <= unit.speed)), None)
+                         and (not emergency or roster.simulation.edges[edge].cost <= speed)), None)
             if edge is None:
                 if blocked := next((edge for edge in candidates if roster.simulation.road_hazard(edge)), None):
                     note('unit_blocked', key, 'Район на маршруте перекрыт кризисом',

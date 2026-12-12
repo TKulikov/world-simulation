@@ -30,6 +30,8 @@ class SimulationReports:
                 row.update(readiness=unit.readiness, speed=sim.units.movement.speed(key), reserve=unit.reserve)
                 if unit.target is not None:
                     row.update(target=unit.target, progress=unit.progress)
+                if key in sim.units.marches:
+                    row['march'] = list(sim.units.marches[key].path)
             result[key] = row
         return result
 

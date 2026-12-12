@@ -145,9 +145,17 @@ class Units:
         for key, march in marches.items():
             require(key in units and units[key].mobility == 'ground'
                     and isinstance(march.authority, str) and bool(march.authority)
-                    and march.action in ('move', 'retreat') and isinstance(march.path, list) and march.path,
+                    and march.action in ('move', 'retreat', 'march') and isinstance(march.path, list) and march.path,
                     'Некорректный маршрут формирования в сохранении')
             unit = units[key]
+            if march.action == 'march':
+                path = [forms[key].node, *march.path]
+                require(all(isinstance(node, str) and node in self.simulation.nodes for node in path)
+                        and len(set(path)) == len(path)
+                        and all(b in self.graph.get(a, {}) for a, b in zip(path, path[1:]))
+                        and (unit.target is None or unit.target == march.path[0]) and not unit.retreating,
+                        'Некорректный маршрут марша в сохранении')
+                continue
             prefix = [forms[key].node] if unit.target is None else [forms[key].node, unit.target]
             require(self.movement.local_path([*prefix, *march.path])
                     and (unit.target is None or unit.retreating == (march.action == 'retreat')),

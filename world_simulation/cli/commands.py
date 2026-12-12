@@ -21,6 +21,11 @@ def formation_detail(event):
     kind = event['kind']
     if kind == 'unit_move':
         return event['node']
+    if kind == 'unit_march':
+        path = ' → '.join([event['node'], *event['path']])
+        return f"{path} · скорость {event['speed']} · ходов {event['turns']}"
+    if kind == 'unit_progress':
+        return f"{event['node']} → {event['target']} · {event['progress']}/{event['cost']}"
     if kind in ('battle_report', 'contact_report', 'unit_desertion') and event.get('troop_losses'):
         losses = ', '.join(f"{name} −{count}" for name, count in event['troop_losses'].items())
         unit = f"{event['unit']} · " if 'unit' in event else ''
