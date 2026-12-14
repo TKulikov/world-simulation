@@ -204,10 +204,10 @@ class Contacts:
     def lose_people(self, key, number, *, desertion=False):
         form = self.formations[key]
         after, lost = self.troops.losses(form, number, desertion=desertion)
-        self.formations[key] = after
         if self.units is not None and key in self.units.units:
-            unit = self.units.units[key]
-            unit.readiness = min(unit.readiness, after.combat)
+            self.units.set_composition(key, after)
+        else:
+            self.formations[key] = after
         return lost, combat_value(combat_points(form.combat) - combat_points(after.combat))
 
     def casualties(self, sides, engaged, strength, winner):

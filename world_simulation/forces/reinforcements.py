@@ -7,7 +7,6 @@ from world_simulation.core.graph import distance_graph, shortest_distances
 from world_simulation.core.model import (
     combat_points, combat_rating, combat_value, integer, named_records, require,
 )
-from world_simulation.forces.battles import OCCUPATION
 from world_simulation.forces.records import (
     Recruitment, ReinforcementSite, ReinforcementTransfer, TroopSource,
 )
@@ -79,12 +78,6 @@ class Reinforcements:
             batches = self.roster.troops.legacy_batches
             batches[terms.cost] = max(batches.get(terms.cost, 0), combat_points(site.amount))
 
-    def node_holder(self, node):
-        roster = self.roster
-        sim = roster.simulation
-        owner = sim.map['places'][node].get('owner') if sim.map is not None else None
-        return roster.contacts.claims.get(node, {}).get(OCCUPATION, owner)
-
     def reinforcement_delay(self, unit, owner, origin, node, speed):
         roster = self.roster
         sim = roster.simulation
@@ -93,7 +86,7 @@ class Reinforcements:
         graph = distance_graph(
             (edge.nodes, edge.cost) for key, edge in sim.edges.items()
             if roster.movement.allowed(unit, key, owner)
-            and all(self.node_holder(end) in (None, owner) and sim.scales.focus.get(end) != 'pf2e'
+            and all(roster.node_holder(end) in (None, owner) and sim.scales.focus.get(end) != 'pf2e'
                     for end in edge.nodes)
         )
         distance = shortest_distances(graph, origin, node).get(node)
@@ -122,7 +115,7 @@ class Reinforcements:
         roster = self.roster
         sim = roster.simulation
         form, unit = roster.forms[key], roster.units[key]
-        holder = self.node_holder(node)
+        holder = roster.node_holder(node)
         terms = site.recruitment
         return (form.node == node and unit.target is None and key not in roster.marches
                 and key not in roster.battles.assaults and sim.scales.focus.get(node) != 'pf2e'
@@ -224,7 +217,7 @@ class Reinforcements:
             net[terms.resource] = net.get(terms.resource, 0) - people
             recruitment = {'recruitment': {'actor': terms.actor, 'resource': terms.resource, 'spent': people}}
         after = roster.troops.with_counts(form, counts, branch_limits=limits)
-        roster.forms[key] = after
+        roster.set_composition(key, after)
         note('unit_reinforced', key, 'Формирование получило пополнение', node=node,
              store=site.store, resource=store.resource, spent=cost,
              troop=added, people=sum(counts.values()) - sum(form.troops.values()),

@@ -95,6 +95,7 @@ class Simulation:
                     self.succession.apply_split(split)
             self.politics.advance()
             self.council.advance(self.turn, self.note)
+        self.settlements.sync_control()
         self._finish_operations()
         for report in self.actor_reports:
             if report.turn == self.turn:
@@ -125,6 +126,7 @@ class Simulation:
         budget = OrderBudget()
         for draft in actor_orders:
             budget.dispatch(draft, self.apply_actor_order, self.defer_actor_order)
+        self.settlements.sync_control()
         self.fleet.dispatch(caravan_orders, budget)
         self.fleet.finish(orders)
         occupied = (self.units.step(self.turn, self.note, self.strategy.rested)
@@ -138,6 +140,7 @@ class Simulation:
             if not self.contacts.balance.matches():
                 raise RuntimeError('Нарушен баланс численности или штата формирований')
         self._finish_operations()
+        self.settlements.finish()
         if self.pockets is not None:
             self.pockets.advance(self.note)
         if self.council is not None and not self.council.balance_ok():

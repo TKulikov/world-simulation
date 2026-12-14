@@ -28,6 +28,13 @@ class SimulationReports:
             if sim.units is not None and key in sim.units.units:
                 unit = sim.units.units[key]
                 row.update(readiness=unit.readiness, speed=sim.units.movement.speed(key), reserve=unit.reserve)
+                if sim.settlements.crisis_for(key):
+                    row['morale_crisis'] = True
+                row.update(sim.units.supply.describe(key))
+                if sim.fortifications is not None:
+                    commander = sim.allegiances.commander(key, form.owner)
+                    if options := sim.fortifications.options(key, commander):
+                        row['fort_orders'] = options
                 if unit.target is not None:
                     row.update(target=unit.target, progress=unit.progress)
                 if key in sim.units.marches:
@@ -69,10 +76,14 @@ class SimulationReports:
                    'grain_harvest', 'production', 'production_blocked', 'depot_replenished',
                    'unit_supply_crisis', 'unit_desertion', 'unit_supply_hold', 'unit_emergency_retreat',
                    'unit_recovery', 'unit_rest_blocked', 'unit_march', 'unit_move', 'unit_progress',
-                   'unit_blocked', 'unit_recruitment_blocked',
+                   'unit_blocked', 'unit_recruitment_blocked', 'unit_shortage',
+                   'unit_resupplied', 'unit_resupply_blocked',
                    'permit_policy', 'evacuation', 'front_blocked', 'front_confirmation',
                    'siege_started', 'siege_ended', 'siege_prepared', 'siege_surrender',
+                   'morale_crisis', 'unit_morale_hold', 'settlement_control', 'settlement_return',
                    'pocket_started', 'pocket_ended', 'fortification_damage', 'fortification_repaired',
+                   'fortification_upkeep', 'fortification_wear', 'fortification_work',
+                   'fortification_work_blocked', 'fortification_built',
                    'park_deployed', 'park_used', 'park_folded', 'unit_reinforced',
                    'unit_reinforcement_dispatched', 'unit_reinforcement_delayed', 'unit_reinforcement_cancelled'}
         pending = {}
@@ -98,6 +109,7 @@ class SimulationReports:
             **({'sieges': sim.units.sieges.summary()} if sim.units and sim.units.sieges.active else {}),
             **({'pockets': sim.pockets.snapshot()} if sim.pockets is not None else {}),
             **({'fortifications': sim.fortifications.summary()} if sim.fortifications is not None else {}),
+            **({'settlements': sim.settlements.summary()} if sim.settlements.sites else {}),
             **({'siege_parks': sim.siege_parks.snapshot()} if sim.siege_parks is not None else {}),
             'fronts': ({key: vars(front).copy() for key, front in sim.world.fronts.items()
                         if front.status == 'active'} if sim.world is not None else {}),
@@ -150,6 +162,9 @@ class SimulationReports:
             'turn': sim.turn, 'actor': actor, 'resources': view.resources,
             'profile': dict(sim.council.profiles[actor]),
             **({'formations': self.formations(actor)} if sim.contacts is not None else {}),
+            **({'fortifications': forts} if sim.fortifications is not None
+               and (forts := sim.fortifications.summary(actor)) else {}),
+            **({'settlements': sites} if (sites := sim.settlements.summary(actor)) else {}),
             **({'offices': offices} if offices else {}),
             'survey_requests': ([row for row in sim.surveys.open_requests() if row['actor'] == actor]
                                 if sim.surveys is not None else []),
@@ -185,7 +200,8 @@ class SimulationReports:
             'incidents': sim.world.reports[actor] if sim.world is not None else [],
             **({'strategic': sim.strategy.actor_summary(actor)} if sim.strategy.enabled else {}),
             **({'evidence': evidence} if sim.actor_reports or sim.allegiances.enabled
-               or any(row.get('kind') in ('battle_report', 'contact_report', 'unit_supply_crisis')
+               or any(row.get('kind') in ('battle_report', 'contact_report', 'unit_supply_crisis',
+                                          'fortification_report', 'morale_crisis', 'settlement_report')
                       for row in evidence) else {}),
         }
         if with_journal:

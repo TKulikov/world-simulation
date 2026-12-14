@@ -26,6 +26,47 @@ def formation_detail(event):
         return f"{path} · скорость {event['speed']} · ходов {event['turns']}"
     if kind == 'unit_progress':
         return f"{event['node']} → {event['target']} · {event['progress']}/{event['cost']}"
+    if kind == 'unit_supply':
+        source = event.get('depot', 'полевой запас')
+        return (f"{source} · пайков {event['rations']} · расход {event['upkeep']} · "
+                f"запас {event['reserve']} · полных ходов {event['reserve_turns']}")
+    if kind == 'unit_resupplied':
+        return (f"{event['depot']} · получено {event['amount']} · запас {event['reserve']} · "
+                f"полных ходов {event['reserve_turns']}")
+    if kind == 'unit_shortage' and 'upkeep' in event:
+        return f"пайков {event['rations']} · требуется припасов {event['upkeep']}"
+    if kind == 'issue' and 'civilians' in event:
+        row = event['civilians']
+        return f"{row['node']} · без припасов {row['unserved']} из {row['population']} жителей"
+    if kind == 'garrison_morale':
+        return (f"мораль {event['before']} → {event['morale']} · ходов осады {event['siege_turns']} · "
+                f"полной изоляции {event['isolation_turns']} · без снабжения {event['unsupplied']} из {event['garrison']}")
+    if kind == 'morale_crisis':
+        return f"{event['node']} · мораль {event['morale']}"
+    if kind == 'settlement_report':
+        if 'unserved_by_node' in event:
+            return f"поселений {len(event['unserved_by_node'])} · без припасов {sum(event['unserved_by_node'].values())}"
+        return event['node']
+    if kind == 'settlement_control':
+        return f"{event['previous']} → {event['holder']} · вне дома {event['displaced']}"
+    if kind == 'settlement_return':
+        return f"вернулось {event['returned']} · вне дома {event['displaced']}"
+    if kind == 'fortification_work':
+        return (f"{event['name']} · смена {event['progress']}/{event['turns']} · "
+                f"{event['unit']} · расход {event['spent']}")
+    if kind == 'fortification_work_blocked':
+        reasons = {'busy': 'смена уже прошла', 'workers': 'не хватает работников',
+                   'stock': 'не хватает материалов', 'supply': 'нет снабжения', 'damaged': 'нужен ремонт'}
+        return f"{event['unit']} · {reasons[event['reason']]}"
+    if kind == 'fortification_upkeep':
+        return f"{event['store']} · расход {event['spent']}"
+    if kind == 'fortification_report':
+        return f"{event['node']} · утрачено {event['lost']} · прочность {event['durability']}"
+    if kind in ('fortification_built', 'fortification_wear', 'fortification_repaired',
+                'fortification_damage') and 'durability' in event:
+        level = f"{event['name']} · " if 'name' in event else ''
+        return (f"{level}прочность {event['durability']} · гарнизон {event['garrison']} · "
+                f"защита {event['defense']}")
     if kind in ('battle_report', 'contact_report', 'unit_desertion') and event.get('troop_losses'):
         losses = ', '.join(f"{name} −{count}" for name, count in event['troop_losses'].items())
         unit = f"{event['unit']} · " if 'unit' in event else ''

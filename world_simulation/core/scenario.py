@@ -29,6 +29,7 @@ from world_simulation.transport.records import (
 )
 from world_simulation.world.crises import World
 from world_simulation.world.geography import Scales, regional_map
+from world_simulation.world.settlements import Settlements
 from world_simulation.world.surveys import Surveys
 
 if TYPE_CHECKING:
@@ -61,8 +62,9 @@ class ScenarioLoader:
                     'personalities', 'elite_kits', 'units', 'unit_orders', 'kit_orders', 'survey_results',
                     'actor_reports', 'splits', 'politics', 'political_events', 'government_profiles',
                     'council_mandate', 'house_governance', 'ground_supply_anchors',
-                    'siege_parks', 'fortification_repairs', 'reinforcement_sites', 'production_sites',
-                    'depot_replenishment', 'supply_crises', 'troop_types', 'troop_scale'}
+                    'siege_parks', 'fortifications', 'fortification_repairs', 'reinforcement_sites', 'production_sites',
+                    'depot_replenishment', 'supply_crises', 'troop_types', 'troop_scale',
+                    'rations_per_supply', 'settlements'}
         require(isinstance(scenario, dict), 'Сценарий должен быть объектом JSON')
         require(required <= scenario.keys(), f'В сценарии отсутствуют поля: {sorted(required - scenario.keys())}')
         require(scenario.keys() <= required | optional,
@@ -138,7 +140,11 @@ class ScenarioLoader:
         require(not contact_fields or (sim.version == 2 and {'formations', 'seed'} <= contact_fields),
                 'Столкновения требуют версии 2, formations и seed')
         sim.scales = Scales(scenario, sim.nodes)
-        sim.map = regional_map(deepcopy(scenario['map']), sim.nodes, sim.edges, owners) if 'map' in scenario else None
+        sites = scenario.get('fortifications', {})
+        require(isinstance(sites, dict), 'fortifications: ожидается объект')
+        sim.map = (regional_map(deepcopy(scenario['map']), sim.nodes, sim.edges, owners, sites)
+                   if 'map' in scenario else None)
+        sim.settlements = Settlements(sim, scenario)
         if sim.council is not None and sim.map is not None:
             sim.council.territory = sim.map['places']
         sim.contacts = Contacts(scenario, owners, sim.nodes, named_records, require, integer, sim.council) if contact_fields else None
@@ -151,11 +157,13 @@ class ScenarioLoader:
                 'Пункты пополнения требуют формирований')
         require(sim.units is not None or 'supply_crises' not in scenario,
                 'supply_crises требует формирований')
+        require(sim.units is not None or 'rations_per_supply' not in scenario,
+                'rations_per_supply требует формирований')
         sim.allegiances = Allegiances(sim, scenario)
         sim.pockets = (Pockets(sim, scenario['ground_supply_anchors'], owners)
                         if 'ground_supply_anchors' in scenario else None)
         sim.fortifications = (Fortifications(sim, scenario.get('fortification_repairs', {}))
-                               if {'fortification_repairs', 'siege_parks'} & scenario.keys() else None)
+                               if {'fortifications', 'fortification_repairs', 'siege_parks'} & scenario.keys() else None)
         sim.siege_parks = (SiegeParks(sim, scenario['siege_parks'])
                             if 'siege_parks' in scenario else None)
 

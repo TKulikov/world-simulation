@@ -21,6 +21,7 @@ class TroopType:
     exposure: int = 1
     recruit_from: str | None = None
     training_turns: int = 0
+    rations: int = 1
 
 
 def rounded(numerator, denominator):
@@ -131,6 +132,7 @@ class Troops:
                 'troop_scale: требуется положительное число бойцов, кратное десяти')
         self.types = named_records(data, 'troop_types', TroopType) if 'troop_types' in data else {}
         for key, troop in self.types.items():
+            require(integer(troop.rations, 1), f'{key}: rations должно быть положительным целым числом')
             require(key.strip() and key != STANDARD and not key.startswith(f'{STANDARD}@')
                     and isinstance(troop.branch, str)
                     and troop.branch.strip() and troop.branch != STANDARD

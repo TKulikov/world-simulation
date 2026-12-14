@@ -31,6 +31,7 @@ class SimulationCheckpoint:
             **({'surveys': sim.surveys.snapshot()} if sim.surveys is not None and (sim.surveys.requests or sim.surveys.findings) else {}),
             **({'units': sim.units.snapshot()} if sim.units is not None else {}),
             **({'pockets': sim.pockets.snapshot()} if sim.pockets is not None else {}),
+            **({'settlements': sim.settlements.snapshot()} if sim.settlements.sites else {}),
             **({'fortifications': sim.fortifications.snapshot()} if sim.fortifications is not None else {}),
             **({'siege_parks': sim.siege_parks.snapshot()} if sim.siege_parks is not None else {}),
             **({'scales': dict(sim.scales.focus)} if sim.scales.focus else {}),
@@ -51,7 +52,7 @@ class SimulationCheckpoint:
                if sim.politics.splits else {}),
             **({'allegiances': sim.allegiances.snapshot()} if sim.allegiances.enabled else {}),
             **sim.politics.snapshot(),
-            **({'depots': {key: asdict(depot) for key, depot in sim.depots.items()},
+            **({'depots': {key: depot.record() for key, depot in sim.depots.items()},
                 'consumed_supply': dict(sim.consumed_supply)} if sim.version == 2 else {}),
         }
 

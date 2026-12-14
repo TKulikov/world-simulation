@@ -1,0 +1,74 @@
+{
+  "version": 2,
+  "start": "0100-06-01",
+  "days_per_turn": 1,
+  "seed": 7,
+  "nodes": ["посёлок", "перевал", "озеро"],
+  "edges": {
+    "подъём": {"nodes": ["посёлок", "перевал"], "cost": 1},
+    "спуск": {"nodes": ["перевал", "озеро"], "cost": 2}
+  },
+  "routes": {
+    "тропа": {"edges": ["подъём", "спуск"], "authority": "артель"}
+  },
+  "wallets": {"артель": 0},
+  "stores": {
+    "мастерская": {"owner": "артель", "node": "посёлок", "resource": "инструменты", "grain": 4},
+    "кладовая": {"owner": "артель", "node": "перевал", "resource": "провизия", "grain": 0}
+  },
+  "offers": {},
+  "caravans": {},
+  "depots": {
+    "склад посёлка": {"owner": "артель", "node": "посёлок", "profile": "походный", "stock": 2},
+    "приют": {"owner": "артель", "node": "перевал", "profile": "походный", "stock": 0, "field_issue_per_turn": 4},
+    "станция": {"owner": "артель", "node": "озеро", "profile": "походный", "stock": 10}
+  },
+  "production_sites": {"кладовая": {"amount": 6, "starts": 5, "interval": 10}},
+  "depot_replenishment": {"приют": {"store": "кладовая", "cost": 6, "amount": 6}},
+  "actors": {
+    "артель": {
+      "provenance": "example", "resources": {"добровольцы": 4},
+      "motive": "Доставить обе группы землемеров к озеру к концу седьмого хода.",
+      "dossier": {
+        "knowledge": "От перевала до озера два хода пути. Приют на перевале ждёт шесть единиц припасов на пятом ходу.",
+        "mandate": "Староста распоряжается обеими группами и может брать в дорогу припасы из приюта."
+      },
+      "goals": [], "actions": []
+    }
+  },
+  "rations_per_supply": {"походный": 10},
+  "troop_types": {
+    "пешие": {"branch": "землемеры", "quality": 100, "recruit_from": "добровольцы"},
+    "верховые": {"branch": "землемеры", "quality": 100, "recruit_from": "добровольцы", "rations": 3}
+  },
+  "formations": {
+    "северная группа": {
+      "owner": "артель", "node": "посёлок", "control": 1, "scale": "ordinary", "provenance": "example",
+      "troops": {"пешие": 8}, "branch_limits": {"землемеры": 10}
+    },
+    "южная группа": {
+      "owner": "артель", "node": "посёлок", "control": 1, "scale": "ordinary", "provenance": "example",
+      "troops": {"пешие": 8}, "branch_limits": {"землемеры": 10}
+    }
+  },
+  "units": {
+    "северная группа": {"role": "изыскатели", "profile": "походный", "speed": 1, "reserve": 4, "capacity": 4, "routes": ["тропа"]},
+    "южная группа": {"role": "изыскатели", "profile": "походный", "speed": 1, "reserve": 4, "capacity": 4, "routes": ["тропа"]}
+  },
+  "reinforcement_sites": {
+    "посёлок": {
+      "troops": {
+        "пешие": {"actor": "артель", "store": "мастерская", "cost": 1, "amount": 2},
+        "верховые": {"actor": "артель", "store": "мастерская", "cost": 1, "amount": 2}
+      }
+    }
+  },
+  "unit_orders": [
+    {"turn": 1, "authority": "артель", "unit": "северная группа", "action": "reinforce", "troop": "пешие", "target": "посёлок"},
+    {"turn": 1, "authority": "артель", "unit": "южная группа", "action": "reinforce", "troop": "верховые", "target": "посёлок"},
+    {"turn": 2, "authority": "артель", "unit": "северная группа", "action": "march", "target": "озеро"},
+    {"turn": 2, "authority": "артель", "unit": "южная группа", "action": "march", "target": "озеро"},
+    {"turn": 5, "authority": "артель", "unit": "южная группа", "action": "resupply", "target": "приют"},
+    {"turn": 6, "authority": "артель", "unit": "южная группа", "action": "march", "target": "озеро"}
+  ]
+}

@@ -70,6 +70,8 @@ class ScenarioValidator:
                          caravan.help_since is not None, caravan.observed_permits, caravan.permit_issued, caravan.offer_issued)
                     ), f'{key}: проверьте владельца, склад, узел, разрешения и исходный резерв')
         for key, depot in sim.depots.items():
+            require(integer(depot.field_issue_per_turn),
+                    f'{key}: field_issue_per_turn требует неотрицательное целое число')
             require(depot.owner in sim.wallets and depot.node in sim.nodes
                     and isinstance(depot.profile, str) and depot.profile
                     and isinstance(depot.authorized, list)

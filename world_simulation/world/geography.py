@@ -27,7 +27,7 @@ class Link:
     edge: str | None = None
 
 
-def regional_map(data, nodes, edges, owners):
+def regional_map(data, nodes, edges, owners, fortifications=()):
     require(set(data) == {'scale', 'places', 'links'} and data['scale'] == 'regional',
             'map: требуется региональная схема')
     places = named_records(data, 'places', Place)
@@ -41,7 +41,7 @@ def regional_map(data, nodes, edges, owners):
                 and (place.owner is None or place.owner in owners)
                 and all(combat_rating(value) for value in
                         (place.defense_bonus, place.flank_bonus, place.siege_reduction))
-                and place.siege_reduction <= place.defense_bonus
+                and (key in fortifications or place.siege_reduction <= place.defense_bonus)
                 and isinstance(place.disputed, list) and all(owner in owners for owner in place.disputed),
                 f'{key}: некорректное описание узла')
     mapped_edges = set()

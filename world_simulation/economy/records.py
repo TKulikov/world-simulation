@@ -1,6 +1,6 @@
 """Склады, предложения, резервирование и расчёты."""
 
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 
 
 @dataclass
@@ -36,6 +36,13 @@ class Depot:
     stock: int
     authorized: list[str] = field(default_factory=list)
     price: int = 0
+    field_issue_per_turn: int = 0
+
+    def record(self):
+        row = asdict(self)
+        if not self.field_issue_per_turn:
+            del row['field_issue_per_turn']
+        return row
 
 
 @dataclass(frozen=True)

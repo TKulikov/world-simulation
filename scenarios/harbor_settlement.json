@@ -1,0 +1,69 @@
+{
+  "version": 2,
+  "start": "0100-09-01",
+  "days_per_turn": 1,
+  "seed": 17,
+  "nodes": ["гавань", "перевал"],
+  "edges": {
+    "дорога": {"nodes": ["гавань", "перевал"], "cost": 1}
+  },
+  "routes": {
+    "тракт": {"edges": ["дорога"], "authority": "союз"}
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "гавань": {"label": "Гавань", "source": "Учебная карта", "provenance": "hypothesis", "owner": "совет"},
+      "перевал": {"label": "Перевал", "source": "Учебная карта", "provenance": "hypothesis", "owner": "союз"}
+    },
+    "links": {
+      "дорога": {"nodes": ["гавань", "перевал"], "source": "Учебная карта", "provenance": "hypothesis", "edge": "дорога"}
+    }
+  },
+  "wallets": {"совет": 0, "союз": 0},
+  "stores": {
+    "амбар": {"owner": "совет", "node": "гавань", "grain": 8, "resource": "провизия"}
+  },
+  "production_sites": {
+    "амбар": {"amount": 3, "starts": 5}
+  },
+  "offers": {},
+  "caravans": {},
+  "depots": {},
+  "actors": {
+    "совет": {"provenance": "example", "resources": {}, "goals": [], "actions": []},
+    "союз": {"provenance": "example", "resources": {}, "goals": [], "actions": []}
+  },
+  "troop_types": {
+    "стражники": {"branch": "стража", "quality": 100}
+  },
+  "formations": {
+    "гарнизон": {"owner": "совет", "node": "гавань", "control": 1, "troops": {"стражники": 10}, "scale": "ordinary", "provenance": "example"},
+    "дозор": {"owner": "союз", "node": "перевал", "control": 1, "troops": {"стражники": 10}, "scale": "ordinary", "provenance": "example"}
+  },
+  "units": {
+    "гарнизон": {"role": "стража", "profile": "обычный", "speed": 1, "reserve": 12, "capacity": 12, "routes": ["тракт"]},
+    "дозор": {"role": "дозор", "profile": "обычный", "speed": 1, "reserve": 12, "capacity": 12, "routes": ["тракт"]}
+  },
+  "fortifications": {
+    "гавань": {
+      "levels": [
+        {"name": "Форт", "defense_bonus": 4, "durability": 10, "garrison_capacity": 10}
+      ]
+    }
+  },
+  "settlements": {
+    "гавань": {
+      "store": "амбар", "population": 9, "people_per_unit": 4,
+      "morale": {
+        "initial": 100, "crisis_at": 60, "siege_loss": 12, "isolation_loss": 8,
+        "civilian_shortage_loss": 27, "garrison_shortage_loss": 15, "recovery": 10
+      },
+      "occupation": {"displaced": 4, "return_per_turn": 2}
+    }
+  },
+  "unit_orders": [
+    {"turn": 1, "authority": "союз", "unit": "дозор", "action": "besiege", "target": "гавань", "opponent": "совет"},
+    {"turn": 5, "authority": "союз", "unit": "дозор", "action": "stop"}
+  ]
+}

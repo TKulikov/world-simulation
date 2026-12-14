@@ -16,10 +16,11 @@ class UnitOrganization:
     def split(self, key, child, share):
         roster = self.roster
         form, unit = roster.forms[key], roster.units[key]
+        by_people = unit.profile in roster.supply.rations_per_supply
         available = {'control': form.control, 'combat': form.combat, 'capacity': unit.capacity,
-                     'reserve': unit.reserve, 'readiness': unit.readiness, 'upkeep': unit.upkeep}
+                     'reserve': unit.reserve, 'readiness': unit.readiness}
         if (child in roster.forms or any(share.get(name, 0) > value for name, value in available.items())
-                or not 1 <= share['upkeep'] < unit.upkeep
+                or (not by_people and not 1 <= share['upkeep'] < unit.upkeep)
                 or share['reserve'] > share['capacity']
                 or unit.reserve - share['reserve'] > unit.capacity - share['capacity']):
             return False
@@ -28,6 +29,8 @@ class UnitOrganization:
             number = roster.troops.standard_count(combat_points(share['combat']))
             moved = {STANDARD: number} if number else {}
         if any(count > form.troops.get(kind, 0) for kind, count in moved.items()):
+            return False
+        if by_people and 'upkeep' in share and share['upkeep'] != roster.supply.upkeep(unit.profile, moved):
             return False
         limits = roster.troops.by_branch(moved)
         detached = roster.troops.with_counts(form, moved, branch_limits=limits,
@@ -39,14 +42,16 @@ class UnitOrganization:
         if (share.get('combat', detached.combat) != detached.combat or share['readiness'] > detached.combat
                 or remaining_readiness > combat_points(parent.combat)):
             return False
-        roster.forms[child] = detached
-        roster.forms[key] = parent
         roster.units[child] = replace(unit, reserve=share['reserve'], capacity=share['capacity'],
-                                    readiness=share['readiness'], upkeep=share['upkeep'])
+                                      readiness=share['readiness'])
         unit.reserve -= share['reserve']
         unit.capacity -= share['capacity']
         unit.readiness = combat_value(remaining_readiness)
-        unit.upkeep -= share['upkeep']
+        if not by_people:
+            roster.units[child].upkeep = share['upkeep']
+            unit.upkeep -= share['upkeep']
+        roster.set_composition(child, detached)
+        roster.set_composition(key, parent)
         return True
 
     def merge(self, key, other):
@@ -68,12 +73,12 @@ class UnitOrganization:
         combined = roster.troops.with_counts(
             form, Counter(form.troops) + Counter(joined.troops), control=form.control + joined.control,
             branch_limits=dict(Counter(form.branch_limits) + Counter(joined.branch_limits)))
-        roster.forms[key] = combined
         unit.capacity += added.capacity
         unit.reserve += added.reserve
-        readiness = combat_value(combat_points(unit.readiness) + combat_points(added.readiness))
-        unit.readiness = min(combined.combat, readiness)
-        unit.upkeep += added.upkeep
+        unit.readiness = combat_value(combat_points(unit.readiness) + combat_points(added.readiness))
+        if unit.profile not in roster.supply.rations_per_supply:
+            unit.upkeep += added.upkeep
+        roster.set_composition(key, combined)
         unit.missed_streak = max(unit.missed_streak, added.missed_streak)
         unit.recovery_remaining = max(unit.recovery_remaining, added.recovery_remaining)
         roster.contacts.merge_losses(key, other)

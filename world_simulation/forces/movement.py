@@ -74,7 +74,7 @@ class Movement:
             visited.add(node)
             for target, cost, edge in graph.get(node, ()):
                 if (target in visited or sim.scales.focus.get(target) == 'pf2e'
-                        or roster.reinforcements.node_holder(target) not in (None, form.owner)
+                        or roster.entry_restricted(target, form.owner)
                         or not sim.politics.allows_move(form.owner, target, unit)):
                     continue
                 heappush(pending, (turns + -(-cost // speed), distance + cost,
@@ -212,10 +212,11 @@ class Movement:
             return False
         if unit.mobility == 'flight':
             return unit.reserve >= unit.upkeep
+        if key not in roster.battles.assaults and roster.entry_restricted(unit.target, owner):
+            return False
         march = roster.marches.get(key)
         if march is not None and march.action == 'march' and (
-                sim.allegiances.commander(key, owner) != march.authority
-                or roster.reinforcements.node_holder(unit.target) not in (None, owner)):
+                sim.allegiances.commander(key, owner) != march.authority):
             return False
         return self.allowed(unit, unit.edge, owner) and (
             unit.reserve >= unit.upkeep or unit.retreating

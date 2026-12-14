@@ -137,4 +137,6 @@ class CaravanSupply:
             store.grain -= issued
             store.issued += issued
             store.missed += missed
-            sim.note('issue', key, f'Выдано: {issued}, недостача: {missed}', issued=issued, missed=missed)
+            sim.note('issue', key, f'Выдано: {issued}, недостача: {missed}', issued=issued, missed=missed,
+                     **sim.settlements.record_issue(key, issued))
+        sim.settlements.report_supply()

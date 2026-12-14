@@ -3,8 +3,8 @@ import json
 from typing import TYPE_CHECKING
 
 from world_simulation.actors.choices import Action, Choice, Station
-from world_simulation.forces.records import UnitOrder
-from world_simulation.strategy.plans import SUPPLY_CRISIS_OPERATIONS
+from world_simulation.forces.records import FORT_ORDERS, UnitOrder
+from world_simulation.strategy.plans import CRISIS_OPERATIONS
 
 if TYPE_CHECKING:
     from world_simulation.strategy.controller import Strategy
@@ -58,13 +58,23 @@ class PlanExecution:
             destination = args.get('node')
             commanded = strategy.briefing.commanded_units(actor).get(unit)
             known = commanded is not None and (
-                op in ('stop', 'rest', 'march', 'reinforce', 'cancel_reinforcement')
+                op in ('stop', 'rest', 'march', 'reinforce', 'cancel_reinforcement', 'resupply', *FORT_ORDERS)
                 or (unit, destination) in view.deployable
-                or op in SUPPLY_CRISIS_OPERATIONS and sim.units.supply_crises.active(commanded)
+                or op in CRISIS_OPERATIONS and (sim.units.supply_crises.active(commanded)
+                                                or sim.settlements.crisis_for(unit))
                 or op == 'retreat' and sim.units.supply_crises.allows_withdrawal(unit, destination))
             target = sim.units.forms[unit].node if known and op == 'surrender' else destination
             if not known or any(row.turn == sim.turn and row.unit == unit for row in sim.units.orders):
                 status = 'failed'
+            elif op == 'surrender' and target in sim.settlements.sites:
+                # К моменту решения боя осада или кризис могут закончиться.
+                condition = 'morale_crisis' if sim.settlements.crisis_for(unit) else 'supply_crisis'
+                sim.units.planned_orders.append(UnitOrder(sim.turn, actor, unit, op, target,
+                                                         opponent=args['opponent'], when={condition: True}))
+                status = 'surrendering'
+            elif op in FORT_ORDERS:
+                sim.units.planned_orders.append(UnitOrder(sim.turn, actor, unit, op, destination))
+                status = 'fortifying'
             elif op == 'reinforce':
                 if (unit in sim.units.reinforcement_transfers
                         or args['troop'] not in sim.units.reinforcements.options(unit, actor)):
@@ -72,9 +82,12 @@ class PlanExecution:
                 else:
                     # Заявка конкурирует со сценарными приказами после боёв за узлы.
                     target = sim.units.forms[unit].node
-                    sim.units.planned_reinforcements.append(
+                    sim.units.planned_orders.append(
                         UnitOrder(sim.turn, actor, unit, op, target, troop=args['troop']))
                     status = 'recruiting'
+            elif op == 'resupply':
+                sim.units.planned_orders.append(UnitOrder(sim.turn, actor, unit, op, args['depot']))
+                status = 'resupplying'
             elif not sim.units.issue(unit, UnitOrder(sim.turn, actor, unit, op, target,
                                                      opponent=args.get('opponent')), sim.note):
                 status = 'failed'
@@ -117,6 +130,19 @@ class PlanExecution:
                                    and event.get('troop') == args['troop'] for event in sim.current)
                     if received or pending is None or pending.troop != args['troop']:
                         self.finish_stage(actor, plan, stage, 'done' if received else 'failed')
+                if status == 'resupplying':
+                    received = any(event['kind'] == 'unit_resupplied' and event['subject'] == args['unit']
+                                   and event['depot'] == args['depot'] for event in sim.current)
+                    self.finish_stage(actor, plan, stage, 'done' if received else 'failed')
+                if status == 'surrendering':
+                    applied = any(event['kind'] == 'siege_surrender' and event['unit'] == args['unit']
+                                  and event['recipient'] == args['opponent'] for event in sim.current)
+                    self.finish_stage(actor, plan, stage, 'done' if applied else 'failed')
+                if status == 'fortifying':
+                    applied = any(event['kind'] == 'unit_order' and event['subject'] == args['unit']
+                                  and event['action'] == stage['op'] and event['target'] == args['node']
+                                  and event['applied'] for event in sim.current)
+                    self.finish_stage(actor, plan, stage, 'done' if applied else 'failed')
                 if status != 'moving':
                     continue
                 if stage['op'] == 'action':

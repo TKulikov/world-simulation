@@ -71,6 +71,8 @@ class CheckpointReader:
                     and data['legacy_contacts_through'] <= completed, 'Некорректная граница старых столкновений')
             simulation.contacts.legacy_through = data['legacy_contacts_through']
         self._forces(simulation, data)
+        if simulation.settlements.sites:
+            simulation.settlements.restore(state, data['journal'], data.get('planning', ()))
         require(simulation.balance_ok(), 'Контрольная точка нарушает баланс ресурсов')
         simulation.journal = data['journal']
         if 'strategy' in data:
@@ -116,6 +118,7 @@ class CheckpointReader:
                 and all(integer(amount) for amount in state['wallets'].values()), 'Неверные остатки казны')
         simulation.wallets = dict(state['wallets'])
         store_resources = {key: store.resource for key, store in simulation.stores.items()}
+        initial_depots = simulation.depots
         caravan_resources = {key: store_resources[caravan.destination] for key, caravan in simulation.caravans.items()}
         for key, model in (('stores', Store), ('caravans', Caravan), ('depots', Depot)):
             if key not in state:
@@ -138,8 +141,13 @@ class CheckpointReader:
                          and integer(caravan.progress, 1) and caravan.progress < simulation.edges[caravan.edge].cost
                          and caravan.node in simulation.edges[caravan.edge].nodes),
                     'Некорректное положение, груз или резерв обоза')
-        require(all(integer(depot.stock) for depot in simulation.depots.values()),
-                'Неверный остаток профильного склада')
+        for key, depot in simulation.depots.items():
+            initial = initial_depots[key]
+            require(integer(depot.stock), 'Неверный остаток профильного склада')
+            require(depot.node == initial.node and depot.profile == initial.profile,
+                    f'{key}: изменился узел или профиль склада')
+            require(integer(depot.field_issue_per_turn) and depot.field_issue_per_turn == initial.field_issue_per_turn,
+                    f'{key}: изменился лимит полевой выдачи склада')
         require(all(integer(amount) for amount in state.get('consumed_supply', {}).values()),
                 'Неверный расход профильного обеспечения')
 
@@ -232,9 +240,9 @@ class CheckpointReader:
                             simulation.contacts.pending.pop(key, None)
         if simulation.allegiances.enabled:
             simulation.allegiances.restore(state['allegiances'])
+        if simulation.fortifications is not None:
+            simulation.fortifications.restore(state['fortifications'], data['journal'])
         if simulation.units is not None and 'sieges' in state['units']:
             simulation.units.sieges.restore(state['units'])
-        if simulation.fortifications is not None:
-            simulation.fortifications.restore(state['fortifications'])
         if simulation.siege_parks is not None:
             simulation.siege_parks.restore(state['siege_parks'])

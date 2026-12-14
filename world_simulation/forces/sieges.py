@@ -28,7 +28,11 @@ class Sieges:
 
     def defended_by(self, target, opponent):
         units = self.units
+        if target in units.simulation.settlements.sites:
+            return units.node_holder(target) == opponent
         holder = units.contacts.claims.get(target, {}).get(OCCUPATION)
+        if holder is None:
+            holder = units.fort_holder(target)
         if holder is not None:
             return holder == opponent
         regional_map = units.simulation.map
@@ -72,6 +76,9 @@ class Sieges:
             return False
         reduction = self.works_value(siege.target)
         units = self.units
+        forts = units.simulation.fortifications
+        if forts is not None and siege.target in forts.sites and not forts.remaining(siege.target):
+            return False
         unit = units.units[key]
         if (not reduction or not units.allowed(unit, siege.edge, siege.owner)
                 or (unit.reserve < unit.upkeep and units.depot(units.forms[key], unit) is None)):
@@ -93,6 +100,18 @@ class Sieges:
         if siege is not None:
             note('siege_ended', key, 'Блокада подхода снята', **siege.record())
 
+    def opposing(self, node, defender, *, established=False):
+        return {key: siege for key, siege in self.active.items()
+                if siege.target == node and siege.opponent == defender
+                and (not established or self.established.get(key) == siege)
+                and self.can_hold(key, siege)}
+
+    def isolated(self, node, defender, sieges):
+        sim = self.units.simulation
+        blocked = {siege.edge for siege in sieges if siege.owner != defender}
+        return all(edge in sim.closed or sim.road_hazard(edge) is not None or edge in blocked
+                   for edge, road in sim.edges.items() if node in road.nodes)
+
     def surrender(self, key, order, note):
         units = self.units
         target = order.target
@@ -102,14 +121,11 @@ class Sieges:
             return False
         if units.simulation.scales.focus.get(target) == 'pf2e':
             return False
-        claims = units.contacts.claims.get(target, {})
-        holder = claims.get(OCCUPATION)
-        if holder is None and units.simulation.map is not None:
-            holder = units.simulation.map['places'][target].get('owner')
-        if holder != defender:
+        if units.node_holder(target) != defender:
             return False
-        opposing_sieges = {group: siege for group, siege in self.active.items()
-                           if siege.target == target and siege.opponent == defender and self.can_hold(group, siege)}
+        if target in units.simulation.settlements.sites and units.units[key].mobility != 'ground':
+            return False
+        opposing_sieges = self.opposing(target, defender)
         if ({siege.owner for siege in opposing_sieges.values()} != {recipient}
                 or not any(self.established.get(group) == siege for group, siege in opposing_sieges.items())):
             return False
@@ -161,12 +177,9 @@ class Sieges:
         return {key: siege.record() for key, siege in self.active.items()}
 
     def summary(self):
-        sim = self.units.simulation
-        return {key: {**siege.record(), 'isolated': all(
-            edge in sim.closed or sim.road_hazard(edge) is not None
-            or any(other.edge == edge and other.owner != siege.opponent for other in self.active.values())
-            for edge, road in sim.edges.items() if siege.target in road.nodes
-        )} for key, siege in self.active.items()}
+        return {key: {**siege.record(),
+                      'isolated': self.isolated(siege.target, siege.opponent, self.active.values())}
+                for key, siege in self.active.items()}
 
     def restore(self, state):
         sieges = named_records(state, 'sieges', Siege)

@@ -4,6 +4,7 @@ from dataclasses import asdict, dataclass, field
 
 
 PARK_ORDERS = ('deploy_park', 'use_park')
+FORT_ORDERS = ('repair_fort', 'build_fort')
 
 
 @dataclass

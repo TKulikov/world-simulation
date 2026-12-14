@@ -37,6 +37,14 @@ view.resources минус view.retain.
 unit — ID из view.units. move/retreat: наземный путь в соседний узел из edges
 или перелёт в узел из flight_destinations. Требуются target=null, posted=false
 и speed>0. Запас на перелёт равен upkeep, умноженному на указанный срок.
+upkeep — расход за ход с текущим составом. reserve_turns — полные ходы на своём запасе.
+resupply пополняет reserve после содержания. Выбери depot из field_issue_per_turn
+своего формирования. Значение задаёт общий лимит склада на ход. Выходи в путь со следующего хода.
+build_fort и repair_fort требуют приказа из fort_orders и текущего узла отряда.
+В view.fortifications поле next задаёт стоимость и число смен. build_fort даёт одну смену,
+пока damage > 0 нужен ремонт. repair_fort восстанавливает до repair.amount прочности.
+При morale_crisis или supply_crisis можно выбрать hold. Для surrender нужен единственный
+opponent из besiegers. В settlements поле unserved означает число жителей без припасов.
 survey: link из view.links; сейчас unit у конца связи и target=null.
 stop отменяет наземный переход; rest требует снабжения на месте. Один готовый этап на актора за ход.
 after ждёт исполнения, в том числе прибытия. Доступность проверяется при исполнении.

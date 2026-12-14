@@ -1,0 +1,24 @@
+{
+  "provider": "mock",
+  "mock": {
+    "община": {
+      "1": {"review_turn": 3},
+      "3": {
+        "reason": "Пост готов. В мастерской хватает материалов на два дня работ.",
+        "objective": "Завершить форт к прибытию смены.",
+        "steps": [
+          {"id": "start", "op": "build_fort", "args": {"unit": "дозор", "node": "пристань"}, "earliest": 3, "after": []},
+          {"id": "finish", "op": "build_fort", "args": {"unit": "дозор", "node": "пристань"}, "earliest": 4, "after": ["start"]}
+        ]
+      },
+      "5": {"review_turn": 8},
+      "8": {
+        "reason": "Материалы для содержания закончились. В кладовой есть запас на один ремонт.",
+        "objective": "Восстановить прочность форта.",
+        "steps": [
+          {"id": "repair", "op": "repair_fort", "args": {"unit": "дозор", "node": "пристань"}, "earliest": 8, "after": []}
+        ]
+      }
+    }
+  }
+}

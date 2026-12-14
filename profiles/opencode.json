@@ -6,6 +6,8 @@
     "api_key_env": "OPENCODE_API_KEY",
     "model": "deepseek-v4.1-flash",
     "context_tokens": 65536,
+    "max_tokens": 32768,
+    "timeout": 600,
     "response_format": "json"
   }
 }

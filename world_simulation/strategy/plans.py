@@ -5,6 +5,7 @@ import json
 from typing import Protocol
 
 from world_simulation.core.model import integer, require
+from world_simulation.forces.records import FORT_ORDERS
 
 
 SCHEMA = 1
@@ -28,7 +29,7 @@ OPERATIONS = {
     'stop': ('unit',), 'rest': ('unit',), 'survey': ('unit', 'link'),
     'grant': ('request',), 'decline': ('request',), 'wait': (),
 }
-SUPPLY_CRISIS_OPERATIONS = {'hold': ('unit',), 'surrender': ('unit', 'opponent')}
+CRISIS_OPERATIONS = {'hold': ('unit',), 'surrender': ('unit', 'opponent')}
 
 
 def decision_template(actor, turn, snapshot):
@@ -266,20 +267,33 @@ def parse_plan(proposal, context):
             unit = data['units'][args['unit']]
             identifier(args['troop'], unit.get('recruitment', {}), arg + '.troop',
                        'нужен доступный вариант набора из recruitment', 'mandate')
+        if op == 'resupply':
+            unit = data['units'][args['unit']]
+            identifier(args['depot'], unit.get('field_issue_per_turn', {}), arg + '.depot',
+                       'нужен доступный склад из field_issue_per_turn', 'mandate')
         if op == 'cancel_reinforcement':
             check('reinforcement' in data['units'][args['unit']], 'unavailable_now',
                   arg + '.unit', 'у формирования нет заявки на пополнение')
         if op == 'march':
             check('flight_destinations' not in data['units'][args['unit']], 'mandate',
                   arg + '.unit', 'для марша нужно наземное формирование')
-        if op in SUPPLY_CRISIS_OPERATIONS:
+        if op in CRISIS_OPERATIONS:
             unit = data['units'][args['unit']]
-            check(unit.get('supply_crisis') is True,
-                  'unavailable_now', arg + '.unit', 'формирование должно испытывать кризис снабжения')
+            check(unit.get('supply_crisis') is True or unit.get('morale_crisis') is True,
+                  'unavailable_now', arg + '.unit', 'нужен кризис снабжения или морали гарнизона')
             if op == 'surrender' and immediate:
                 identifier(args['opponent'], unit['besiegers'], arg + '.opponent',
                            'нужно указать сторону, осаждающую узел')
-        if 'node' in args:
+                if unit['node'] in data.get('settlements', {}):
+                    check(len(unit['besiegers']) == 1, 'unavailable_now', arg + '.opponent',
+                          'при нескольких осаждающих сторонах капитуляция недоступна')
+        if op in FORT_ORDERS:
+            unit = data['units'][args['unit']]
+            check(op in unit.get('fort_orders', ()), 'mandate', arg + '.unit',
+                  'нужен отряд с таким приказом в fort_orders')
+            check(args['node'] == unit['node'] and args['node'] in data.get('fortifications', {}),
+                  'mandate', arg + '.node', 'работы доступны только в текущем подконтрольном узле')
+        elif 'node' in args:
             unit = data['units'][args['unit']]
             check(args['node'] in unit.get('flight_destinations', {})
                   or any(args['node'] in edge for edge in unit['edges']),

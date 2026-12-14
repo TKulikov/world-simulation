@@ -89,7 +89,7 @@ class SiegeParks:
         if (store.node != self.units.forms[key].node or store.owner != deployment.owner
                 or not self.sim.issue_inventory(definition.store, definition.cost)):
             return False
-        damage = self.sim.fortifications.damage(order.target, definition.damage, note)
+        damage = self.sim.fortifications.damage(order.target, definition.damage, note, park=key)
         note('park_used', key, 'Осадный парк применён', target=order.target,
              store=definition.store, resource=store.resource, amount=definition.cost, damage=damage)
         return True

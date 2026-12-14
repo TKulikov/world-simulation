@@ -1,0 +1,72 @@
+{
+  "version": 2,
+  "start": "0100-06-01",
+  "days_per_turn": 1,
+  "seed": 17,
+  "nodes": ["пристань", "посёлок"],
+  "edges": {
+    "дорога": {"nodes": ["пристань", "посёлок"], "cost": 1}
+  },
+  "routes": {
+    "тракт": {"edges": ["дорога"], "authority": "община"}
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "пристань": {"label": "Пристань", "source": "Учебная карта", "provenance": "hypothesis", "owner": "община", "siege_reduction": 1},
+      "посёлок": {"label": "Посёлок", "source": "Учебная карта", "provenance": "hypothesis", "owner": "община"}
+    },
+    "links": {
+      "дорога": {"nodes": ["пристань", "посёлок"], "source": "Учебная карта", "provenance": "hypothesis", "edge": "дорога"}
+    }
+  },
+  "wallets": {"община": 0},
+  "offers": {},
+  "caravans": {},
+  "depots": {},
+  "stores": {
+    "мастерская": {"owner": "община", "node": "пристань", "resource": "материалы", "grain": 12},
+    "кладовая": {"owner": "община", "node": "пристань", "resource": "ремонтные запасы", "grain": 1}
+  },
+  "actors": {
+    "община": {"provenance": "example", "resources": {}, "goals": [], "actions": []}
+  },
+  "troop_types": {
+    "стражники": {"branch": "стража", "quality": 100}
+  },
+  "formations": {
+    "дозор": {"owner": "община", "node": "пристань", "control": 1, "troops": {"стражники": 6}, "scale": "ordinary", "provenance": "example"},
+    "смена": {"owner": "община", "node": "посёлок", "control": 1, "troops": {"стражники": 6}, "scale": "ordinary", "provenance": "example"}
+  },
+  "units": {
+    "дозор": {"role": "дозор", "profile": "местный", "speed": 1, "reserve": 12, "capacity": 12, "routes": ["тракт"]},
+    "смена": {"role": "дозор", "profile": "местный", "speed": 1, "reserve": 12, "capacity": 12, "routes": ["тракт"]}
+  },
+  "fortifications": {
+    "пристань": {
+      "level": 0,
+      "store": "мастерская",
+      "levels": [
+        {
+          "name": "Пост", "defense_bonus": 3, "durability": 6, "resistance": 20,
+          "garrison_minimum": 3, "garrison_capacity": 12,
+          "build": {"turns": 2, "cost": 2, "workers": 4}
+        },
+        {
+          "name": "Форт", "defense_bonus": 4, "durability": 12, "resistance": 50,
+          "garrison_minimum": 4, "garrison_capacity": 12,
+          "build": {"turns": 2, "cost": 3, "workers": 6},
+          "upkeep": 1, "wear": 1.5
+        }
+      ]
+    }
+  },
+  "fortification_repairs": {
+    "пристань": {"store": "кладовая", "cost": 1, "amount": 3}
+  },
+  "unit_orders": [
+    {"turn": 1, "authority": "община", "unit": "дозор", "action": "build_fort", "target": "пристань"},
+    {"turn": 2, "authority": "община", "unit": "дозор", "action": "build_fort", "target": "пристань"},
+    {"turn": 5, "authority": "община", "unit": "смена", "action": "move", "target": "пристань"}
+  ]
+}

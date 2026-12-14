@@ -123,6 +123,8 @@ class LocalTest(unittest.TestCase):
             agent = LocalAgent(config, LocalLimits())
             self.assertEqual(agent.endpoint, 'https://example.test/api/v1/chat/completions')
             self.assertEqual(agent.api_key, 'fixture')
+            self.assertEqual(agent.max_tokens, 32768)
+            self.assertEqual(agent.timeout, 600)
             with self.assertRaisesRegex(ValueError, 'base_url_env'):
                 LocalAgent(dict(config, base_url='https://example.test'), LocalLimits())
             for address in ('', 'http://example.test/v1', 'https://example.test/v1/chat/completions'):

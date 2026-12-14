@@ -5,10 +5,11 @@ from typing import TYPE_CHECKING
 from world_simulation.actors.choices import unavailable
 from world_simulation.core.dispatcher import record_id
 from world_simulation.core.persistence import fingerprint
+from world_simulation.forces.records import FORT_ORDERS
 from world_simulation.politics.accords import ACCORD_ACTIONS
 from world_simulation.politics.allegiances import POLITICAL_ACTIONS
 from world_simulation.politics.devastation import DEVASTATION_ACTIONS
-from world_simulation.strategy.plans import MAX_CONTEXT_BYTES, OPERATIONS, SUPPLY_CRISIS_OPERATIONS, Context
+from world_simulation.strategy.plans import CRISIS_OPERATIONS, MAX_CONTEXT_BYTES, OPERATIONS, Context
 
 if TYPE_CHECKING:
     from world_simulation.strategy.controller import Strategy
@@ -104,6 +105,8 @@ class ContextBuilder:
             if row.actor == actor and row.turn <= sim.turn:
                 rows.append({**row.record(), 'id': record_id('report', row.id)})
         reports = {'battle_report': 'battle', 'contact_report': 'contact',
+                   'fortification_report': 'fortification',
+                   'morale_crisis': 'morale_crisis', 'settlement_report': 'settlement',
                    'siege_report': 'siege', 'unit_supply_crisis': 'supply_crisis'}
         for previous in sim.journal:
             delivered = previous['turn'] + 1
@@ -145,6 +148,9 @@ class ContextBuilder:
                               posted=key in sim.contacts.holders.values())
             if self.version >= 3:
                 units[key].update(sim.units.troops.describe(form))
+                units[key].update(sim.units.supply.describe(key))
+                if sim.fortifications is not None and (options := sim.fortifications.options(key, actor)):
+                    units[key]['fort_orders'] = options
                 units[key]['speed'] = sim.units.movement.speed(key)
                 transfer = sim.units.reinforcement_transfers.get(key)
                 if transfer:
@@ -158,6 +164,9 @@ class ContextBuilder:
                 units[key].update(supply_crisis=True, combat=form.combat,
                                   emergency_retreat=sorted(
                                       neighbors.intersection(sim.units.supply_crises.withdrawal_targets(key))))
+            if sim.settlements.crisis_for(key):
+                units[key]['morale_crisis'] = True
+            if units[key].get('supply_crisis') or units[key].get('morale_crisis'):
                 units[key]['besiegers'] = sorted({siege.owner for siege in sim.units.sieges.active.values()
                                                  if siege.target == form.node and siege.opponent == form.owner})
             if key in sim.units.marches:
@@ -271,6 +280,15 @@ class ContextBuilder:
 
     @staticmethod
     def _trim_history(body, keep):
+        for section in ('fortifications', 'settlements'):
+            if section not in body:
+                continue
+            # Сохраняем узлы у своих отрядов. Полный список доступен в inspect.
+            local = {unit['node'] for unit in body['units'].values()}
+            remote = body[section].keys() - local
+            if remote and len(json.dumps(body, ensure_ascii=False, separators=(',', ':')).encode()) > MAX_CONTEXT_BYTES:
+                body[f'other_{section}'] = len(remote)
+                body[section] = {key: row for key, row in body[section].items() if key in local}
         while len(json.dumps(body, ensure_ascii=False, sort_keys=True,
                              separators=(',', ':')).encode()) > MAX_CONTEXT_BYTES:
             if len(body['evidence']) > len(keep):
@@ -303,18 +321,24 @@ class ContextBuilder:
         availability = {action.id: unavailable(view, action) for action in view.actions if action.id in actions}
         visible, keep = self._visible_evidence(evidence, previous, sim.turn)
         operations = dict(OPERATIONS)
-        if any(unit.get('supply_crisis') for unit in units.values()):
-            operations.update(SUPPLY_CRISIS_OPERATIONS)
+        if any(unit.get('supply_crisis') or unit.get('morale_crisis') for unit in units.values()):
+            operations.update(CRISIS_OPERATIONS)
         history = {'unit_move', 'unit_blocked', 'unit_shortage', 'unit_readiness', 'unit_desertion',
-                   'unit_supply_hold', 'unit_emergency_retreat', 'unit_recovery', 'unit_rest_blocked'}
+                   'unit_supply_hold', 'unit_morale_hold', 'unit_emergency_retreat', 'unit_recovery', 'unit_rest_blocked'}
         if self.version >= 3:
+            for op in FORT_ORDERS:
+                if any(op in unit.get('fort_orders', ()) for unit in units.values()):
+                    operations[op] = ('unit', 'node')
             if any('flight_destinations' not in unit for unit in units.values()):
                 operations['march'] = ('unit', 'node')
             if any('recruitment' in unit for unit in units.values()):
                 operations['reinforce'] = ('unit', 'troop')
             if any('reinforcement' in unit for unit in units.values()):
                 operations['cancel_reinforcement'] = ('unit',)
+            if any('field_issue_per_turn' in unit for unit in units.values()):
+                operations['resupply'] = ('unit', 'depot')
             history.update(('unit_march', 'unit_progress', 'unit_reinforced', 'unit_recruitment_blocked',
+                            'unit_resupplied', 'unit_resupply_blocked',
                             'unit_reinforcement_dispatched', 'unit_reinforcement_delayed',
                             'unit_reinforcement_cancelled'))
         body = {
@@ -339,6 +363,10 @@ class ContextBuilder:
             ],
             'operations': operations,
         }
+        if self.version >= 3 and sim.fortifications is not None and (forts := sim.fortifications.summary(actor)):
+            body['fortifications'] = forts
+        if self.version >= 3 and (sites := sim.settlements.summary(actor)):
+            body['settlements'] = sites
         self._add_politics(body, actor, actions, accords)
         if units and self.version >= 3:
             types = sim.units.troops.types
@@ -352,6 +380,9 @@ class ContextBuilder:
                           speed=types[key].speed, exposure=types[key].exposure)
                 for key in sorted(visible_types)
             }
+            if any('rations_per_supply' in unit for unit in units.values()):
+                for key, details in body['troop_types'].items():
+                    details['rations'] = types[key].rations
         self._add_profile(body, actor, view, known_nodes)
         self._trim_history(body, keep)
         return Context(actor, sim.turn, fingerprint(body),

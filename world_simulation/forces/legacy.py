@@ -27,7 +27,7 @@ def _upgrade_event(event):
 def upgrade_formations(simulation, data):
     """Дополняем снимки и записи журнала, сохраняя прежние решения и броски."""
     contacts = simulation.contacts
-    require(not {'troop_types', 'troop_scale'} & simulation.scenario.keys()
+    require(not {'troop_types', 'troop_scale', 'rations_per_supply'} & simulation.scenario.keys()
             and all('troops' not in record for record in simulation.scenario['formations'].values()),
             'В старом сохранении нет сведений о типах бойцов')
     limits = {key: form.branch_limits.get(STANDARD, 0)

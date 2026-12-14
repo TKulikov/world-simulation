@@ -38,17 +38,24 @@ class Battles:
         unit = self.units.units[key]
         return unit.readiness > 0 and unit.mobility == 'ground'
 
-    def position_bonus(self, node, defender, military_holder):
+    def position_bonus(self, node, defender, military_holder, defenders):
         sim = self.units.simulation
-        if sim.map is None:
-            return 0
+        if sim.map is None or not defenders:
+            return 0, {}
         position = sim.map['places'][node]
         holder = military_holder if military_holder is not None else position.get('owner')
         if holder not in (None, defender):
-            return 0
-        if sim.fortifications is not None:
-            return sim.fortifications.remaining(node)
-        return combat_points(position.get('defense_bonus', 0))
+            return 0, {}
+        forts = sim.fortifications
+        if forts is None:
+            return sim.settlements.defense(node, combat_points(position.get('defense_bonus', 0))), {}
+        if node not in forts.sites:
+            return forts.defense(node, 0), {}
+        people = sum(forts.available_people(key) for key in defenders)
+        bonus = forts.defense(node, people)
+        return bonus, {'fortification': dict(level=forts.states[node].level,
+                                             durability=combat_value(forts.remaining(node)),
+                                             garrison=people, defense=combat_value(bonus))}
 
     def flank_bonus(self, node, attackers):
         regional_map = self.units.simulation.map
@@ -77,6 +84,10 @@ class Battles:
             (owner, opponent), attackers = next(iter(groups.items()))
             contacts = self.units.contacts
             holder = contacts.claims.get(node, {}).get(OCCUPATION)
+            if node in self.units.simulation.settlements.sites:
+                holder = self.units.node_holder(node)
+            if holder is None:
+                holder = self.units.fort_holder(node)
             if holder is not None and holder not in (owner, opponent):
                 note('battle_pending', node, 'Узел удерживает третья сторона', attackers=attackers)
                 continue
@@ -97,7 +108,7 @@ class Battles:
             sides = {owner: attackers, opponent: defenders}
             engaged = {key: combat_points(self.units.units[key].readiness) for key in participants}
             strength = {side: sum(engaged[key] for key in keys) for side, keys in sides.items()}
-            position = self.position_bonus(node, opponent, holder) if defenders else 0
+            position, fort_record = self.position_bonus(node, opponent, holder, defenders)
             reduction = min(position, max(self.assaults[key].position_reduction for key in attackers))
             defense = position - reduction
             flank = self.flank_bonus(node, attackers) if defenders else 0
@@ -135,7 +146,8 @@ class Battles:
             note('battle', node, 'Бой за узел' if defenders else 'Узел занят без боя',
                  turn=turn, sides=sides, rolls=rolls, winner=winner, **losses,
                  strength={side: combat_value(points) for side, points in strength.items()},
-                 scores={side: combat_value(points) for side, points in scores.items()}, **position_record)
+                 scores={side: combat_value(points) for side, points in scores.items()},
+                 **position_record, **fort_record)
 
     def snapshot(self):
         return {key: {field: value for field, value in asdict(assault).items()
