@@ -46,6 +46,8 @@ build_fort и repair_fort требуют приказа из fort_orders и те
 attack и besiege требуют node и opponent из conflict_targets своего формирования.
 Этап attack завершается, когда отряд займёт узел или штурм прекратится.
 prepare_siege доступен при наличии siege_orders для siege_target.
+restore_settlement устраняет ruins в текущем поселении за товар склада,
+если приказ есть в settlement_orders. Раненые (wounded) и беженцы (away) видны в settlements.
 При morale_crisis или supply_crisis можно выбрать hold. Для surrender нужен единственный
 opponent из besiegers. В settlements поле unserved означает число жителей без припасов.
 survey: link из view.links; сейчас unit у конца связи и target=null.

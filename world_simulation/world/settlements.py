@@ -30,7 +30,7 @@ class Settlements:
         if was_short != bool(state.unserved):
             for actor in {state.holder, self.sim.stores[key].owner}:
                 self.supply_changes[actor][node] = state.unserved
-        return dict(civilians=dict(node=node, population=site.population, unserved=state.unserved,
+        return dict(civilians=dict(node=node, population=self.population(node), unserved=state.unserved,
                                    shortage_turns=state.shortage_turns))
 
     def report_supply(self):
@@ -119,10 +119,147 @@ class Settlements:
             for actor in sorted({previous, holder, owner}):
                 self.sim.note('settlement_report', actor, message, node=node, holder=holder, owner=owner)
 
+    def population(self, node):
+        return self.states[node].population(self.sites[node])
+
+    def demand(self, node):
+        return self.sites[node].demand_for(self.population(node))
+
+    def sync_demand(self):
+        for node, site in self.sites.items():
+            self.sim.stores[site.store].issue_per_turn = self.demand(node)
+
+    def record_battles(self):
+        """До sync_control держатель узла ещё указывает на оборонявшуюся сторону."""
+        for event in self.sim.current:
+            node = event['subject']
+            if event['kind'] != 'battle' or node not in self.sites or not event.get('rolls'):
+                continue
+            site, state = self.sites[node], self.states[node]
+            rules = site.aftermath
+            if rules is None or self.sim.scales.focus.get(node) == 'pf2e':
+                continue
+            defender = state.holder
+            losses = Counter()
+            for key in event.get('sides', {}).get(defender, []):
+                losses.update(event.get('troop_losses', {}).get(key, {}))
+            wounded = {kind: count // rules.wounded_divisor
+                       for kind, count in sorted(losses.items()) if count >= rules.wounded_divisor}
+            state.ruins += rules.ruin_per_battle
+            if wounded:
+                pool = state.wounded.setdefault(defender, {})
+                for kind, count in wounded.items():
+                    pool[kind] = pool.get(kind, 0) + count
+            self.sim.note('settlement_aftermath', node, 'Последствия боя для поселения',
+                          defender=defender, ruins=state.ruins, wounded=wounded)
+
+    def restore_options(self, key, actor):
+        units = self.sim.units
+        if key not in units.units or key not in units.forms:
+            return []
+        form, unit = units.forms[key], units.units[key]
+        node = form.node
+        site, state = self.sites.get(node), self.states.get(node)
+        if (site is None or site.aftermath is None or actor != form.owner or form.owner != state.holder
+                or not state.ruins or unit.mobility != 'ground' or unit.target is not None
+                or unit.readiness <= 0 or unit.missed_streak or self.sim.scales.focus.get(node) == 'pf2e'
+                or key in units.marches or key in units.battles.assaults
+                or (unit.reserve < unit.upkeep and units.depot(form, unit) is None)):
+            return []
+        store = self.sim.stores[site.store]
+        if (store.owner != form.owner
+                or store.grain - self.sim.trade.reserved_stock(site.store) < site.aftermath.rebuild_cost):
+            return []
+        return ['restore_settlement']
+
+    def restore_work(self, key, order, note):
+        units = self.sim.units
+        if 'restore_settlement' not in self.restore_options(key, order.authority):
+            return False
+        node = order.target
+        site, state = self.sites[node], self.states[node]
+        cost = site.aftermath.rebuild_cost
+        if not self.sim.issue_inventory(site.store, cost):
+            return False
+        state.ruins = max(0, state.ruins - site.aftermath.rebuild_amount)
+        note('settlement_restored', node, 'Выполнена смена восстановления поселения',
+             unit=key, store=site.store, cost=cost, ruins=state.ruins)
+        return True
+
+    def move_refugees(self, changed):
+        for node, site in sorted(self.sites.items()):
+            rules = site.aftermath
+            if rules is None or not rules.refuge_nodes or self.sim.scales.focus.get(node) == 'pf2e':
+                continue
+            state = self.states[node]
+            threatened = state.occupied_since is not None or (state.siege_turns > 0 and bool(state.unserved))
+            if threatened:
+                remaining = site.population - sum(state.away.values())
+                target = next((place for place in rules.refuge_nodes
+                               if self.sim.scales.focus.get(place) != 'pf2e'), None)
+                fled = min(rules.refuge_per_turn, remaining) if target else 0
+                if not fled:
+                    continue
+                state.away[target] = state.away.get(target, 0) + fled
+                self.states[target].sheltered += fled
+                state.displaced = max(0, state.displaced - fled)
+                self.sim.note('settlement_refuge', node, 'Жители покинули поселение',
+                              origin=node, destination=target, fled=fled, sheltered=self.states[target].sheltered)
+            elif not changed and not state.unserved and state.away:
+                budget = rules.refuge_per_turn
+                for target in sorted(state.away):
+                    returned = min(budget, state.away[target])
+                    if not returned:
+                        continue
+                    state.away[target] -= returned
+                    if not state.away[target]:
+                        del state.away[target]
+                    self.states[target].sheltered -= returned
+                    budget -= returned
+                    self.sim.note('settlement_refuge', node, 'Беженцы вернулись домой',
+                                  origin=node, destination=target, returned=returned,
+                                  sheltered=self.states[target].sheltered)
+                    if not budget:
+                        break
+        self.sync_demand()
+
+    def heal_wounded(self):
+        for node, site in sorted(self.sites.items()):
+            rules = site.aftermath
+            state = self.states[node]
+            if (rules is None or self.sim.scales.focus.get(node) == 'pf2e'
+                    or state.siege_turns or state.unserved or not state.wounded):
+                continue
+            budget = rules.heal_per_turn
+            for owner in sorted(state.wounded):
+                pool = state.wounded[owner]
+                for kind in sorted(pool):
+                    healed = min(budget, pool[kind])
+                    if not healed:
+                        continue
+                    pool[kind] -= healed
+                    if not pool[kind]:
+                        del pool[kind]
+                    budget -= healed
+                    troop = self.sim.units.troops.types.get(kind)
+                    reserve = troop.recruit_from if troop is not None else None
+                    council = self.sim.council
+                    if (reserve and council is not None and owner in council.resources
+                            and reserve in council.resources[owner]):
+                        council.resources[owner][reserve] += healed
+                        council.net_production[reserve] = council.net_production.get(reserve, 0) + healed
+                    self.sim.note('settlement_healed', node, 'Раненые бойцы выздоровели',
+                                  owner=owner, troop=kind, healed=healed)
+                if not pool:
+                    del state.wounded[owner]
+                if not budget:
+                    break
+
     def finish(self):
         """Учитываем итог боя, капитуляции или решения ведущего только один раз."""
         if not self.sites:
             return
+        self.record_battles()
         self.sync_control()
         totals, _ = self.garrisons()
         changed = {e['subject'] for e in self.sim.current if e['kind'] == 'settlement_control'}
@@ -139,9 +276,18 @@ class Settlements:
             if returned:
                 self.sim.note('settlement_return', node, 'Жители вернулись домой',
                               returned=returned, displaced=state.displaced)
+        self.move_refugees(changed)
+        self.heal_wounded()
+
+    def record(self, node):
+        row = asdict(self.states[node])
+        if self.sites[node].aftermath is None:
+            for key in ('wounded', 'away', 'sheltered', 'ruins'):
+                del row[key]
+        return row
 
     def snapshot(self):
-        return {node: asdict(state) for node, state in self.states.items()}
+        return {node: self.record(node) for node in self.states}
 
     def restore(self, state, journal, planning):
         self.states = restore_settlements(self, state, journal, planning)
@@ -155,9 +301,12 @@ class Settlements:
             if actor not in (None, state.holder, store.owner):
                 continue
             row = dict(owner=self.owner(node), holder=state.holder, occupied_since=state.occupied_since,
-                       population=site.population, displaced=state.displaced, demand=site.demand,
+                       population=self.population(node), displaced=state.displaced, demand=self.demand(node),
                        unserved=state.unserved, shortage_turns=state.shortage_turns,
                        unserved_person_turns=state.unserved_person_turns)
+            if site.aftermath is not None:
+                row.update(wounded=sum(sum(pool.values()) for pool in state.wounded.values()),
+                           away=sum(state.away.values()), sheltered=state.sheltered, ruins=state.ruins)
             if actor in (None, store.owner):
                 row.update(store=site.store, resource=store.resource,
                            available=store.grain - self.sim.trade.reserved_stock(site.store))

@@ -1,0 +1,25 @@
+{
+  "provider": "mock",
+  "fallback": "wait",
+  "mock": {
+    "совет": {
+      "1": {"review_turn": 3},
+      "2": {"review_turn": 3},
+      "3": {
+        "reason": "Отбить гавань после ухода дозора и начать восстановление",
+        "objective": "Вернуть контроль над гаванью",
+        "steps": [
+          {"id": "retake", "op": "attack", "args": {"unit": "рабочие", "node": "гавань", "opponent": "союз"}, "earliest": 3, "after": []}
+        ]
+      },
+      "4": {"review_turn": 5},
+      "5": {
+        "reason": "Устранить разрушения после возвращения контроля",
+        "objective": "Восстановить гавань",
+        "steps": [
+          {"id": "rebuild", "op": "restore_settlement", "args": {"unit": "рабочие", "node": "гавань"}, "earliest": 5, "after": []}
+        ]
+      }
+    }
+  }
+}

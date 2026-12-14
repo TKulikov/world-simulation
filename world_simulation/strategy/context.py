@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 from world_simulation.actors.choices import unavailable
 from world_simulation.core.dispatcher import record_id
 from world_simulation.core.persistence import fingerprint
-from world_simulation.forces.records import FORT_ORDERS
+from world_simulation.forces.records import FORT_ORDERS, SETTLEMENT_ORDERS
 from world_simulation.politics.accords import ACCORD_ACTIONS
 from world_simulation.politics.allegiances import POLITICAL_ACTIONS
 from world_simulation.politics.devastation import DEVASTATION_ACTIONS
@@ -153,6 +153,8 @@ class ContextBuilder:
                 units[key].update(sim.units.supply.describe(key))
                 if sim.fortifications is not None and (options := sim.fortifications.options(key, actor)):
                     units[key]['fort_orders'] = options
+                if options := sim.settlements.restore_options(key, actor):
+                    units[key]['settlement_orders'] = options
                 units[key]['speed'] = sim.units.movement.speed(key)
                 if 'flight_destinations' not in units[key]:
                     targets, prepare = sim.units.conflict_options(key, actor)
@@ -350,6 +352,10 @@ class ContextBuilder:
                 operations.update({op: args for op, args in CONFLICT_OPERATIONS.items() if op != 'prepare_siege'})
             if any('siege_orders' in unit for unit in units.values()):
                 operations['prepare_siege'] = CONFLICT_OPERATIONS['prepare_siege']
+            for op in SETTLEMENT_ORDERS:
+                if any(op in unit.get('settlement_orders', ()) for unit in units.values()):
+                    operations[op] = ('unit', 'node')
+                    history.add('settlement_restored')
             history.update(('unit_march', 'unit_progress', 'unit_reinforced', 'unit_recruitment_blocked',
                             'unit_resupplied', 'unit_resupply_blocked',
                             'unit_reinforcement_dispatched', 'unit_reinforcement_delayed',

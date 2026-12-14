@@ -144,6 +144,7 @@ class Units:
         surrenders = []
         repairs = []
         construction = []
+        restoration = []
         reinforcements = []
         resupplies = []
         for order in orders:
@@ -153,6 +154,8 @@ class Units:
                 repairs.append(order)
             elif order.action == 'build_fort':
                 construction.append(order)
+            elif order.action == 'restore_settlement':
+                restoration.append(order)
             elif order.action == 'reinforce':
                 reinforcements.append(order)
             elif order.action == 'resupply':
@@ -181,6 +184,8 @@ class Units:
         for order in sorted(repairs, key=lambda order: (order.target, order.unit)):
             self.commands.resolve_order(order, note)
         for order in sorted(construction, key=lambda order: (order.target, order.unit)):
+            self.commands.resolve_order(order, note)
+        for order in sorted(restoration, key=lambda order: (order.target, order.unit)):
             self.commands.resolve_order(order, note)
         if forts is not None and forts.sites:
             forts.report_damage(previous_damage, note)

@@ -3,7 +3,7 @@ import json
 from typing import TYPE_CHECKING
 
 from world_simulation.actors.choices import Action, Choice, Station
-from world_simulation.forces.records import FORT_ORDERS, UnitOrder
+from world_simulation.forces.records import FORT_ORDERS, SETTLEMENT_ORDERS, UnitOrder
 from world_simulation.strategy.plans import CONFLICT_OPERATIONS, CRISIS_OPERATIONS
 
 if TYPE_CHECKING:
@@ -59,7 +59,8 @@ class PlanExecution:
             commanded = strategy.briefing.commanded_units(actor).get(unit)
             conflict = self._conflict_known(actor, unit, op, destination, args.get('opponent'))
             known = commanded is not None and (
-                op in ('stop', 'rest', 'march', 'reinforce', 'cancel_reinforcement', 'resupply', *FORT_ORDERS)
+                op in ('stop', 'rest', 'march', 'reinforce', 'cancel_reinforcement', 'resupply',
+                       *FORT_ORDERS, *SETTLEMENT_ORDERS)
                 or (unit, destination) in view.deployable
                 or op in CRISIS_OPERATIONS and (sim.units.supply_crises.active(commanded)
                                                 or sim.settlements.crisis_for(unit))
@@ -83,6 +84,9 @@ class PlanExecution:
             elif op in FORT_ORDERS:
                 sim.units.planned_orders.append(UnitOrder(sim.turn, actor, unit, op, destination))
                 status = 'fortifying'
+            elif op in SETTLEMENT_ORDERS:
+                sim.units.planned_orders.append(UnitOrder(sim.turn, actor, unit, op, destination))
+                status = 'restoring'
             elif op == 'reinforce':
                 if (unit in sim.units.reinforcement_transfers
                         or args['troop'] not in sim.units.reinforcements.options(unit, actor)):
@@ -154,7 +158,7 @@ class PlanExecution:
                     applied = any(event['kind'] == 'siege_surrender' and event['unit'] == args['unit']
                                   and event['recipient'] == args['opponent'] for event in sim.current)
                     self.finish_stage(actor, plan, stage, 'done' if applied else 'failed')
-                if status == 'fortifying':
+                if status in ('fortifying', 'restoring'):
                     applied = any(event['kind'] == 'unit_order' and event['subject'] == args['unit']
                                   and event['action'] == stage['op'] and event['target'] == args['node']
                                   and event['applied'] for event in sim.current)

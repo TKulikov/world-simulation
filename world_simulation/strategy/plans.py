@@ -5,7 +5,7 @@ import json
 from typing import Protocol
 
 from world_simulation.core.model import integer, require
-from world_simulation.forces.records import FORT_ORDERS
+from world_simulation.forces.records import FORT_ORDERS, SETTLEMENT_ORDERS
 
 
 SCHEMA = 1
@@ -298,6 +298,12 @@ def parse_plan(proposal, context):
                   'нужен отряд с таким приказом в fort_orders')
             check(args['node'] == unit['node'] and args['node'] in data.get('fortifications', {}),
                   'mandate', arg + '.node', 'работы доступны только в текущем подконтрольном узле')
+        elif op in SETTLEMENT_ORDERS:
+            unit = data['units'][args['unit']]
+            check(op in unit.get('settlement_orders', ()), 'mandate', arg + '.unit',
+                  'нужен отряд с приказом restore_settlement в settlement_orders')
+            check(args['node'] == unit['node'] and args['node'] in data.get('settlements', {}),
+                  'mandate', arg + '.node', 'восстановление доступно только в текущем поселении')
         elif op in CONFLICT_OPERATIONS:
             unit = data['units'][args['unit']]
             targets = unit.get('conflict_targets', {})

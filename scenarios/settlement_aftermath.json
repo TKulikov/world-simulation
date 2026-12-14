@@ -1,0 +1,86 @@
+{
+  "version": 2,
+  "start": "0100-10-01",
+  "days_per_turn": 1,
+  "seed": 3,
+  "nodes": ["лагерь", "гавань", "перевал"],
+  "edges": {
+    "дорога на гавань": {"nodes": ["лагерь", "гавань"], "cost": 1},
+    "дорога на перевал": {"nodes": ["перевал", "гавань"], "cost": 1}
+  },
+  "routes": {
+    "тракт": {"edges": ["дорога на гавань", "дорога на перевал"], "authority": "совет"}
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "лагерь": {"label": "Лагерь", "source": "Учебная карта", "provenance": "hypothesis", "owner": "союз"},
+      "гавань": {"label": "Гавань", "source": "Учебная карта", "provenance": "hypothesis", "owner": "совет"},
+      "перевал": {"label": "Перевал", "source": "Учебная карта", "provenance": "hypothesis", "owner": "совет"}
+    },
+    "links": {
+      "дорога на гавань": {"nodes": ["лагерь", "гавань"], "source": "Учебная карта", "provenance": "hypothesis", "edge": "дорога на гавань"},
+      "дорога на перевал": {"nodes": ["перевал", "гавань"], "source": "Учебная карта", "provenance": "hypothesis", "edge": "дорога на перевал"}
+    }
+  },
+  "wallets": {"совет": 0, "союз": 0},
+  "stores": {
+    "амбар": {"owner": "совет", "node": "гавань", "grain": 12, "resource": "провизия"},
+    "привал": {"owner": "совет", "node": "перевал", "grain": 8, "resource": "провизия"}
+  },
+  "production_sites": {
+    "амбар": {"amount": 2, "starts": 5},
+    "привал": {"amount": 1, "starts": 5}
+  },
+  "offers": {},
+  "caravans": {},
+  "depots": {},
+  "actors": {
+    "совет": {"provenance": "example", "resources": {"крестьяне": 0}, "goals": [], "actions": []},
+    "союз": {"provenance": "example", "resources": {}, "goals": [], "actions": []}
+  },
+  "troop_types": {
+    "стражники": {"branch": "стража", "quality": 100, "recruit_from": "крестьяне"}
+  },
+  "formations": {
+    "гарнизон": {"owner": "совет", "node": "гавань", "control": 1, "troops": {"стражники": 10}, "scale": "ordinary", "provenance": "example"},
+    "рабочие": {"owner": "совет", "node": "гавань", "control": 1, "troops": {"стражники": 8}, "scale": "ordinary", "provenance": "example"},
+    "дозор": {"owner": "союз", "node": "лагерь", "control": 1, "troops": {"стражники": 10}, "scale": "ordinary", "provenance": "example"}
+  },
+  "units": {
+    "гарнизон": {"role": "стража", "profile": "обычный", "speed": 1, "reserve": 20, "capacity": 20, "routes": ["тракт"]},
+    "рабочие": {"role": "стража", "profile": "обычный", "speed": 1, "reserve": 20, "capacity": 20, "routes": ["тракт"]},
+    "дозор": {"role": "стража", "profile": "обычный", "speed": 1, "reserve": 20, "capacity": 20, "routes": ["тракт"]}
+  },
+  "settlements": {
+    "гавань": {
+      "store": "амбар", "population": 9, "people_per_unit": 4,
+      "morale": {
+        "initial": 100, "crisis_at": 50, "siege_loss": 10, "isolation_loss": 5,
+        "civilian_shortage_loss": 20, "garrison_shortage_loss": 10, "recovery": 10
+      },
+      "occupation": {"displaced": 3, "return_per_turn": 2},
+      "aftermath": {
+        "wounded_divisor": 2, "heal_per_turn": 2,
+        "refuge_nodes": ["перевал"], "refuge_per_turn": 2,
+        "ruin_per_battle": 2, "rebuild_cost": 1, "rebuild_amount": 2
+      }
+    },
+    "перевал": {
+      "store": "привал", "population": 4, "people_per_unit": 4,
+      "morale": {
+        "initial": 100, "crisis_at": 50, "siege_loss": 10, "isolation_loss": 5,
+        "civilian_shortage_loss": 20, "garrison_shortage_loss": 10, "recovery": 10
+      },
+      "aftermath": {
+        "wounded_divisor": 2, "heal_per_turn": 2,
+        "refuge_nodes": [], "refuge_per_turn": 0,
+        "ruin_per_battle": 2, "rebuild_cost": 1, "rebuild_amount": 2
+      }
+    }
+  },
+  "unit_orders": [
+    {"turn": 1, "authority": "союз", "unit": "дозор", "action": "attack", "target": "гавань", "opponent": "совет"},
+    {"turn": 3, "authority": "союз", "unit": "дозор", "action": "retreat", "target": "лагерь"}
+  ]
+}

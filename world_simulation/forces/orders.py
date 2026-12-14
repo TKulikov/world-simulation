@@ -5,7 +5,7 @@ from world_simulation.core.model import (
     COMBAT_SCALE, combat_points, combat_rating, combat_value, integer, require,
 )
 from world_simulation.forces.battles import Assault
-from world_simulation.forces.records import FORT_ORDERS, PARK_ORDERS, LocalMarch
+from world_simulation.forces.records import FORT_ORDERS, PARK_ORDERS, SETTLEMENT_ORDERS, LocalMarch
 
 if TYPE_CHECKING:
     from world_simulation.forces.formations import Units
@@ -31,12 +31,12 @@ class UnitCommands:
                     and owners[order.unit] == order.authority
                     and order.action in ('move', 'march', 'retreat', 'rest', 'stop', 'split', 'merge',
                                          'attack', 'defend', 'besiege', 'prepare_siege', 'surrender',
-                                         *FORT_ORDERS, 'reinforce', 'cancel_reinforcement', 'resupply',
-                                         'hold', *PARK_ORDERS),
+                                         *FORT_ORDERS, *SETTLEMENT_ORDERS, 'reinforce', 'cancel_reinforcement',
+                                         'resupply', 'hold', *PARK_ORDERS),
                     'Некорректный приказ формирования или нет полномочий')
             occurrence.add(key)
             if order.action in ('move', 'march', 'retreat', 'attack', 'defend', 'besiege', 'prepare_siege',
-                                'surrender', *FORT_ORDERS, *PARK_ORDERS):
+                                'surrender', *FORT_ORDERS, *SETTLEMENT_ORDERS, *PARK_ORDERS):
                 require(order.target in roster.simulation.nodes, 'Неизвестный узел назначения формирования')
             if order.action == 'build_fort':
                 require(order.target in roster.simulation.scenario.get('fortifications', {}),
@@ -163,6 +163,8 @@ class UnitCommands:
             if order.action == 'build_fort':
                 return fortifications.build(key, order, note)
             return fortifications.repair(key, order, note)
+        if order.action in SETTLEMENT_ORDERS:
+            return roster.simulation.settlements.restore_work(key, order, note)
         if order.action == 'reinforce':
             return roster.reinforcements.reinforce(key, order.target, note, order.troop)
         if order.action == 'resupply':
