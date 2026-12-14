@@ -271,3 +271,67 @@ class FormationsTest(unittest.TestCase):
         self.assertEqual(sim.units.forms['academy_watch'].combat, 2)
         self.assertEqual(sim.units.units['academy_watch'].missed_streak, 2)
         self.assertTrue(sim.balance_ok())
+
+    def test_occupied_node_blocks_peaceful_entry_without_fortifications(self):
+        data = scenario('node_battle')
+        data['formations']['east_reserve'] = {
+            **data['formations']['east_guard'], 'node': 'восточный лагерь'}
+        data['units']['east_reserve'] = dict(data['units']['east_guard'])
+        data['unit_orders'].append(
+            dict(turn=3, authority='east', unit='east_reserve', action='move', target='переправа'))
+        sim = Simulation(data)
+        sim.run(2)
+        self.assertEqual(sim.contacts.claims['переправа']['военный контроль'], 'west')
+        sim = Simulation.restore(sim.save())
+        sim.step()
+        order, = [row for row in sim.current if row['kind'] == 'unit_order']
+        self.assertFalse(order['applied'])
+        self.assertTrue(any(row['kind'] == 'unit_blocked' and row['subject'] == 'east_reserve'
+                            for row in sim.current))
+        self.assertEqual(sim.units.forms['east_reserve'].node, 'восточный лагерь')
+        self.assertEqual(Simulation.restore(sim.save()).save(), sim.save())
+        replay = Simulation(data)
+        replay.run(3)
+        self.assertEqual(sim.save(), replay.save())
+
+    def test_march_allows_peaceful_third_party_node_like_move(self):
+        data = scenario('fort_siege')
+        data['unit_orders'].append(
+            dict(turn=4, authority='garrison', unit='fort_guard', action='march', target='тракт'))
+        sim = Simulation(data)
+        for _ in range(4):
+            sim = Simulation.restore(sim.save())
+            sim.step()
+        self.assertEqual(sim.units.forms['fort_guard'].node, 'тракт')
+        self.assertFalse(sim.units.marches)
+        self.assertTrue(sim.balance_ok())
+        replay = Simulation(data)
+        replay.run(4)
+        self.assertEqual(sim.save(), replay.save())
+
+    def test_move_stops_in_transit_when_target_falls_under_occupation(self):
+        data = scenario('army_march')
+        data['seed'] = 0
+        data['unit_orders'] = [dict(turn=1, authority='west', unit='полк', action='move', target='развилка')]
+        data['edges']['лесная дорога']['cost'] = 9
+        data['formations']['east_scout'] = {
+            **data['formations']['охрана'], 'node': 'развилка',
+            'troops': {'профессионалы': 500}, 'branch_limits': {'пехота': 500}, 'combat': 5}
+        data['units']['east_scout'] = {**data['units']['охрана'], 'readiness': 5}
+        data['formations']['west_scout'] = {
+            **data['formations']['охрана'], 'owner': 'west', 'node': 'развилка',
+            'troops': {'профессионалы': 20}, 'branch_limits': {'пехота': 20}, 'combat': 0.2}
+        data['units']['west_scout'] = {**data['units']['охрана'], 'readiness': 0.2}
+        data['contacts'] = [dict(turn=2, node='развилка', objective='военный контроль', metric='combat',
+                                 sides={'east': ['east_scout'], 'west': ['west_scout']})]
+        sim = Simulation(data)
+        sim.run(2)
+        self.assertEqual(sim.contacts.claims['развилка']['военный контроль'], 'east')
+        self.assertEqual(sim.units.units['полк'].progress, 4)
+        sim = Simulation.restore(sim.save())
+        sim.step()
+        self.assertEqual(sim.units.forms['полк'].node, 'лагерь')
+        self.assertIsNone(sim.units.units['полк'].target)
+        self.assertTrue(any(row['kind'] == 'unit_blocked' and row['subject'] == 'полк'
+                            for row in sim.current))
+        self.assertTrue(sim.balance_ok())
