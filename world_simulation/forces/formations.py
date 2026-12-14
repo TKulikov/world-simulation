@@ -90,6 +90,36 @@ class Units:
             return True
         return self.fort_holder(node) not in (None, owner)
 
+    def known_opponents(self, key, node):
+        form = self.forms[key]
+        holder = self.node_holder(node)
+        opponents = {holder} if holder not in (None, form.owner) else set()
+        opponents.update(other.owner for other_key, other in self.forms.items()
+                         if other.owner != form.owner and other.scale == 'ordinary'
+                         and self.contacts.present(other_key, node))
+        return sorted(opponents)
+
+    def conflict_options(self, key, actor):
+        form, unit = self.forms[key], self.units[key]
+        if (unit.mobility != 'ground' or not unit.readiness
+                or self.simulation.allegiances.commander(key, form.owner) != actor):
+            return {}, None
+        edges = sorted({edge for route in unit.routes
+                        if self.route_allowed(route, form.owner, known=True)
+                        for edge in self.simulation.routes[route].edges
+                        if all(self.simulation.politics.allows_move(form.owner, node, unit)
+                               for node in self.simulation.edges[edge].nodes if node != form.node)})
+        candidates = {form.node}
+        for edge in edges:
+            left, right = self.simulation.edges[edge].nodes
+            candidates.add(right if left == form.node else left)
+        targets = {node: self.known_opponents(key, node)
+                   for node in sorted(candidates) if self.known_opponents(key, node)}
+        siege = self.sieges.active.get(key)
+        prepare = (siege.target if siege is not None and self.sieges.established.get(key) == siege
+                   and siege.prepared_turn is None and self.sieges.works_value(siege.target) else None)
+        return targets, prepare
+
     def validate_unit(self, unit):
         return (isinstance(unit.role, str) and bool(unit.role) and isinstance(unit.profile, str)
                 and bool(unit.profile) and integer(unit.speed) and integer(unit.capacity)

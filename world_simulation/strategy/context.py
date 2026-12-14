@@ -9,7 +9,9 @@ from world_simulation.forces.records import FORT_ORDERS
 from world_simulation.politics.accords import ACCORD_ACTIONS
 from world_simulation.politics.allegiances import POLITICAL_ACTIONS
 from world_simulation.politics.devastation import DEVASTATION_ACTIONS
-from world_simulation.strategy.plans import CRISIS_OPERATIONS, MAX_CONTEXT_BYTES, OPERATIONS, Context
+from world_simulation.strategy.plans import (
+    CONFLICT_OPERATIONS, CRISIS_OPERATIONS, MAX_CONTEXT_BYTES, OPERATIONS, Context,
+)
 
 if TYPE_CHECKING:
     from world_simulation.strategy.controller import Strategy
@@ -152,6 +154,13 @@ class ContextBuilder:
                 if sim.fortifications is not None and (options := sim.fortifications.options(key, actor)):
                     units[key]['fort_orders'] = options
                 units[key]['speed'] = sim.units.movement.speed(key)
+                if 'flight_destinations' not in units[key]:
+                    targets, prepare = sim.units.conflict_options(key, actor)
+                    if targets:
+                        units[key]['conflict_targets'] = targets
+                    if prepare is not None:
+                        units[key]['siege_orders'] = ['prepare_siege']
+                        units[key]['siege_target'] = prepare
                 transfer = sim.units.reinforcement_transfers.get(key)
                 if transfer:
                     units[key]['reinforcement'] = asdict(transfer)
@@ -337,10 +346,15 @@ class ContextBuilder:
                 operations['cancel_reinforcement'] = ('unit',)
             if any('field_issue_per_turn' in unit for unit in units.values()):
                 operations['resupply'] = ('unit', 'depot')
+            if any('conflict_targets' in unit for unit in units.values()):
+                operations.update({op: args for op, args in CONFLICT_OPERATIONS.items() if op != 'prepare_siege'})
+            if any('siege_orders' in unit for unit in units.values()):
+                operations['prepare_siege'] = CONFLICT_OPERATIONS['prepare_siege']
             history.update(('unit_march', 'unit_progress', 'unit_reinforced', 'unit_recruitment_blocked',
                             'unit_resupplied', 'unit_resupply_blocked',
                             'unit_reinforcement_dispatched', 'unit_reinforcement_delayed',
-                            'unit_reinforcement_cancelled'))
+                            'unit_reinforcement_cancelled',
+                            'siege_started', 'siege_prepared', 'siege_ended'))
         body = {
             'version': self.version, 'actor': actor, 'turn': sim.turn,
             'profile': {key: value for key, value in council.profiles[actor].items() if key != 'source'},

@@ -115,12 +115,12 @@ class Simulation:
             self.begin_turn()
         first_day = self.start + timedelta(days=self.days_per_turn * (self.turn - 1))
         last_day = first_day + timedelta(days=self.days_per_turn - 1)
+        if self.units is not None:
+            self.units.sieges.prepare(self.note)
         actor_orders = []
         if self.council is not None:
             self.council.note = self.note
             actor_orders = self.strategy.plan_turn()
-        if self.units is not None:
-            self.units.sieges.prepare(self.note)
         orders, caravan_orders = self.fleet.plan()
 
         budget = OrderBudget()

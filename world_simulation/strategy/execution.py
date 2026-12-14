@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 from world_simulation.actors.choices import Action, Choice, Station
 from world_simulation.forces.records import FORT_ORDERS, UnitOrder
-from world_simulation.strategy.plans import CRISIS_OPERATIONS
+from world_simulation.strategy.plans import CONFLICT_OPERATIONS, CRISIS_OPERATIONS
 
 if TYPE_CHECKING:
     from world_simulation.strategy.controller import Strategy
@@ -57,15 +57,23 @@ class PlanExecution:
             unit = args['unit']
             destination = args.get('node')
             commanded = strategy.briefing.commanded_units(actor).get(unit)
+            conflict = self._conflict_known(actor, unit, op, destination, args.get('opponent'))
             known = commanded is not None and (
                 op in ('stop', 'rest', 'march', 'reinforce', 'cancel_reinforcement', 'resupply', *FORT_ORDERS)
                 or (unit, destination) in view.deployable
                 or op in CRISIS_OPERATIONS and (sim.units.supply_crises.active(commanded)
                                                 or sim.settlements.crisis_for(unit))
-                or op == 'retreat' and sim.units.supply_crises.allows_withdrawal(unit, destination))
+                or op == 'retreat' and sim.units.supply_crises.allows_withdrawal(unit, destination)
+                or conflict)
             target = sim.units.forms[unit].node if known and op == 'surrender' else destination
             if not known or any(row.turn == sim.turn and row.unit == unit for row in sim.units.orders):
                 status = 'failed'
+            elif op in CONFLICT_OPERATIONS:
+                order = UnitOrder(sim.turn, actor, unit, op, destination, opponent=args.get('opponent'))
+                if not sim.units.issue(unit, order, sim.note):
+                    status = 'failed'
+                elif op == 'attack':
+                    status = 'assaulting'
             elif op == 'surrender' and target in sim.settlements.sites:
                 # К моменту решения боя осада или кризис могут закончиться.
                 condition = 'morale_crisis' if sim.settlements.crisis_for(unit) else 'supply_crisis'
@@ -99,6 +107,14 @@ class PlanExecution:
         sim.note('actor_stage', actor, 'Этап плана', stage=stage.id, operation=op, status=status,
                  **({'decision': strategy.plans[actor]['record']} if strategy.context_version >= 2 else {}))
         return status != 'failed'
+
+    def _conflict_known(self, actor, unit, op, destination, opponent):
+        if op not in CONFLICT_OPERATIONS or unit not in self.strategy.simulation.units.units:
+            return False
+        targets, prepare = self.strategy.simulation.units.conflict_options(unit, actor)
+        if op == 'prepare_siege':
+            return destination == prepare
+        return opponent in targets.get(destination, ())
 
     def finish(self):
         strategy = self.strategy
@@ -143,7 +159,7 @@ class PlanExecution:
                                   and event['action'] == stage['op'] and event['target'] == args['node']
                                   and event['applied'] for event in sim.current)
                     self.finish_stage(actor, plan, stage, 'done' if applied else 'failed')
-                if status != 'moving':
+                if status not in ('moving', 'assaulting'):
                     continue
                 if stage['op'] == 'action':
                     action = next(action for action in sim.council.actions[actor] if action.id == args['action'])
@@ -155,6 +171,8 @@ class PlanExecution:
                 if unit is not None and march is not None and march.path[-1] == destination:
                     continue
                 if unit is not None and unit.target == destination:
+                    continue
+                if status == 'assaulting' and key in sim.units.battles.assaults:
                     continue
                 arrived = unit is not None and unit.target is None and sim.units.forms[key].node == destination
                 self.finish_stage(actor, plan, stage, 'done' if arrived else 'failed')

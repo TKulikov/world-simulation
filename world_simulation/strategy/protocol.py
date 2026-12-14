@@ -43,6 +43,9 @@ resupply пополняет reserve после содержания. Выбер�
 build_fort и repair_fort требуют приказа из fort_orders и текущего узла отряда.
 В view.fortifications поле next задаёт стоимость и число смен. build_fort даёт одну смену,
 пока damage > 0 нужен ремонт. repair_fort восстанавливает до repair.amount прочности.
+attack и besiege требуют node и opponent из conflict_targets своего формирования.
+Этап attack завершается, когда отряд займёт узел или штурм прекратится.
+prepare_siege доступен при наличии siege_orders для siege_target.
 При morale_crisis или supply_crisis можно выбрать hold. Для surrender нужен единственный
 opponent из besiegers. В settlements поле unserved означает число жителей без припасов.
 survey: link из view.links; сейчас unit у конца связи и target=null.

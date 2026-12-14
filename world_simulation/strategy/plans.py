@@ -30,6 +30,11 @@ OPERATIONS = {
     'grant': ('request',), 'decline': ('request',), 'wait': (),
 }
 CRISIS_OPERATIONS = {'hold': ('unit',), 'surrender': ('unit', 'opponent')}
+CONFLICT_OPERATIONS = {
+    'attack': ('unit', 'node', 'opponent'),
+    'besiege': ('unit', 'node', 'opponent'),
+    'prepare_siege': ('unit', 'node'),
+}
 
 
 def decision_template(actor, turn, snapshot):
@@ -293,6 +298,19 @@ def parse_plan(proposal, context):
                   'нужен отряд с таким приказом в fort_orders')
             check(args['node'] == unit['node'] and args['node'] in data.get('fortifications', {}),
                   'mandate', arg + '.node', 'работы доступны только в текущем подконтрольном узле')
+        elif op in CONFLICT_OPERATIONS:
+            unit = data['units'][args['unit']]
+            targets = unit.get('conflict_targets', {})
+            if op == 'prepare_siege':
+                check(op in unit.get('siege_orders', ()), 'mandate', arg + '.unit',
+                      'нужен закреплённый подход осады с неподготовленными работами')
+                check(args['node'] == unit.get('siege_target'), 'mandate', arg + '.node',
+                      'подготовка доступна только для текущей цели осады')
+            else:
+                check(args['node'] in targets, 'mandate', arg + '.node',
+                      'узел должен быть текущим или соседним на известном маршруте с известным противником')
+                identifier(args['opponent'], targets[args['node']], arg + '.opponent',
+                           'нужна известная сторона, удерживающая или защищающая узел', 'mandate')
         elif 'node' in args:
             unit = data['units'][args['unit']]
             check(args['node'] in unit.get('flight_destinations', {})
