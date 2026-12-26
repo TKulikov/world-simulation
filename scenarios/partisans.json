@@ -2,58 +2,277 @@
   "version": 2,
   "start": "0021-09-01",
   "seed": 7,
-  "nodes": ["лесной посёлок", "переправа", "речной пост"],
+  "nodes": [
+    "лесной посёлок",
+    "переправа",
+    "речной пост"
+  ],
   "edges": {
-    "лесная дорога": {"nodes": ["лесной посёлок", "переправа"]},
-    "прибрежная дорога": {"nodes": ["переправа", "речной пост"]}
+    "лесная дорога": {
+      "nodes": [
+        "лесной посёлок",
+        "переправа"
+      ]
+    },
+    "прибрежная дорога": {
+      "nodes": [
+        "переправа",
+        "речной пост"
+      ]
+    }
   },
   "routes": {
-    "тракт": {"edges": ["лесная дорога", "прибрежная дорога"], "authority": "garrison"}
+    "тракт": {
+      "edges": [
+        "лесная дорога",
+        "прибрежная дорога"
+      ],
+      "authority": "garrison"
+    }
   },
-  "wallets": {"community": 0, "garrison": 0},
+  "wallets": {
+    "community": 0,
+    "garrison": 0
+  },
   "stores": {
-    "общинный склад": {"owner": "community", "node": "лесной посёлок", "resource": "equipment", "grain": 4}
+    "общинный склад": {
+      "owner": "community",
+      "node": "лесной посёлок",
+      "resource": "equipment",
+      "grain": 4
+    }
   },
   "offers": {},
   "caravans": {},
   "depots": {
-    "припасы общины": {"owner": "community", "node": "лесной посёлок", "profile": "местный отряд", "stock": 3}
+    "припасы общины": {
+      "owner": "community",
+      "node": "лесной посёлок",
+      "profile": "местный отряд",
+      "stock": 3
+    }
   },
   "actors": {
     "community": {
       "provenance": "example",
-      "resources": {"volunteers": 3},
-      "retain": {"volunteers": 1},
+      "resources": {
+        "volunteers": 3
+      },
+      "retain": {
+        "volunteers": 1
+      },
       "goals": [],
       "actions": []
     },
-    "garrison": {"provenance": "example", "resources": {}, "goals": [], "actions": []}
+    "garrison": {
+      "provenance": "example",
+      "resources": {},
+      "goals": [],
+      "actions": []
+    }
   },
   "troop_types": {
-    "дозорные": {"branch": "пехота", "quality": 100},
-    "новобранцы": {"branch": "пехота", "quality": 50, "exposure": 2, "recruit_from": "volunteers"}
+    "дозорные": {
+      "branch": "пехота",
+      "quality": 100
+    },
+    "новобранцы": {
+      "branch": "пехота",
+      "quality": 50,
+      "exposure": 2,
+      "recruit_from": "volunteers"
+    }
   },
   "formations": {
-    "partisans": {"owner": "community", "node": "лесной посёлок", "control": 1, "troops": {"дозорные": 10}, "branch_limits": {"пехота": 16}, "scale": "ordinary", "provenance": "example"},
-    "river_guard": {"owner": "garrison", "node": "речной пост", "control": 2, "troops": {"дозорные": 20}, "scale": "ordinary", "provenance": "example"}
+    "partisans": {
+      "owner": "community",
+      "node": "лесной посёлок",
+      "control": 1,
+      "troops": {
+        "дозорные": 10
+      },
+      "branch_limits": {
+        "пехота": 16
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "river_guard": {
+      "owner": "garrison",
+      "node": "речной пост",
+      "control": 2,
+      "troops": {
+        "дозорные": 20
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "лесные партизаны": {
+      "owner": "community",
+      "node": "переправа",
+      "control": 1,
+      "troops": {
+        "дозорные": 10
+      },
+      "branch_limits": {
+        "пехота": 10
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    }
   },
   "units": {
-    "partisans": {"role": "партизанский отряд", "profile": "местный отряд", "speed": 1, "reserve": 2, "capacity": 2, "readiness": 1, "routes": ["тракт"]},
-    "river_guard": {"role": "гарнизон", "profile": "гарнизон", "speed": 1, "reserve": 5, "capacity": 5, "readiness": 2, "routes": ["тракт"]}
+    "partisans": {
+      "role": "партизанский отряд",
+      "profile": "местный отряд",
+      "speed": 1,
+      "reserve": 2,
+      "capacity": 2,
+      "readiness": 1,
+      "routes": [
+        "тракт"
+      ]
+    },
+    "river_guard": {
+      "role": "гарнизон",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 5,
+      "capacity": 5,
+      "readiness": 2,
+      "routes": [
+        "тракт"
+      ]
+    },
+    "лесные партизаны": {
+      "role": "партизанский отряд",
+      "profile": "местный отряд",
+      "speed": 1,
+      "reserve": 2,
+      "capacity": 4,
+      "readiness": 1,
+      "upkeep": 1,
+      "routes": [
+        "тракт"
+      ]
+    }
   },
   "reinforcement_sites": {
     "лесной посёлок": {
       "troops": {
-        "новобранцы": {"actor": "community", "store": "общинный склад", "cost": 1, "amount": 2}
+        "новобранцы": {
+          "actor": "community",
+          "store": "общинный склад",
+          "cost": 1,
+          "amount": 2
+        }
       }
     }
   },
   "unit_orders": [
-    {"turn": 1, "authority": "community", "unit": "partisans", "action": "reinforce", "target": "лесной посёлок", "troop": "новобранцы"},
-    {"turn": 2, "authority": "community", "unit": "partisans", "action": "reinforce", "target": "лесной посёлок", "troop": "новобранцы"},
-    {"turn": 3, "authority": "community", "unit": "partisans", "action": "rest"},
-    {"turn": 4, "authority": "community", "unit": "partisans", "action": "move", "target": "переправа"},
-    {"turn": 4, "authority": "garrison", "unit": "river_guard", "action": "attack", "target": "переправа", "opponent": "community"},
-    {"turn": 5, "authority": "community", "unit": "partisans", "action": "retreat", "target": "лесной посёлок"}
-  ]
+    {
+      "turn": 1,
+      "authority": "community",
+      "unit": "partisans",
+      "action": "reinforce",
+      "target": "лесной посёлок",
+      "troop": "новобранцы"
+    },
+    {
+      "turn": 2,
+      "authority": "community",
+      "unit": "partisans",
+      "action": "reinforce",
+      "target": "лесной посёлок",
+      "troop": "новобранцы"
+    },
+    {
+      "turn": 3,
+      "authority": "community",
+      "unit": "partisans",
+      "action": "rest"
+    },
+    {
+      "turn": 4,
+      "authority": "community",
+      "unit": "partisans",
+      "action": "move",
+      "target": "переправа"
+    },
+    {
+      "turn": 4,
+      "authority": "garrison",
+      "unit": "river_guard",
+      "action": "attack",
+      "target": "переправа",
+      "opponent": "community"
+    },
+    {
+      "turn": 5,
+      "authority": "community",
+      "unit": "partisans",
+      "action": "retreat",
+      "target": "лесной посёлок"
+    }
+  ],
+  "map": {
+    "scale": "regional",
+    "places": {
+      "лесной посёлок": {
+        "label": "Лесной посёлок",
+        "source": "т",
+        "provenance": "hypothesis",
+        "owner": "community"
+      },
+      "переправа": {
+        "label": "Переправа",
+        "source": "т",
+        "provenance": "hypothesis",
+        "owner": "community"
+      },
+      "речной пост": {
+        "label": "Речной пост",
+        "source": "т",
+        "provenance": "hypothesis",
+        "owner": "garrison"
+      }
+    },
+    "links": {
+      "лесная дорога": {
+        "nodes": [
+          "лесной посёлок",
+          "переправа"
+        ],
+        "source": "т",
+        "provenance": "hypothesis",
+        "edge": "лесная дорога"
+      },
+      "прибрежная дорога": {
+        "nodes": [
+          "переправа",
+          "речной пост"
+        ],
+        "source": "т",
+        "provenance": "hypothesis",
+        "edge": "прибрежная дорога"
+      }
+    }
+  },
+  "irregular": {
+    "support_step": 10,
+    "units": {
+      "partisans": {
+        "concealment": 20,
+        "support": 50,
+        "hide_after": 2,
+        "hidden": true
+      },
+      "лесные партизаны": {
+        "concealment": 90,
+        "support": 60,
+        "hide_after": 2,
+        "hidden": true
+      }
+    }
+  }
 }
