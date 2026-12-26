@@ -197,7 +197,8 @@ class Reinforcements:
                            'reserve': 'Нет доступных людей нужной подготовки',
                            'stock': 'Недостаточно снаряжения для набора',
                            'population': 'Свободное население поселения не позволяет набор',
-                           'money': 'Казна не покрывает оплату мобилизации'}
+                           'money': 'Казна не покрывает оплату мобилизации',
+                           'war_support': 'Поддержка войны в регионе набора слишком низка'}
                 note('unit_recruitment_blocked', key, reasons[reason],
                      node=node, troop=kind, branch=branch, reason=reason)
                 return False
@@ -231,13 +232,20 @@ class Reinforcements:
             net = council.net_production
             net[terms.resource] = net.get(terms.resource, 0) - people
             recruitment = {'recruitment': {'actor': terms.actor, 'resource': terms.resource, 'spent': people}}
+        care = getattr(sim, 'care', None)
+        service = getattr(sim, 'service', None)
+        limited_n = care.take_limited(added, people) if care is not None and care.outcomes is not None else 0
+        veteran_n = service.on_reinforce(key, added, people, node, note) if service is not None else 0
         after = roster.troops.with_counts(form, counts, branch_limits=limits)
         roster.set_composition(key, after)
         note('unit_reinforced', key, 'Формирование получило пополнение', node=node,
              store=site.store, resource=store.resource, spent=cost,
              troop=added, people=sum(counts.values()) - sum(form.troops.values()),
              headcount=sum(counts.values()), gained=combat_value(combat_points(after.combat) - current),
-             combat=after.combat, readiness=unit.readiness, **recruitment)
+             combat=after.combat, readiness=unit.readiness,
+             **({'limited': limited_n} if care is not None and care.outcomes is not None else {}),
+             **({'veteran_people': veteran_n} if service is not None else {}),
+             **recruitment)
         return True
 
     def cancel(self, key, note, reason):

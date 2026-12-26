@@ -67,7 +67,9 @@ class Battles:
 
     def ready(self, key):
         unit = self.units.units[key]
-        return unit.readiness > 0 and unit.mobility == 'ground' and key not in self.units.retreats.active
+        service = self.units.simulation.service
+        return (unit.readiness > 0 and unit.mobility == 'ground' and key not in self.units.retreats.active
+                and (service is None or service.field_ready(key)))
 
     def position_bonus(self, node, defender, military_holder, defenders):
         sim = self.units.simulation
@@ -98,9 +100,10 @@ class Battles:
         return combat_points(regional_map['places'][node].get('flank_bonus', 0))
 
     def live_claimants(self, node):
+        morale = self.units.simulation.morale
         claimants = {}
         for key, assault in sorted(self.assaults.items()):
-            if (assault.target == node and self.ready(key)
+            if (assault.target == node and self.ready(key) and (morale is None or morale.can_assault(key))
                     and not self.interruption(key, assault)):
                 owner = self.units.forms[key].owner
                 claimants.setdefault(owner, []).append(key)
@@ -182,6 +185,8 @@ class Battles:
     def step(self, turn, arrivals, occupied, note):
         by_node = {}
         for key in sorted(arrivals):
+            if key not in self.assaults:
+                continue
             assault = self.assaults[key]
             if not self.ready(key):
                 self.cancel(key)
@@ -243,7 +248,8 @@ class Battles:
                 continue
             defenders = [key for key in present if self.units.units[key].target is None
                          and key not in self.units.retreats.active
-                         and self.units.units[key].readiness > 0]
+                         and self.units.units[key].readiness > 0
+                         and (self.units.simulation.morale is None or self.units.simulation.morale.can_stand(key))]
             participants = attackers + defenders
             if occupied.intersection(participants):
                 note('battle_pending', node, 'Формирование уже участвовало в столкновении')
@@ -256,6 +262,13 @@ class Battles:
                            for key, value in engaged.items()}
             if sim_gear := self.units.simulation.gear:
                 engaged = {key: sim_gear.effective_points(key, value) for key, value in engaged.items()}
+            sim_care = self.units.simulation.care
+            if sim_care is not None and sim_care.outcomes is not None:
+                engaged = {key: sim_care.assault_points(key, value, key in attackers)
+                           for key, value in engaged.items()}
+            sim_service = self.units.simulation.service
+            if sim_service is not None:
+                engaged = {key: sim_service.quality_points(key, value) for key, value in engaged.items()}
             strength = {side: sum(engaged[key] for key in keys) for side, keys in sides.items()}
             position, fort_record = self.position_bonus(node, opponent, holder, defenders)
             reduction = min(position, max(self.assaults[key].position_reduction for key in attackers))
@@ -367,7 +380,8 @@ class Battles:
             owner = form.owner
             if (key not in units.units or owner == opponent or owner in attack_owners
                     or units.units[key].target is not None or key in units.retreats.active
-                    or units.units[key].readiness <= 0 or not units.contacts.present(key, node)):
+                    or units.units[key].readiness <= 0 or not units.contacts.present(key, node)
+                    or units.simulation.morale is not None and not units.simulation.morale.can_stand(key)):
                 continue
             if ('defense' in accords.cooperation_between(opponent, owner)
                     and not wars.hostile(owner, opponent)
@@ -387,7 +401,8 @@ class Battles:
         base_defenders = sorted(key for key, form in units.forms.items()
                                 if form.owner == opponent and contacts.present(key, node)
                                 and key in units.units and units.units[key].target is None
-                                and key not in units.retreats.active and units.units[key].readiness > 0)
+                                and key not in units.retreats.active and units.units[key].readiness > 0
+                                and (units.simulation.morale is None or units.simulation.morale.can_stand(key)))
         extra = self.allied_defender_groups(node, set(attack_owners), opponent)
         def_groups = {opponent: base_defenders, **extra}
         def_owners = sorted(def_groups)
@@ -420,6 +435,13 @@ class Battles:
             engaged = {key: units.fatigue.effective_points(key, value) for key, value in engaged.items()}
         if sim_gear := units.simulation.gear:
             engaged = {key: sim_gear.effective_points(key, value) for key, value in engaged.items()}
+        sim_care = units.simulation.care
+        if sim_care is not None and sim_care.outcomes is not None:
+            engaged = {key: sim_care.assault_points(key, value, key in all_attack)
+                       for key, value in engaged.items()}
+        if units.simulation.service is not None:
+            engaged = {key: units.simulation.service.quality_points(key, value)
+                       for key, value in engaged.items()}
         owner_strength = {owner: sum(engaged[key] for key in keys) for owner, keys in sides.items()}
         atk_strength = sum(owner_strength[owner] for owner in attack_owners)
         def_strength = sum(owner_strength[owner] for owner in def_owners)

@@ -20,15 +20,20 @@ from world_simulation.forces.fortifications import Fortifications
 from world_simulation.forces.pockets import Pockets
 from world_simulation.forces.capacity import RoadCapacity
 from world_simulation.forces.mobilization import Mobilization
+from world_simulation.forces.morale import Morale
+from world_simulation.forces.service import Service
 from world_simulation.forces.seasons import Seasons
 from world_simulation.forces.naval import Naval
 from world_simulation.forces.irregular import Irregular
 from world_simulation.politics.occupation import OccupationPolicy
 from world_simulation.politics.war_cost import WarCost
+from world_simulation.politics.war_support import WarSupport
 from world_simulation.politics.obligations import Obligations
 from world_simulation.forces.gear import Gear
 from world_simulation.forces.convoy import Convoys
 from world_simulation.forces.care import WoundedCare
+from world_simulation.forces.disabled import DisabledPool
+from world_simulation.forces.disease import Disease
 from world_simulation.forces.recon import Recon
 from world_simulation.forces.siege_parks import SiegeParks
 from world_simulation.politics.allegiances import Allegiances
@@ -81,7 +86,7 @@ class ScenarioLoader:
                     'rations_per_supply', 'settlements', 'wars', 'war_events', 'reconnaissance',
                     'group_orders', 'field_battle', 'fatigue', 'road_capacity', 'gear', 'convoys',
                     'wounded', 'mobilization', 'occupation_policy', 'war_cost',
-                    'seasons', 'naval', 'irregular'}
+                    'seasons', 'naval', 'irregular', 'morale', 'disease', 'service', 'war_support'}
         require(isinstance(scenario, dict), 'Сценарий должен быть объектом JSON')
         require(required <= scenario.keys(), f'В сценарии отсутствуют поля: {sorted(required - scenario.keys())}')
         require(scenario.keys() <= required | optional,
@@ -174,6 +179,17 @@ class ScenarioLoader:
         sim.units = Units(scenario, sim) if 'units' in scenario else None
         sim.gear = (Gear(sim, scenario['gear']) if 'gear' in scenario else None)
         sim.convoys = (Convoys(sim, scenario['convoys']) if 'convoys' in scenario else None)
+        care_outcomes = ('wounded' in scenario and isinstance(scenario['wounded'], dict)
+                         and 'outcomes' in scenario['wounded'])
+        need_disabled = care_outcomes or 'disease' in scenario
+        require(not need_disabled or sim.council is not None,
+                'wounded.outcomes и disease требуют акторов council для ресурса набора')
+        work_factor = 0.5
+        if care_outcomes and 'disabled_work_factor' in scenario['wounded']['outcomes']:
+            work_factor = scenario['wounded']['outcomes']['disabled_work_factor']
+        elif 'disease' in scenario and 'disabled_work_factor' in scenario['disease']:
+            work_factor = scenario['disease']['disabled_work_factor']
+        sim.disabled_pool = DisabledPool(sim, work_factor) if need_disabled else None
         sim.care = (WoundedCare(sim, scenario['wounded']) if 'wounded' in scenario else None)
         sim.capacity = (RoadCapacity(sim, scenario['road_capacity'])
                         if 'road_capacity' in scenario else None)
@@ -187,15 +203,20 @@ class ScenarioLoader:
         require(sim.units is not None or 'rations_per_supply' not in scenario,
                 'rations_per_supply требует формирований')
         sim.allegiances = Allegiances(sim, scenario)
+        sim.morale = Morale(sim, scenario['morale']) if 'morale' in scenario else None
+        sim.service = Service(sim, scenario['service']) if 'service' in scenario else None
         sim.mobilization = (Mobilization(sim, scenario['mobilization'])
                             if 'mobilization' in scenario else None)
         sim.occupation_policy = (OccupationPolicy(sim, scenario['occupation_policy'])
                                  if 'occupation_policy' in scenario else None)
         sim.war_cost = WarCost(sim, scenario['war_cost']) if 'war_cost' in scenario else None
+        sim.war_support = (WarSupport(sim, scenario['war_support'])
+                           if 'war_support' in scenario else None)
         has_obligations = any(getattr(term, field) for term in sim.allegiances.accords.terms.values()
                               for field in ('withdraw', 'control', 'exchange', 'payments'))
         sim.obligations = Obligations(sim) if has_obligations else None
         sim.seasons = Seasons(sim, scenario['seasons']) if 'seasons' in scenario else None
+        sim.disease = (Disease(sim, scenario['disease']) if 'disease' in scenario else None)
         sim.naval = Naval(sim, scenario['naval']) if 'naval' in scenario else None
         if sim.units is not None:
             require(sim.naval is not None or all(u.mobility != 'naval' for u in sim.units.units.values()),

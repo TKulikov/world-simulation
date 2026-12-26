@@ -81,6 +81,9 @@ class Units:
         unit.readiness = min(unit.readiness, form.combat)
         if unit.profile in self.supply.rations_per_supply:
             unit.upkeep = self.supply.upkeep(unit.profile, form.troops)
+        care = getattr(self.simulation, 'care', None)
+        if care is not None:
+            care.on_composition(key, form)
 
     def node_holder(self, node):
         return self.contacts.node_holder(node)
@@ -138,7 +141,8 @@ class Units:
 
     def conflict_options(self, key, actor):
         form, unit = self.forms[key], self.units[key]
-        if (not self.battles.ready(key)
+        if ((self.simulation.morale is not None and not self.simulation.morale.can_assault(key))
+                or not self.battles.ready(key)
                 or self.simulation.allegiances.commander(key, form.owner) != actor):
             return {}, None
         edges = sorted({edge for route in unit.routes
@@ -215,6 +219,8 @@ class Units:
         self.coordination.run(turn, note, arrivals, ordered_now)
         self.retreats.start(note)
         self.movement.resume_marches(turn, rested, note)
+        if self.simulation.morale is not None:
+            self.simulation.morale.prepare_battles(note)
         arrivals = self.movement.advance_assaults(turn, note)
         occupied = self.movement.resolve_crossings(turn, note)
         blocked = self.movement.blocked_moves()
@@ -261,6 +267,8 @@ class Units:
                 if key in self.units:
                     self.fatigue.apply(key, 'battle', self.fatigue.cfg['battle_loss'], note)
             self.fatigue.review_draws(mark, note)
+        if self.simulation.morale is not None:
+            self.simulation.morale.review_draws(mark, note)
         if self.field_battle is not None:
             self.field_battle.prune()
         self.contacts.node_meetings(turn, occupied, note)

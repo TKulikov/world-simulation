@@ -1,0 +1,748 @@
+{
+  "version": 2,
+  "start": "0100-01-01",
+  "seed": 17,
+  "days_per_turn": 3,
+  "nodes": [
+    "тыл",
+    "лагерь",
+    "брод",
+    "даль"
+  ],
+  "edges": {
+    "путь в лагерь": {
+      "nodes": [
+        "тыл",
+        "лагерь"
+      ],
+      "cost": 1
+    },
+    "лагерная дорога": {
+      "nodes": [
+        "лагерь",
+        "брод"
+      ],
+      "cost": 1
+    },
+    "тыловой обход": {
+      "nodes": [
+        "тыл",
+        "брод"
+      ],
+      "cost": 2
+    },
+    "восточный тракт": {
+      "nodes": [
+        "брод",
+        "даль"
+      ],
+      "cost": 1
+    }
+  },
+  "routes": {
+    "речной тракт": {
+      "edges": [
+        "путь в лагерь",
+        "лагерная дорога",
+        "тыловой обход",
+        "восточный тракт"
+      ],
+      "authority": "west"
+    }
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "тыл": {
+        "label": "Тыловой узел",
+        "source": "учебный мир",
+        "provenance": "hypothesis",
+        "owner": "west"
+      },
+      "лагерь": {
+        "label": "Полевая стоянка",
+        "source": "учебный мир",
+        "provenance": "hypothesis",
+        "owner": "west"
+      },
+      "брод": {
+        "label": "Переправа",
+        "source": "учебный мир",
+        "provenance": "hypothesis",
+        "owner": "east"
+      },
+      "даль": {
+        "label": "Восточный тыл",
+        "source": "учебный мир",
+        "provenance": "hypothesis",
+        "owner": "east"
+      }
+    },
+    "links": {
+      "путь в лагерь": {
+        "nodes": [
+          "тыл",
+          "лагерь"
+        ],
+        "source": "учебный мир",
+        "provenance": "hypothesis",
+        "edge": "путь в лагерь"
+      },
+      "лагерная дорога": {
+        "nodes": [
+          "лагерь",
+          "брод"
+        ],
+        "source": "учебный мир",
+        "provenance": "hypothesis",
+        "edge": "лагерная дорога"
+      },
+      "тыловой обход": {
+        "nodes": [
+          "тыл",
+          "брод"
+        ],
+        "source": "учебный мир",
+        "provenance": "hypothesis",
+        "edge": "тыловой обход"
+      },
+      "восточный тракт": {
+        "nodes": [
+          "брод",
+          "даль"
+        ],
+        "source": "учебный мир",
+        "provenance": "hypothesis",
+        "edge": "восточный тракт"
+      }
+    }
+  },
+  "wallets": {
+    "west": 60,
+    "east": 60,
+    "village": 0
+  },
+  "actors": {
+    "west": {
+      "provenance": "example",
+      "resources": {
+        "люди": 50
+      },
+      "goals": [],
+      "actions": []
+    },
+    "east": {
+      "provenance": "example",
+      "resources": {
+        "люди": 50
+      },
+      "goals": [],
+      "actions": []
+    },
+    "village": {
+      "provenance": "example",
+      "resources": {
+        "люди": 300
+      },
+      "goals": [],
+      "actions": []
+    }
+  },
+  "troop_types": {
+    "копейщики": {
+      "branch": "пехота",
+      "quality": 100,
+      "speed": 1,
+      "recruit_from": "люди",
+      "rations": 1,
+      "training_turns": 0
+    }
+  },
+  "formations": {
+    "щит": {
+      "owner": "west",
+      "node": "лагерь",
+      "control": 2,
+      "scale": "ordinary",
+      "provenance": "example",
+      "troops": {
+        "копейщики": 40
+      },
+      "branch_limits": {
+        "пехота": 120
+      }
+    },
+    "резерв": {
+      "owner": "west",
+      "node": "тыл",
+      "control": 2,
+      "scale": "ordinary",
+      "provenance": "example",
+      "troops": {
+        "копейщики": 30
+      },
+      "branch_limits": {
+        "пехота": 120
+      }
+    },
+    "гвардия": {
+      "owner": "west",
+      "node": "тыл",
+      "control": 2,
+      "scale": "ordinary",
+      "provenance": "example",
+      "troops": {
+        "копейщики": 30
+      },
+      "branch_limits": {
+        "пехота": 120
+      }
+    },
+    "гарнизон": {
+      "owner": "east",
+      "node": "брод",
+      "control": 2,
+      "scale": "ordinary",
+      "provenance": "example",
+      "troops": {
+        "копейщики": 40
+      },
+      "branch_limits": {
+        "пехота": 120
+      }
+    },
+    "колонна": {
+      "owner": "east",
+      "node": "даль",
+      "control": 2,
+      "scale": "ordinary",
+      "provenance": "example",
+      "troops": {
+        "копейщики": 30
+      },
+      "branch_limits": {
+        "пехота": 120
+      }
+    }
+  },
+  "units": {
+    "щит": {
+      "role": "пехота",
+      "profile": "пехота",
+      "speed": 1,
+      "reserve": 24,
+      "capacity": 40,
+      "readiness": 4,
+      "upkeep": 2,
+      "routes": [
+        "речной тракт"
+      ]
+    },
+    "резерв": {
+      "role": "пехота",
+      "profile": "пехота",
+      "speed": 1,
+      "reserve": 24,
+      "capacity": 40,
+      "readiness": 3,
+      "upkeep": 2,
+      "routes": [
+        "речной тракт"
+      ]
+    },
+    "гвардия": {
+      "role": "пехота",
+      "profile": "пехота",
+      "speed": 1,
+      "reserve": 24,
+      "capacity": 40,
+      "readiness": 3,
+      "upkeep": 2,
+      "routes": [
+        "речной тракт"
+      ]
+    },
+    "гарнизон": {
+      "role": "пехота",
+      "profile": "пехота",
+      "speed": 1,
+      "reserve": 24,
+      "capacity": 40,
+      "readiness": 4,
+      "upkeep": 2,
+      "routes": [
+        "речной тракт"
+      ]
+    },
+    "колонна": {
+      "role": "пехота",
+      "profile": "пехота",
+      "speed": 1,
+      "reserve": 24,
+      "capacity": 40,
+      "readiness": 3,
+      "upkeep": 2,
+      "routes": [
+        "речной тракт"
+      ]
+    }
+  },
+  "unit_orders": [
+    {
+      "turn": 1,
+      "authority": "west",
+      "unit": "щит",
+      "action": "attack",
+      "target": "брод",
+      "opponent": "east",
+      "committed": false
+    },
+    {
+      "turn": 1,
+      "authority": "east",
+      "unit": "гарнизон",
+      "action": "defend",
+      "target": "брод"
+    },
+    {
+      "turn": 2,
+      "authority": "west",
+      "unit": "щит",
+      "action": "attack",
+      "target": "брод",
+      "opponent": "east",
+      "committed": false
+    },
+    {
+      "turn": 2,
+      "authority": "east",
+      "unit": "гарнизон",
+      "action": "defend",
+      "target": "брод"
+    },
+    {
+      "turn": 3,
+      "authority": "west",
+      "unit": "щит",
+      "action": "attack",
+      "target": "брод",
+      "opponent": "east",
+      "committed": false
+    },
+    {
+      "turn": 3,
+      "authority": "east",
+      "unit": "гарнизон",
+      "action": "defend",
+      "target": "брод"
+    },
+    {
+      "turn": 4,
+      "authority": "west",
+      "unit": "щит",
+      "action": "attack",
+      "target": "брод",
+      "opponent": "east",
+      "committed": false
+    },
+    {
+      "turn": 4,
+      "authority": "east",
+      "unit": "гарнизон",
+      "action": "defend",
+      "target": "брод"
+    },
+    {
+      "turn": 5,
+      "authority": "west",
+      "unit": "щит",
+      "action": "attack",
+      "target": "брод",
+      "opponent": "east",
+      "committed": false
+    },
+    {
+      "turn": 5,
+      "authority": "east",
+      "unit": "гарнизон",
+      "action": "defend",
+      "target": "брод"
+    },
+    {
+      "turn": 6,
+      "authority": "west",
+      "unit": "щит",
+      "action": "attack",
+      "target": "брод",
+      "opponent": "east",
+      "committed": false
+    },
+    {
+      "turn": 6,
+      "authority": "east",
+      "unit": "гарнизон",
+      "action": "defend",
+      "target": "брод"
+    },
+    {
+      "turn": 7,
+      "authority": "west",
+      "unit": "щит",
+      "action": "attack",
+      "target": "брод",
+      "opponent": "east",
+      "committed": false
+    },
+    {
+      "turn": 7,
+      "authority": "east",
+      "unit": "гарнизон",
+      "action": "defend",
+      "target": "брод"
+    },
+    {
+      "turn": 8,
+      "authority": "west",
+      "unit": "щит",
+      "action": "attack",
+      "target": "брод",
+      "opponent": "east",
+      "committed": false
+    },
+    {
+      "turn": 8,
+      "authority": "east",
+      "unit": "гарнизон",
+      "action": "defend",
+      "target": "брод"
+    },
+    {
+      "turn": 9,
+      "authority": "west",
+      "unit": "щит",
+      "action": "attack",
+      "target": "брод",
+      "opponent": "east",
+      "committed": false
+    },
+    {
+      "turn": 9,
+      "authority": "east",
+      "unit": "гарнизон",
+      "action": "defend",
+      "target": "брод"
+    },
+    {
+      "turn": 10,
+      "authority": "west",
+      "unit": "щит",
+      "action": "attack",
+      "target": "брод",
+      "opponent": "east",
+      "committed": false
+    },
+    {
+      "turn": 10,
+      "authority": "east",
+      "unit": "гарнизон",
+      "action": "defend",
+      "target": "брод"
+    },
+    {
+      "turn": 4,
+      "authority": "west",
+      "unit": "резерв",
+      "action": "reinforce",
+      "target": "тыл",
+      "troop": "копейщики"
+    },
+    {
+      "turn": 6,
+      "authority": "west",
+      "unit": "резерв",
+      "action": "split",
+      "target": "отряд ветеранов",
+      "share": {
+        "control": 1,
+        "readiness": 1,
+        "reserve": 2,
+        "capacity": 5,
+        "upkeep": 1,
+        "troops": {
+          "копейщики": 10
+        }
+      }
+    },
+    {
+      "turn": 10,
+      "authority": "west",
+      "unit": "гвардия",
+      "action": "demobilize"
+    },
+    {
+      "turn": 11,
+      "authority": "west",
+      "unit": "отряд ветеранов",
+      "action": "cadre",
+      "target": "тыл"
+    }
+  ],
+  "stores": {
+    "тыловой амбар": {
+      "owner": "west",
+      "node": "тыл",
+      "resource": "grain",
+      "grain": 80,
+      "minimum": 2,
+      "issue_per_turn": 4
+    },
+    "лагерный амбар": {
+      "owner": "west",
+      "node": "лагерь",
+      "resource": "grain",
+      "grain": 80,
+      "minimum": 2,
+      "issue_per_turn": 0
+    }
+  },
+  "depots": {
+    "лагерный склад": {
+      "owner": "west",
+      "node": "лагерь",
+      "profile": "пехота",
+      "stock": 120,
+      "field_issue_per_turn": 20
+    },
+    "тыловой склад": {
+      "owner": "west",
+      "node": "тыл",
+      "profile": "пехота",
+      "stock": 120,
+      "field_issue_per_turn": 20
+    },
+    "склад переправы": {
+      "owner": "east",
+      "node": "брод",
+      "profile": "пехота",
+      "stock": 120,
+      "field_issue_per_turn": 20
+    }
+  },
+  "offers": {},
+  "caravans": {},
+  "reinforcement_sites": {
+    "лагерь": {
+      "troops": {
+        "копейщики": {
+          "actor": "village",
+          "store": "лагерный амбар",
+          "cost": 1,
+          "amount": 20,
+          "authorized": [
+            "west"
+          ]
+        }
+      }
+    },
+    "тыл": {
+      "troops": {
+        "копейщики": {
+          "actor": "village",
+          "store": "тыловой амбар",
+          "cost": 1,
+          "amount": 20,
+          "authorized": [
+            "west"
+          ]
+        }
+      }
+    }
+  },
+  "mobilization": {
+    "sites": {
+      "лагерь": {
+        "troop": "копейщики",
+        "money_per_person": 1
+      },
+      "тыл": {
+        "troop": "копейщики",
+        "money_per_person": 1
+      }
+    }
+  },
+  "settlements": {
+    "тыл": {
+      "store": "тыловой амбар",
+      "population": 20,
+      "people_per_unit": 5,
+      "morale": {
+        "initial": 90,
+        "crisis_at": 40,
+        "siege_loss": 5,
+        "isolation_loss": 5,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 5,
+        "recovery": 10
+      }
+    }
+  },
+  "wars": {
+    "река": {
+      "parties": [
+        "west",
+        "east"
+      ],
+      "initial": "war",
+      "retreat": {
+        "capture_after": 4,
+        "readiness_loss": 1
+      },
+      "goals": {
+        "переправа у запада": {
+          "side": "west",
+          "node": "брод",
+          "state": "control",
+          "hold": 3
+        }
+      }
+    }
+  },
+  "seasons": {
+    "periods": [
+      {
+        "from": 1,
+        "to": 5,
+        "name": "зима",
+        "cost_bonus": 0,
+        "upkeep_factor": 1.0,
+        "visibility": 1.0
+      },
+      {
+        "from": 6,
+        "to": 20,
+        "name": "весна",
+        "cost_bonus": 0,
+        "upkeep_factor": 1.0,
+        "visibility": 1.0
+      }
+    ]
+  },
+  "morale": {
+    "initial": 75,
+    "initial_values": {
+      "гарнизон": 60
+    },
+    "loss_weight": 1.2,
+    "victory": 8,
+    "defeat": -18,
+    "deployment": -2,
+    "shaken_threshold": 45,
+    "attack_min": 30,
+    "rout_threshold": 20,
+    "desertion_threshold": 15,
+    "desertion_after": 3,
+    "desertion_percent": 10
+  },
+  "wounded": {
+    "percent": 60,
+    "heal_turns": 2,
+    "field_heal_turns": 4,
+    "hospitals": {
+      "тыл": 30,
+      "даль": 40
+    },
+    "outcomes": {
+      "field": {
+        "full": 0.35,
+        "limited": 0.35,
+        "disabled": 0.3
+      },
+      "hospital": {
+        "full": 0.75,
+        "limited": 0.2,
+        "disabled": 0.05
+      },
+      "captured": {
+        "full": 0.25,
+        "limited": 0.3,
+        "disabled": 0.45
+      },
+      "limited_assault_factor": 0.6,
+      "limited_march_factor": 0.6,
+      "disabled_work_factor": 0.5
+    }
+  },
+  "disease": {
+    "crowd_threshold": 50,
+    "cold_seasons": [
+      "зима"
+    ],
+    "base_risk": 0.03,
+    "crowd_bonus": 0.08,
+    "cold_bonus": 0.04,
+    "shortage_bonus": 0.1,
+    "severe_after": 3,
+    "severe_rate": 0.2,
+    "severe_death_share": 0.5
+  },
+  "service": {
+    "initial": 15,
+    "initial_values": {
+      "щит": 60,
+      "резерв": 45
+    },
+    "recruit_experience": 5,
+    "battle_gain": 6,
+    "training_gain": 3,
+    "quality_bonus": 0.4,
+    "demobilize_tenure": 7,
+    "return_experience": 0.5,
+    "veteran_share": 0.5,
+    "cadre_min_experience": 30,
+    "cadre_exp_bonus": 15,
+    "preserve_experience": 50,
+    "aging": [
+      {
+        "tenure": 9,
+        "march_factor": 0.8,
+        "disease_factor": 1.2
+      }
+    ]
+  },
+  "war_cost": {
+    "peace_threshold": 30,
+    "loss_weight": 1.0,
+    "turn_weight": 0.5
+  },
+  "war_support": {
+    "initial": 70,
+    "wars": {
+      "река": {
+        "west": {
+          "initial": 75
+        },
+        "east": {
+          "initial": 70
+        }
+      }
+    },
+    "nodes": {
+      "тыл": {
+        "initial": 80
+      },
+      "лагерь": {
+        "initial": 65
+      }
+    },
+    "weights": {
+      "defense_turn": 0.5,
+      "conquest_turn": -3.0,
+      "loss_weight": -0.25,
+      "disability_weight": -0.5
+    },
+    "recruit_min": 20,
+    "offense_min": 25,
+    "peace_support": 30,
+    "desertion_support": 15
+  }
+}

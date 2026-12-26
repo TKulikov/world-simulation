@@ -159,8 +159,16 @@ class Simulation:
                                occupied)
             if self.units is not None:
                 self.units.retreats.advance(self.note)
+            if self.service is not None:
+                self.service.advance(self.note)
+            if self.disease is not None:
+                self.disease.advance(self.note)
             if self.mobilization is not None:
                 self.mobilization.advance(self.note)
+            if self.morale is not None:
+                self.morale.advance(self.note)
+            if self.war_support is not None:
+                self.war_support.desertions(self.note)
             self.contacts.balance.record(self.current)
             if not self.contacts.balance.matches():
                 raise RuntimeError('Нарушен баланс численности или штата формирований')
@@ -176,10 +184,14 @@ class Simulation:
             self.pockets.advance(self.note)
         if self.care is not None:
             self.care.advance(self.note)
+        if self.disabled_pool is not None:
+            self.disabled_pool.advance(self.note)
         if self.recon is not None:
             self.recon.observe()
         if self.convoys is not None:
             self.convoys.advance(self.note)
+        if self.war_support is not None:
+            self.war_support.advance(self.note)
         if self.council is not None and not self.council.balance_ok():
             raise RuntimeError('Нарушен баланс ресурсов акторов')
         if not self.inventory.balance_ok():

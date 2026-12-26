@@ -92,10 +92,16 @@ class Mobilization:
             bounds.append(('population', self.sim.settlements.population(rule['settlement'])))
         if rule['money_per_person']:
             bounds.append(('money', max(0, self.sim.wallets.get(owner, 0) // rule['money_per_person'])))
-        if not bounds:
-            return people, None
-        reason, cap = min(bounds, key=lambda item: item[1])
-        limit = min(people, max(0, cap))
+        limit, reason = people, None
+        if bounds:
+            b_reason, b_cap = min(bounds, key=lambda item: item[1])
+            limit = min(people, max(0, b_cap))
+            reason = b_reason if limit <= 0 else None
+        war_support = getattr(self.sim, 'war_support', None)
+        if war_support is not None:
+            limit, s_reason = war_support.limit_recruitment(node, limit, owner)
+            if s_reason is not None:
+                reason = s_reason
         return limit, (reason if limit <= 0 else None)
 
     def charge(self, node, kind, people, payer, note, unit_key):
@@ -192,6 +198,8 @@ class Mobilization:
                     to_return[kind] = to_return.get(kind, 0) + take
             self._consume_cohort(cohorts, unit_key, removed)
             if to_return:
+                if self.sim.service is not None:
+                    self.sim.service.on_discharge(unit_key, to_return, note)
                 counts = Counter(form.troops) - Counter(to_return)
                 units.set_composition(unit_key, units.troops.with_counts(form, dict(counts)))
                 reserves = {}
@@ -232,15 +240,33 @@ class Mobilization:
         desertions = self._history_sum('desertions', kinds)
         total = (employed + pool + formation + prisoners + wounded_care
                  + wounded_settlement + casualties + desertions)
-        return {
+        result = {
             'employed': employed, 'pool': pool, 'formation': formation,
             'prisoners': prisoners, 'wounded': wounded_care + wounded_settlement,
             'casualties': casualties, 'desertions': desertions,
             'total': total, 'initial': self.initial_totals[resource],
         }
+        disease = getattr(sim, 'disease', None)
+        pool_disabled = getattr(sim, 'disabled_pool', None)
+        if disease is not None:
+            sick_n = sum(count for row in disease.sick.values()
+                         for kind, count in row.items() if kind in kinds)
+            dead_n = self._history_sum('disease_deaths', kinds)
+            result['sick'] = sick_n
+            result['disease_deaths'] = dead_n
+            total += sick_n + dead_n
+        if pool_disabled is not None:
+            disabled_n = sum(count for row in pool_disabled.persons.values()
+                             for kind, count in row.items() if kind in kinds)
+            made = pool_disabled.produced_for_resource(resource)
+            result['disabled'] = disabled_n
+            result['produced'] = made
+            total += disabled_n
+        result['total'] = total
+        return result
 
     def balanced(self):
-        return all(row['total'] == row['initial'] for row in (
+        return all(row['total'] == row['initial'] + row.get('produced', 0) for row in (
             self.ledger(resource) for resource in self.kinds_by_resource))
 
     def snapshot(self):

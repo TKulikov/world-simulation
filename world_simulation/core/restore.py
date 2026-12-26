@@ -259,6 +259,10 @@ class CheckpointReader:
             check_group_orders(simulation.units, data['journal'], state['units'])
             if simulation.units.fatigue is not None:
                 simulation.units.fatigue.restore(state['units'].get('fatigue', {}), data['journal'])
+            if simulation.morale is not None:
+                simulation.morale.restore(state.get('morale'), data['journal'])
+            if simulation.service is not None:
+                simulation.service.restore(state.get('service'), data['journal'])
             restore_retreats(simulation.units.retreats, data)
             expected_disputes = simulation.units.battles.disputes_from_journal(data['journal'])
             require({node: asdict(row) for node, row in expected_disputes.items()}
@@ -275,8 +279,14 @@ class CheckpointReader:
             simulation.convoys.restore(state.get('convoys'), data['journal'])
         if simulation.care is not None:
             simulation.care.restore(state.get('care'), data['journal'])
+        if simulation.disabled_pool is not None:
+            simulation.disabled_pool.restore(state.get('disabled_pool'), data['journal'])
+        if simulation.disease is not None:
+            simulation.disease.restore(state.get('disease'), data['journal'])
         if simulation.mobilization is not None:
             simulation.mobilization.restore(state.get('mobilization'), data['journal'])
+        if simulation.war_support is not None:
+            simulation.war_support.restore(state.get('war_support'), data['journal'])
         if simulation.occupation_policy is not None:
             simulation.occupation_policy.restore(state.get('occupation_policy'), data['journal'],
                                                 data.get('planning', ()))

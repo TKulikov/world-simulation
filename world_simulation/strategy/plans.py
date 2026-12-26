@@ -42,6 +42,10 @@ GROUP_OPERATIONS = {
     'deploy_park': ('unit', 'node'),
     'use_park': ('unit', 'node'),
 }
+SERVICE_OPERATIONS = {
+    'demobilize': ('unit',),
+    'cadre': ('unit', 'node'),
+}
 SHARE_REQUIRED = {'control', 'reserve', 'capacity', 'readiness', 'upkeep'}
 SHARE_ALLOWED = SHARE_REQUIRED | {'combat', 'troops'}
 
@@ -291,6 +295,13 @@ def parse_plan(proposal, context):
             unit = data['units'][args['unit']]
             identifier(args['troop'], unit.get('recruitment', {}), arg + '.troop',
                        'нужен доступный вариант набора из recruitment', 'mandate')
+        if op in SERVICE_OPERATIONS:
+            unit = data['units'][args['unit']]
+            check(op in unit.get('service_orders', ()), 'unavailable_now', arg,
+                  'операция службы недоступна отряду сейчас')
+            if op == 'cadre':
+                check(args['node'] == unit['node'], 'mandate', arg + '.node',
+                      'кадром можно назначить только у текущего сборного пункта')
         if op == 'resupply':
             unit = data['units'][args['unit']]
             identifier(args['depot'], unit.get('field_issue_per_turn', {}), arg + '.depot',

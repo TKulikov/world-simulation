@@ -90,8 +90,18 @@ class TroopBalance:
                 yield event['subject'], 'demobilized', event['troops']
             elif event['kind'] == 'mobilization_discharged':
                 yield event['subject'], 'discharged', event['troops']
+            elif event['kind'] == 'service_demobilized':
+                yield event['subject'], 'demobilized', event['troops']
             elif event['kind'] == 'unit_reinforced':
                 yield event['subject'], 'recruited', {event['troop']: event['people']}
+            elif event['kind'] == 'unit_sick':
+                yield event['subject'], 'sick', event['troop_losses']
+            elif event['kind'] == 'unit_sick_return':
+                yield event['subject'], 'sick_return', event['troops']
+            elif event['kind'] == 'unit_disease_death':
+                yield event['subject'], 'disease_deaths', event['troop_losses']
+            elif event['kind'] == 'unit_sick_invalid':
+                yield event['subject'], 'sick_invalid', event['troop_losses']
 
     def record(self, events, *, saved_forms=None):
         forms = self.formations if saved_forms is None else saved_forms
@@ -100,8 +110,10 @@ class TroopBalance:
                     'Некорректное изменение численности формирования')
             owner = forms[key].owner if saved_forms is None else forms[key]['owner']
             self.history.setdefault(owner, {}).setdefault(category, Counter()).update(counts)
-            if category == 'recruited':
+            if category in ('recruited', 'sick_return'):
                 self.expected.update(counts)
+            elif category in ('disease_deaths', 'sick_invalid'):
+                pass
             else:
                 self.expected.subtract(counts)
 
@@ -143,6 +155,9 @@ class TroopBalance:
             categories += ('discharged',)
         if 'wounded' in totals:
             categories += ('wounded',)
+        for extra in ('sick', 'sick_return', 'sick_invalid', 'disease_deaths'):
+            if extra in totals:
+                categories += (extra,)
         names = {name for counts in totals.values() for name in counts}
         return {name: {category: totals.get(category, {}).get(name, 0) for category in categories}
                 for name in sorted(names)}

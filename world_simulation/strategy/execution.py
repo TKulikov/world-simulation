@@ -4,7 +4,9 @@ from typing import TYPE_CHECKING
 
 from world_simulation.actors.choices import Action, Choice, Station
 from world_simulation.forces.records import FORT_ORDERS, SETTLEMENT_ORDERS, UnitOrder
-from world_simulation.strategy.plans import CONFLICT_OPERATIONS, CRISIS_OPERATIONS, GROUP_OPERATIONS
+from world_simulation.strategy.plans import (
+    CONFLICT_OPERATIONS, CRISIS_OPERATIONS, GROUP_OPERATIONS, SERVICE_OPERATIONS,
+)
 
 if TYPE_CHECKING:
     from world_simulation.strategy.controller import Strategy
@@ -53,6 +55,16 @@ class PlanExecution:
                 action = Action(stage.id, 'survey', args['link'], 1, {}, station=Station(station.unit, station.node))
                 applied = council.execute(actor, Choice('survey', 'этап стратегического плана', action=action))
                 status = 'survey' if applied else 'failed'
+        elif op in SERVICE_OPERATIONS:
+            unit = args['unit']
+            commanded = strategy.briefing.commanded_units(actor).get(unit)
+            if (commanded is None or sim.service is None
+                    or op not in sim.service.service_orders(unit, actor)):
+                status = 'failed'
+            else:
+                destination = args.get('node') if op == 'cadre' else None
+                if not sim.units.issue(unit, UnitOrder(sim.turn, actor, unit, op, destination), sim.note):
+                    status = 'failed'
         elif op != 'wait':
             unit = args['unit']
             destination = args.get('node')

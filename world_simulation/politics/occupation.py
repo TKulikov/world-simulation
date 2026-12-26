@@ -94,6 +94,11 @@ class OccupationPolicy:
                 row['support'] = max(0, row['support'] - rule['support_step'])
                 row['resistance'] = min(100, row['resistance'] + rule['resistance_step'])
                 row['stable'] = 0
+            war_support = getattr(self.sim, 'war_support', None)
+            if war_support is not None and holder is not None:
+                shift = war_support.occupation_delta(holder, node)
+                if shift:
+                    row['support'] = max(0, min(100, row['support'] + shift))
             if (info['held_ok'] and row['stable'] >= rule['consolidate_turns']
                     and row['civil'] != holder and holder is not None):
                 previous = row['civil']

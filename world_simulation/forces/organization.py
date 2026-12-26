@@ -50,6 +50,9 @@ class UnitOrganization:
         if not by_people:
             roster.units[child].upkeep = share['upkeep']
             unit.upkeep -= share['upkeep']
+        care = getattr(roster.simulation, 'care', None)
+        if care is not None:
+            care.on_split(key, child, moved)
         roster.set_composition(child, detached)
         roster.set_composition(key, parent)
         return True
@@ -78,9 +81,23 @@ class UnitOrganization:
         unit.readiness = combat_value(combat_points(unit.readiness) + combat_points(added.readiness))
         if unit.profile not in roster.supply.rations_per_supply:
             unit.upkeep += added.upkeep
+        if roster.simulation.service is not None:
+            roster.simulation.service.on_merge(
+                key, other, roster.simulation.note,
+                sum((form.troops or {}).values()), sum((joined.troops or {}).values()))
+        care = getattr(roster.simulation, 'care', None)
+        if care is not None:
+            care.on_merge(key, other)
+        disease = getattr(roster.simulation, 'disease', None)
+        if disease is not None:
+            disease.on_merge(key, other)
         roster.set_composition(key, combined)
         if roster.simulation.mobilization is not None:
             roster.simulation.mobilization.on_merge(key, other)
+        if roster.simulation.morale is not None:
+            roster.simulation.morale.on_merge(
+                key, other, roster.simulation.note,
+                sum((form.troops or {}).values()), sum((joined.troops or {}).values()))
         unit.missed_streak = max(unit.missed_streak, added.missed_streak)
         unit.recovery_remaining = max(unit.recovery_remaining, added.recovery_remaining)
         roster.contacts.merge_losses(key, other)

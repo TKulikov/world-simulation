@@ -33,6 +33,17 @@ class SimulationReports:
                 row.update(sim.units.retreats.describe(key))
                 if sim.units.fatigue is not None:
                     row.update(sim.units.fatigue.describe(key))
+                if sim.morale is not None:
+                    row.update(sim.morale.describe(key))
+                if sim.care is not None:
+                    row.update(sim.care.describe_unit(key))
+                if sim.disease is not None:
+                    row.update(sim.disease.describe_unit(key))
+                if sim.service is not None:
+                    row.update(sim.service.describe(key))
+                    s_orders = sim.service.service_orders(key, actor or form.owner)
+                    if s_orders:
+                        row['service_orders'] = s_orders
                 if sim.gear is not None:
                     row.update(sim.gear.describe(key))
                 if sim.convoys is not None and key in sim.convoys.escorts:
@@ -111,7 +122,11 @@ class SimulationReports:
                    'mobilization_discharged', 'occupation_civil', 'occupation_control', 'occupation_resistance',
                    'obligation_once', 'obligation_payment', 'obligation_default', 'prisoners_exchanged',
                    'season_changed', 'naval_landing', 'naval_intercepted', 'naval_defended',
-                   'irregular_detected', 'irregular_hidden'}
+                   'irregular_detected', 'irregular_hidden', 'unit_morale',
+                   'unit_morale_refusal', 'unit_morale_retreat',
+                   'unit_sick', 'unit_sick_return', 'unit_disease_death', 'unit_sick_invalid',
+                   'disease_epidemic', 'care_outcome', 'disabled_labor',
+                   'service_demobilized', 'service_cadre', 'war_support'}
         pending = {}
         for turn in sim.journal:
             for entry in turn['entries']:
@@ -156,8 +171,14 @@ class SimulationReports:
             **({'mobilization': sim.mobilization.summary()} if sim.mobilization is not None else {}),
             **({'occupation_policy': sim.occupation_policy.summary()} if sim.occupation_policy is not None else {}),
             **({'war_cost': sim.war_cost.summary()} if sim.war_cost is not None else {}),
+            **({'war_support': sim.war_support.summary()} if sim.war_support is not None else {}),
             **({'obligations': sim.obligations.summary()} if sim.obligations is not None else {}),
             **({'irregular': sim.irregular.summary()} if sim.irregular is not None else {}),
+            **({'morale': sim.morale.summary()} if sim.morale is not None else {}),
+            **({'disease': sim.disease.summary()} if sim.disease is not None else {}),
+            **({'disabled_labor': sim.disabled_pool.summary()}
+               if sim.disabled_pool is not None else {}),
+            **({'service': sim.service.summary()} if sim.service is not None else {}),
             **({'siege_parks': sim.siege_parks.snapshot()} if sim.siege_parks is not None else {}),
             'fronts': ({key: vars(front).copy() for key, front in sim.world.fronts.items()
                         if front.status == 'active'} if sim.world is not None else {}),
@@ -214,10 +235,13 @@ class SimulationReports:
                and (forts := sim.fortifications.summary(actor)) else {}),
             **({'settlements': sites} if (sites := sim.settlements.summary(actor)) else {}),
             **({'wounded_care': sim.care.totals(actor)} if sim.care is not None else {}),
+            **({'disease': sim.disease.summary(actor)} if sim.disease is not None else {}),
             **({'mobilization': sim.mobilization.summary(actor)} if sim.mobilization is not None else {}),
             **({'occupation_policy': sim.occupation_policy.summary(actor)}
                if sim.occupation_policy is not None else {}),
             **({'war_cost': sim.war_cost.visible(actor)} if sim.war_cost is not None else {}),
+            **({'war_support': sim.war_support.visible(actor)} if sim.war_support is not None else {}),
+            **({'service': sim.service.summary(actor)} if sim.service is not None else {}),
             **({'obligations': sim.obligations.summary(actor)} if sim.obligations is not None else {}),
             **({'offices': offices} if offices else {}),
             'survey_requests': ([row for row in sim.surveys.open_requests() if row['actor'] == actor]

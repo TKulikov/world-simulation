@@ -10,7 +10,8 @@ from world_simulation.politics.accords import ACCORD_ACTIONS
 from world_simulation.politics.allegiances import POLITICAL_ACTIONS
 from world_simulation.politics.devastation import DEVASTATION_ACTIONS
 from world_simulation.strategy.plans import (
-    CONFLICT_OPERATIONS, CRISIS_OPERATIONS, GROUP_OPERATIONS, MAX_CONTEXT_BYTES, OPERATIONS, Context,
+    CONFLICT_OPERATIONS, CRISIS_OPERATIONS, GROUP_OPERATIONS, MAX_CONTEXT_BYTES, OPERATIONS,
+    SERVICE_OPERATIONS, Context,
 )
 
 if TYPE_CHECKING:
@@ -157,6 +158,17 @@ class ContextBuilder:
                 units[key].update(sim.units.retreats.describe(key))
                 if sim.units.fatigue is not None:
                     units[key].update(sim.units.fatigue.describe(key))
+                if sim.morale is not None:
+                    units[key].update(sim.morale.describe(key))
+                if sim.care is not None:
+                    units[key].update(sim.care.describe_unit(key))
+                if sim.disease is not None:
+                    units[key].update(sim.disease.describe_unit(key))
+                if sim.service is not None:
+                    units[key].update(sim.service.describe(key))
+                    s_orders = sim.service.service_orders(key, actor)
+                    if s_orders:
+                        units[key]['service_orders'] = s_orders
                 if sim.gear is not None:
                     units[key].update(sim.gear.describe(key))
                 if sim.convoys is not None and key in sim.convoys.escorts:
@@ -393,6 +405,10 @@ class ContextBuilder:
                     operations[op] = ('unit', 'node')
             if any('flight_destinations' not in unit for unit in units.values()):
                 operations['march'] = ('unit', 'node')
+            if any('service_orders' in unit for unit in units.values()):
+                for op in SERVICE_OPERATIONS:
+                    if any(op in unit.get('service_orders', ()) for unit in units.values()):
+                        operations[op] = SERVICE_OPERATIONS[op]
             if any('recruitment' in unit for unit in units.values()):
                 operations['reinforce'] = ('unit', 'troop')
             if any('reinforcement' in unit for unit in units.values()):
@@ -453,8 +469,15 @@ class ContextBuilder:
             body['reconnaissance'] = sim.recon.visible(actor)
         if sim.care is not None:
             body['wounded_care'] = sim.care.totals(actor)
+        if sim.disease is not None:
+            body['disease'] = sim.disease.summary(actor)
+            body['hospitals'] = dict(sorted(sim.disease.hospitals.items()))
+        if sim.service is not None:
+            body['service'] = sim.service.summary(actor)
         if sim.war_cost is not None:
             body['war_cost'] = sim.war_cost.visible(actor)
+        if sim.war_support is not None:
+            body['war_support'] = sim.war_support.visible(actor)
         if sim.obligations is not None:
             body['obligations'] = sim.obligations.summary(actor)
         if sim.occupation_policy is not None:
@@ -464,7 +487,7 @@ class ContextBuilder:
             body['weather'] = {'name': current['name'], 'cost_bonus': current['cost_bonus'],
                                'upkeep_factor': current['upkeep_factor'],
                                'visibility': current['visibility']}
-        if sim.recon is not None or sim.war_goals is not None:
+        if sim.recon is not None or sim.war_goals is not None or sim.disease is not None:
             body['map_edges'] = {key: list(edge.nodes) for key, edge in sorted(sim.edges.items())}
             body['closed_edges'] = sorted(sim.closed)
         self._add_politics(body, actor, actions, accords)

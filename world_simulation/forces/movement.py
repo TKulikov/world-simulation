@@ -371,7 +371,12 @@ class Movement:
                 cost = self.cost(form, unit)
                 speed = self.speed(key)
                 before_progress = unit.progress
-                unit.progress += speed
+                care = getattr(roster.simulation, 'care', None)
+                step = (care.march_step(key, speed)
+                        if care is not None and care.outcomes is not None and not flying else speed)
+                if roster.simulation.service is not None and not flying:
+                    step = roster.simulation.service.march_step(key, step)
+                unit.progress += step
                 if unit.progress > before_progress:
                     self.moved.add(key)
                 if fought and key in roster.battles.assaults and unit.progress >= cost:

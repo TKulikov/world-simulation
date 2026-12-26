@@ -63,6 +63,10 @@ class WarCost:
         result = {}
         for war_key, war in sorted(self.sim.wars.rules.items()):
             if actor in war.parties:
+                threshold = self.cfg['peace_threshold']
+                war_support = getattr(self.sim, 'war_support', None)
+                if war_support is not None:
+                    threshold = war_support.threshold_for(war_key, actor, threshold)
                 result[war_key] = {'own': self.scores(war_key)[actor],
-                                   'threshold': self.cfg['peace_threshold']}
+                                   'threshold': threshold}
         return result

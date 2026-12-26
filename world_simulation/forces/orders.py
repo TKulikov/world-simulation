@@ -34,11 +34,12 @@ class UnitCommands:
                     and order.action in ('move', 'march', 'retreat', 'rest', 'stop', 'split', 'merge',
                                          'attack', 'defend', 'besiege', 'prepare_siege', 'surrender', 'surrender_unit',
                                          'pursue', *FORT_ORDERS, *SETTLEMENT_ORDERS, 'reinforce', 'cancel_reinforcement',
-                                         'resupply', 'hold', 'cancel_group', 'escort', *PARK_ORDERS),
+                                         'resupply', 'hold', 'cancel_group', 'escort', 'demobilize', 'cadre',
+                                         *PARK_ORDERS),
                     'Некорректный приказ формирования или нет полномочий')
             occurrence.add(key)
             if order.action in ('move', 'march', 'retreat', 'attack', 'defend', 'besiege', 'prepare_siege',
-                                'surrender', 'surrender_unit', 'pursue',
+                                'surrender', 'surrender_unit', 'pursue', 'cadre',
                                 *FORT_ORDERS, *SETTLEMENT_ORDERS, *PARK_ORDERS):
                 require(order.target in roster.simulation.nodes, 'Неизвестный узел назначения формирования')
             if order.action == 'build_fort':
@@ -74,6 +75,13 @@ class UnitCommands:
                         'Для отмены подвоза пополнения не нужна цель или доля')
             if order.action == 'hold':
                 require(order.target is None and order.share is None, 'Для удержания позиции не нужна цель')
+            if order.action == 'demobilize':
+                require(order.target is None and order.share is None
+                        and 'service' in roster.simulation.scenario,
+                        'Для demobilize нужен блок service и отсутствие цели')
+            if order.action == 'cadre':
+                require(order.share is None and 'service' in roster.simulation.scenario,
+                        'Для cadre нужен блок service и узел сборного пункта в target')
             require(order.action == 'split' or order.share is None, 'Доля share задаётся только при делении')
             require(order.control is None or order.action == 'attack'
                     and isinstance(order.control, str) and order.control in actors
@@ -167,13 +175,24 @@ class UnitCommands:
             return roster.coordination.cancel(order.authority, order.target, note)
         if order.action == 'cancel_reinforcement':
             return roster.reinforcements.cancel(key, note, 'order')
+        service = roster.simulation.service
+        if service is not None and order.action in ('move', 'march', 'attack', 'besiege') and key in service.cadre:
+            note('unit_blocked', key, 'Отряд занят обучением кадров при сборном пункте',
+                 reason='cadre', node=service.cadre[key])
+            return False
         if order.action == 'stop':
             if unit.mobility == 'flight' and unit.target is not None:
                 return False
+            if service is not None:
+                service.stop_cadre(key, note)
             roster.movement.stop(unit)
             roster.marches.pop(key, None)
             roster.battles.cancel(key)
             return True
+        if order.action == 'demobilize':
+            return service.demobilize(key, note) if service is not None else False
+        if order.action == 'cadre':
+            return service.start_cadre(key, order.target, note) if service is not None else False
         if not form.troops and order.action not in ('reinforce', 'merge'):
             return False
         if order.action == 'hold':
@@ -226,6 +245,12 @@ class UnitCommands:
             if reason := roster.conflict_limit(key, order.target, order.opponent):
                 note('unit_blocked', key, reason, target=order.target, opponent=order.opponent)
                 return False
+        if (order.action == 'attack' and roster.simulation.morale is not None
+                and not roster.simulation.morale.can_assault(key)):
+            note('unit_blocked', key, 'Боевой дух не позволяет назначить отряд в штурм',
+                 target=order.target, opponent=order.opponent, reason='morale',
+                 morale=roster.simulation.morale.value(key))
+            return False
         if order.action == 'besiege':
             return roster.sieges.start(key, order, note)
         if order.action == 'prepare_siege':
@@ -349,6 +374,8 @@ class UnitCommands:
             roster.contacts.clear_losses(key)
             if roster.fatigue is not None:
                 roster.fatigue.recover(key, note)
+            if roster.simulation.morale is not None:
+                roster.simulation.morale.recover(key, note)
             return True
         if key in roster.contacts.holders.values() or key in roster.marches:
             return False
@@ -356,6 +383,10 @@ class UnitCommands:
             applied = roster.organization.split(key, order.target, order.share)
             if applied and roster.fatigue is not None:
                 roster.fatigue.on_split(key, order.target, note)
+            if applied and roster.simulation.morale is not None:
+                roster.simulation.morale.on_split(key, order.target, note)
+            if applied and roster.simulation.service is not None:
+                roster.simulation.service.on_split(key, order.target, note)
             return applied
         other = order.target
         applied = roster.organization.merge(key, other)

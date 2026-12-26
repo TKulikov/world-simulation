@@ -48,6 +48,14 @@ class Production:
         return holder if holder != store.owner else None
 
     def allows_output(self, key, amount, source, **details):
+        disease = getattr(self.sim, 'disease', None)
+        if disease is not None and disease.block_production(self.sim.stores[key].node):
+            store = self.sim.stores[key]
+            self.sim.note('production_blocked', key, 'Выпуск снижен из-за эпидемии в поселении',
+                          owner=store.owner, holder=self.sim.units.node_holder(store.node),
+                          node=store.node, resource=store.resource, amount=amount, source=source,
+                          reason='disease', **details)
+            return False
         policy = getattr(self.sim, 'occupation_policy', None)
         override = policy.production_allowed(key) if policy is not None else None
         if override is not None:
