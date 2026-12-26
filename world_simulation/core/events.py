@@ -8,6 +8,7 @@ from world_simulation.forces.encounters import SceneResolution
 from world_simulation.forces.records import UnitOrder
 from world_simulation.politics.governance import PoliticalEvent
 from world_simulation.politics.splits import parse_split
+from world_simulation.politics.wars import WarEvent, parse_war_event
 from world_simulation.strategy.plans import ActorReport, validate_reports
 from world_simulation.transport.records import DestinationEvent, PermitEvent, RoadEvent
 from world_simulation.world.geography import ScaleEvent
@@ -40,6 +41,8 @@ class ScenarioEvents:
             sources['political_events'] = (PoliticalEvent, sim.politics.events, sim.politics.validate)
         if sim.surveys is not None:
             sources['survey_results'] = (SurveyResult, sim.surveys.results, sim.surveys.validate)
+        if sim.wars.enabled:
+            sources['war_events'] = (parse_war_event, sim.wars.events, sim.wars.validate)
         if sim.units is not None:
             sources['unit_orders'] = (UnitOrder, sim.units.orders, sim.units.validate_orders)
         if sim.contacts is not None:
@@ -50,7 +53,8 @@ class ScenarioEvents:
             sources['crisis_orders'] = (Intervention, sim.world.orders, sim.world.validate_orders)
             sources['kit_orders'] = (KitOrder, sim.world.kit_orders, sim.world.validate_kits)
         require(bool(document) and set(document) <= sources.keys()
-                and all(isinstance(value, list) for value in document.values()),
+                and all(isinstance(value, list) and all(isinstance(row, dict) for row in value)
+                        for value in document.values()),
                 f'Ожидаются массивы событий из списка: {sorted(sources)}')
         additions = {}
         for key, entries in document.items():
@@ -63,6 +67,7 @@ class ScenarioEvents:
         for key, events in additions.items():
             current = sources[key][1]
             current.extend(events)
-            serialize = {'political_events': PoliticalEvent.record, 'actor_reports': ActorReport.record,
+            serialize = {'political_events': PoliticalEvent.record, 'war_events': WarEvent.record,
+                         'actor_reports': ActorReport.record,
                          'unit_orders': UnitOrder.record}.get(key, asdict)
             sim.scenario[key] = [serialize(event) for event in current]

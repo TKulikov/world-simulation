@@ -14,7 +14,7 @@ from world_simulation.politics.terms import FEUDAL_ACTIONS
 
 SUPPORT_ACTIONS = ('pledge_support', 'withdraw_support')
 CLAIM_ACTIONS = ('declare_independence', 'recognize_independence')
-POLITICAL_ACTIONS = (SUPPORT_ACTIONS + CLAIM_ACTIONS + FEUDAL_ACTIONS + TITLE_ACTIONS
+POLITICAL_ACTIONS = (('declare_war',) + SUPPORT_ACTIONS + CLAIM_ACTIONS + FEUDAL_ACTIONS + TITLE_ACTIONS
                      + LOCAL_SERVICE_ACTIONS + ACCORD_ACTIONS + DEVASTATION_ACTIONS)
 
 
@@ -69,6 +69,10 @@ class Allegiances:
         if simulation.council is not None:
             for actor, actions in simulation.council.actions.items():
                 for action in actions:
+                    if action.kind == 'declare_war':
+                        war = simulation.wars.rules.get(action.resource)
+                        require(war is not None and actor in war.parties and action.target is None,
+                                f'{action.id}: объявить войну может только сторона из wars')
                     if action.kind in SUPPORT_ACTIONS:
                         require(self.permitted(actor, action.resource, action.target),
                                 f'{action.id}: нет права распоряжаться формированием в этом регионе')
@@ -112,6 +116,12 @@ class Allegiances:
         if (pledge is not None and pledge.owner == owner and pledge.turn < self.sim.turn
                 and pledge.target not in self.sim.council.split_parents):
             return pledge.target
+        if self.accords.terms:
+            for key in sorted(self.accords.terms):
+                term = self.accords.terms[key]
+                if (self.accords.active(key, self.accords.talks.get(key))
+                        and any(pair[0] == owner for pair in term.command)):
+                    return next(pair[1] for pair in term.command if pair[0] == owner)
         return owner
 
     def can_declare(self, actor, region):
@@ -127,6 +137,12 @@ class Allegiances:
                 and self.can_declare(action.target, region))
 
     def unavailable(self, actor, action):
+        if action.kind == 'declare_war':
+            return self.sim.wars.unavailable(actor, action.resource)
+        if action.kind == 'raid':
+            if not self.sim.wars.hostile(actor, action.target):
+                return 'налёт возможен только в состоянии войны'
+            return None
         if action.kind in DEVASTATION_ACTIONS:
             return self.devastation.unavailable(actor, action)
         if action.kind in ACCORD_ACTIONS:
@@ -163,6 +179,8 @@ class Allegiances:
         return None
 
     def apply(self, actor, action):
+        if action.kind == 'declare_war':
+            return self.sim.wars.declare(actor, action.resource, self.sim.turn, self.sim.note)
         if action.kind in DEVASTATION_ACTIONS:
             return self.devastation.apply(actor, action)
         if action.kind in ACCORD_ACTIONS:

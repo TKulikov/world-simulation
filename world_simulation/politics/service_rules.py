@@ -57,6 +57,8 @@ class ServiceRules:
                 if entry['subject'] == node and entry.get('objective') == objective:
                     if entry['kind'] == 'contact_pending':
                         return 'исход спора ещё неизвестен'
+                    if entry['kind'] == 'contact_cancelled':
+                        return 'столкновение прекращено без решения об управлении'
                     if entry['kind'] == 'contact':
                         return (None if entry.get('winner') == actor else
                                 'последний исход спора не даёт права принять управление')

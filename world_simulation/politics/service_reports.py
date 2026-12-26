@@ -72,7 +72,7 @@ class ServiceReports:
             actor in feudal.allegiances.participants(entry['region'])
         ):
             details = {'node': entry['node'], 'target': entry['target'], 'region': entry['region']}
-        elif entry['kind'] in ('contact', 'contact_pending') and (
+        elif entry['kind'] in ('contact', 'contact_pending', 'contact_cancelled') and (
             (contest := feudal.contests.get(entry['subject'])) is not None
             and entry.get('objective') == contest[0] and actor in contest[1]
         ):

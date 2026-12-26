@@ -1,0 +1,71 @@
+{
+  "version": 2,
+  "start": "0100-09-01",
+  "days_per_turn": 1,
+  "seed": 7,
+  "nodes": ["склон", "луг", "развилка", "стан"],
+  "edges": {
+    "спуск": {"nodes": ["склон", "луг"], "cost": 1},
+    "луговая дорога": {"nodes": ["луг", "развилка"], "cost": 2},
+    "тропа": {"nodes": ["развилка", "стан"], "cost": 1}
+  },
+  "routes": {
+    "тракт": {"edges": ["спуск", "луговая дорога", "тропа"], "authority": "долина"}
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "склон": {"label": "Склон", "source": "Учебная карта", "provenance": "hypothesis", "owner": "кряж"},
+      "луг": {"label": "Луг", "source": "Учебная карта", "provenance": "hypothesis", "owner": "долина"},
+      "развилка": {"label": "Развилка", "source": "Учебная карта", "provenance": "hypothesis", "owner": "кряж"},
+      "стан": {"label": "Стан", "source": "Учебная карта", "provenance": "hypothesis", "owner": "долина"}
+    },
+    "links": {
+      "спуск": {"nodes": ["склон", "луг"], "source": "Учебная карта", "provenance": "hypothesis", "edge": "спуск"},
+      "луговая дорога": {"nodes": ["луг", "развилка"], "source": "Учебная карта", "provenance": "hypothesis", "edge": "луговая дорога"},
+      "тропа": {"nodes": ["развилка", "стан"], "source": "Учебная карта", "provenance": "hypothesis", "edge": "тропа"}
+    }
+  },
+  "wallets": {"долина": 0, "кряж": 0},
+  "stores": {},
+  "offers": {},
+  "depots": {},
+  "caravans": {},
+  "actors": {
+    "долина": {
+      "provenance": "example", "resources": {"ополчение": 0}, "goals": [], "actions": [],
+      "motive": "Вывести стражу с луга. Если дорога отрезана, отправить резерв из стана на развилку."
+    },
+    "кряж": {
+      "provenance": "example", "resources": {}, "goals": [], "actions": [],
+      "motive": "Занять луг и дождаться переговоров."
+    }
+  },
+  "wars": {
+    "долинный тракт": {
+      "parties": ["долина", "кряж"], "initial": "war",
+      "retreat": {"readiness_loss": 0.5, "capture_after": 3}
+    }
+  },
+  "war_events": [
+    {"turn": 5, "war": "долинный тракт", "status": "truce", "duration": 1, "cause": "Переговоры в стане"},
+    {"turn": 6, "war": "долинный тракт", "status": "peace", "cause": "Стороны договорились о мире"}
+  ],
+  "troop_types": {
+    "копейщики": {"branch": "пехота", "quality": 100, "recruit_from": "ополчение"},
+    "лучники": {"branch": "стрелки", "quality": 125}
+  },
+  "formations": {
+    "стража": {"owner": "долина", "node": "луг", "control": 2, "troops": {"копейщики": 12, "лучники": 8}, "scale": "ordinary", "provenance": "example"},
+    "резерв": {"owner": "долина", "node": "стан", "control": 1, "troops": {"копейщики": 10}, "scale": "ordinary", "provenance": "example"},
+    "полк": {"owner": "кряж", "node": "склон", "control": 3, "troops": {"копейщики": 56}, "scale": "ordinary", "provenance": "example"}
+  },
+  "units": {
+    "стража": {"role": "стража", "profile": "полевой", "speed": 1, "reserve": 8, "capacity": 8, "routes": ["тракт"]},
+    "резерв": {"role": "резерв", "profile": "полевой", "speed": 1, "reserve": 8, "capacity": 8, "routes": ["тракт"]},
+    "полк": {"role": "полк", "profile": "полевой", "speed": 1, "reserve": 8, "capacity": 8, "routes": ["тракт"]}
+  },
+  "unit_orders": [
+    {"turn": 1, "authority": "кряж", "unit": "полк", "action": "attack", "target": "луг", "opponent": "долина"}
+  ]
+}

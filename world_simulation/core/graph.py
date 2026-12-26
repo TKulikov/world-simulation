@@ -3,6 +3,17 @@
 from heapq import heappop, heappush
 
 
+def component(start, graph):
+    """Вершины, достижимые из заданных в графе со списками соседей в виде множеств."""
+    reached = set(start)
+    pending = list(reached)
+    while pending:
+        new = graph.get(pending.pop(), set()) - reached
+        reached.update(new)
+        pending.extend(new)
+    return reached
+
+
 def distance_graph(edges):
     graph = {}
     for (first, second), cost in edges:

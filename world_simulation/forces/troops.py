@@ -71,10 +71,25 @@ class TroopBalance:
         # Донесения дублируют исход того же боя и не меняют численность.
         for event in events:
             if event['kind'] in ('battle', 'contact'):
+                wounded_map = event.get('wounded_troops', {})
                 for key, lost in event.get('troop_losses', {}).items():
-                    yield key, 'casualties', lost
+                    wounded = wounded_map.get(key, {})
+                    if not wounded:
+                        yield key, 'casualties', lost
+                    else:
+                        fatal = {kind: count - wounded.get(kind, 0) for kind, count in lost.items()
+                                 if count - wounded.get(kind, 0) > 0}
+                        if fatal:
+                            yield key, 'casualties', fatal
+                        yield key, 'wounded', wounded
             elif event['kind'] == 'unit_desertion':
                 yield event['subject'], 'desertions', event['troop_losses']
+            elif event['kind'] == 'unit_captured':
+                yield event['subject'], 'captured', event['troops']
+            elif event['kind'] == 'unit_disarmed':
+                yield event['subject'], 'demobilized', event['troops']
+            elif event['kind'] == 'mobilization_discharged':
+                yield event['subject'], 'discharged', event['troops']
             elif event['kind'] == 'unit_reinforced':
                 yield event['subject'], 'recruited', {event['troop']: event['people']}
 
@@ -120,6 +135,14 @@ class TroopBalance:
     @staticmethod
     def _rows(totals):
         categories = ('headcount', 'casualties', 'desertions', 'recruited')
+        if 'captured' in totals:
+            categories += ('captured',)
+        if 'demobilized' in totals:
+            categories += ('demobilized',)
+        if 'discharged' in totals:
+            categories += ('discharged',)
+        if 'wounded' in totals:
+            categories += ('wounded',)
         names = {name for counts in totals.values() for name in counts}
         return {name: {category: totals.get(category, {}).get(name, 0) for category in categories}
                 for name in sorted(names)}
@@ -177,6 +200,15 @@ class Troops:
         for key, count in counts.items():
             result[self.types[key].branch] += count
         return dict(result)
+
+    def return_to_reserve(self, council, owner, kind, count):
+        """После выздоровления или освобождения люди возвращаются в резерв своего типа."""
+        resource = self.types[kind].recruit_from
+        if not resource or council is None or resource not in council.resources.get(owner, {}):
+            return None
+        council.resources[owner][resource] += count
+        council.net_production[resource] = council.net_production.get(resource, 0) + count
+        return resource
 
     def weight(self, counts):
         return sum(self.types[key].quality * count for key, count in counts.items())

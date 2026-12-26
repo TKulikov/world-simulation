@@ -85,13 +85,13 @@ def read_settlements(sim, data):
             require(all(integer(getattr(aftermath, name), 1) for name in (
                 'wounded_divisor', 'heal_per_turn', 'ruin_per_battle', 'rebuild_cost', 'rebuild_amount'))
                 and isinstance(aftermath.refuge_nodes, list)
-                and len(set(aftermath.refuge_nodes)) == len(aftermath.refuge_nodes)
-                and all(isinstance(target, str) and target in sim.nodes and target != node
+                and all(isinstance(target, str) and target in sites and target != node
                         and any(set(edge.nodes) == {node, target} for edge in sim.edges.values())
                         for target in aftermath.refuge_nodes)
-                and (integer(aftermath.refuge_per_turn, 1) if aftermath.refuge_nodes
-                     else aftermath.refuge_per_turn == 0),
-                f'{node}: некорректные правила aftermath или недопустимые соседние узлы refuge_nodes')
+                and len(set(aftermath.refuge_nodes)) == len(aftermath.refuge_nodes)
+                and integer(aftermath.refuge_per_turn)
+                and bool(aftermath.refuge_per_turn) == bool(aftermath.refuge_nodes),
+                f'{node}: некорректные правила aftermath или недопустимые соседние поселения refuge_nodes')
         sites[node] = replace(site, morale=morale, occupation=occupation, aftermath=aftermath)
     return sites
 

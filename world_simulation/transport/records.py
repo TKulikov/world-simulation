@@ -50,6 +50,7 @@ class Caravan:
     observed_permits: dict[str, int] = field(default_factory=dict)
     permit_issued: dict[str, int] = field(default_factory=dict)
     offer_issued: dict[str, int] = field(default_factory=dict)
+    origin_store: str | None = None
 
 
 @dataclass(frozen=True)

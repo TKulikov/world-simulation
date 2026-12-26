@@ -71,6 +71,14 @@ class CaravanExecution:
                 self.stop_crossing(caravan)
                 sim.note('blocked', key, f'На {edge_id} нет действующего пропуска до конца перехода')
                 return
+            cap = getattr(sim, 'capacity', None)
+            if cap is not None and not cap.take('caravan', key, edge_id):
+                had_progress = caravan.progress > 0
+                if not had_progress:
+                    self.stop_crossing(caravan)
+                sim.note('capacity_queue', key, 'Обоз ждёт очередь на проход по ребру',
+                         edge=edge_id, progress=caravan.progress, cargo=caravan.cargo)
+                return
             caravan.progress += used
             points -= used
             if caravan.progress == edge.cost:

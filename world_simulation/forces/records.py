@@ -41,6 +41,7 @@ class UnitOrder:
     committed: bool = False
     when: dict[str, bool] | None = None
     troop: str | None = None
+    control: str | None = None
 
     def record(self):
         fields = asdict(self)
@@ -54,6 +55,8 @@ class UnitOrder:
             del fields['when']
         if self.troop is None:
             del fields['troop']
+        if self.control is None:
+            del fields['control']
         return fields
 
 

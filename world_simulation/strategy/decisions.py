@@ -89,6 +89,9 @@ class Decisions:
                     reply = agent.retry(context, saved['metadata'])
                 else:
                     reply = agent.decide(context)
+            elif strategy.fallback == 'campaign':
+                from world_simulation.strategy.campaign import CampaignAgent
+                reply = CampaignAgent().decide(context)
             elif strategy.fallback in ('pause', 'human'):
                 raise Paused('Выбор ожидает контроллер, ручной ответ или резервный режим')
             else:

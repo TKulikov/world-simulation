@@ -55,6 +55,7 @@ class Settlements:
             form = units.forms[key]
             state = self.states.get(form.node)
             if (state and unit.mobility == 'ground' and form.owner == state.holder
+                    and key not in units.retreats.active
                     and units.contacts.present(key, form.node)):
                 count = sum(form.troops.values())
                 totals[form.node] += count
@@ -71,9 +72,12 @@ class Settlements:
         """После снабжения обеих групп, до расчёта боя за узел."""
         totals, shortages = self.garrisons()
         for node, site in sorted(self.sites.items()):
+            state = self.states[node]
+            # При нулевом спросе склад не создаёт issue. Вчерашняя нехватка больше не действует.
+            if not state.population(site):
+                state.feed(site, 0)
             if self.sim.scales.focus.get(node) == 'pf2e':
                 continue
-            state = self.states[node]
             sieges = self.sim.units.sieges
             active = sieges.opposing(node, state.holder, established=True)
             isolated = bool(active) and sieges.isolated(node, state.holder, active.values())
@@ -98,6 +102,7 @@ class Settlements:
             return False
         form = units.forms[key]
         return (form.node in self.states and form.owner == self.states[form.node].holder
+                and key not in units.retreats.active
                 and units.units[key].mobility == 'ground' and units.contacts.present(key, form.node)
                 and self.sim.allegiances.commander(key, form.owner) == form.owner
                 and self.under_pressure(form.node))
@@ -140,11 +145,15 @@ class Settlements:
             if rules is None or self.sim.scales.focus.get(node) == 'pf2e':
                 continue
             defender = state.holder
-            losses = Counter()
-            for key in event.get('sides', {}).get(defender, []):
-                losses.update(event.get('troop_losses', {}).get(key, {}))
-            wounded = {kind: count // rules.wounded_divisor
-                       for kind, count in sorted(losses.items()) if count >= rules.wounded_divisor}
+            if self.sim.care is not None:
+                wounded = {}
+            else:
+                losses = Counter()
+                for key in event.get('sides', {}).get(defender, []):
+                    lost = event.get('troop_losses', {}).get(key, {})
+                    losses.update({kind: count for kind, count in lost.items() if count > 0})
+                wounded = {kind: count // rules.wounded_divisor
+                           for kind, count in sorted(losses.items()) if count >= rules.wounded_divisor}
             state.ruins += rules.ruin_per_battle
             if wounded:
                 pool = state.wounded.setdefault(defender, {})
@@ -161,9 +170,10 @@ class Settlements:
         node = form.node
         site, state = self.sites.get(node), self.states.get(node)
         if (site is None or site.aftermath is None or actor != form.owner or form.owner != state.holder
+                or units.node_holder(node) != form.owner
                 or not state.ruins or unit.mobility != 'ground' or unit.target is not None
                 or unit.readiness <= 0 or unit.missed_streak or self.sim.scales.focus.get(node) == 'pf2e'
-                or key in units.marches or key in units.battles.assaults
+                or key in units.marches or key in units.battles.assaults or key in units.retreats.active
                 or (unit.reserve < unit.upkeep and units.depot(form, unit) is None)):
             return []
         store = self.sim.stores[site.store]
@@ -174,7 +184,8 @@ class Settlements:
 
     def restore_work(self, key, order, note):
         units = self.sim.units
-        if 'restore_settlement' not in self.restore_options(key, order.authority):
+        if (order.target != units.forms[key].node
+                or 'restore_settlement' not in self.restore_options(key, order.authority)):
             return False
         node = order.target
         site, state = self.sites[node], self.states[node]
@@ -187,12 +198,16 @@ class Settlements:
         return True
 
     def move_refugees(self, changed):
+        policy = getattr(self.sim, 'occupation_policy', None)
         for node, site in sorted(self.sites.items()):
             rules = site.aftermath
             if rules is None or not rules.refuge_nodes or self.sim.scales.focus.get(node) == 'pf2e':
                 continue
             state = self.states[node]
-            threatened = state.occupied_since is not None or (state.siege_turns > 0 and bool(state.unserved))
+            if policy is not None and node in policy.rules:
+                threatened = policy.refugee_pressure(node)
+            else:
+                threatened = state.occupied_since is not None or (state.siege_turns > 0 and bool(state.unserved))
             if threatened:
                 remaining = site.population - sum(state.away.values())
                 target = next((place for place in rules.refuge_nodes
@@ -205,9 +220,13 @@ class Settlements:
                 state.displaced = max(0, state.displaced - fled)
                 self.sim.note('settlement_refuge', node, 'Жители покинули поселение',
                               origin=node, destination=target, fled=fled, sheltered=self.states[target].sheltered)
-            elif not changed and not state.unserved and state.away:
+            elif (node not in changed and not state.unserved and state.away
+                  and not self.sim.units.sieges.opposing(node, state.holder)
+                  and (policy is None or policy.refugees_can_return(node))):
                 budget = rules.refuge_per_turn
                 for target in sorted(state.away):
+                    if self.sim.scales.focus.get(target) == 'pf2e':
+                        continue
                     returned = min(budget, state.away[target])
                     if not returned:
                         continue
@@ -241,13 +260,7 @@ class Settlements:
                     if not pool[kind]:
                         del pool[kind]
                     budget -= healed
-                    troop = self.sim.units.troops.types.get(kind)
-                    reserve = troop.recruit_from if troop is not None else None
-                    council = self.sim.council
-                    if (reserve and council is not None and owner in council.resources
-                            and reserve in council.resources[owner]):
-                        council.resources[owner][reserve] += healed
-                        council.net_production[reserve] = council.net_production.get(reserve, 0) + healed
+                    self.sim.units.troops.return_to_reserve(self.sim.council, owner, kind, healed)
                     self.sim.note('settlement_healed', node, 'Раненые бойцы выздоровели',
                                   owner=owner, troop=kind, healed=healed)
                 if not pool:

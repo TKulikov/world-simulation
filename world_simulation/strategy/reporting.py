@@ -41,6 +41,7 @@ class StrategyReports:
             history = metadata.get('attempts', [])
             recent.append({
                 **{key: record.get(key) for key in ('actor', 'turn', 'cause', 'error', 'invalid')},
+                'reason': (record.get('proposal') or {}).get('reason'),
                 'snapshot': record['context'][2], 'provider': metadata.get('provider'),
                 'model': metadata.get('model'), 'outcome': decision_outcome(record),
                 'recovered_after_retry': recovered_after_retry(record),
@@ -56,6 +57,7 @@ class StrategyReports:
             proposal = strategy.records[plan['record']].get('proposal') if plan['accepted'] else None
             active[actor] = {
                 'review': plan['review'], 'objective': proposal['objective'] if proposal else None,
+                'reason': proposal['reason'] if proposal else None,
                 'stages': dict(plan['status']),
             }
         return {

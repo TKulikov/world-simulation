@@ -1,0 +1,360 @@
+{
+  "version": 2,
+  "start": "0102-03-01",
+  "seed": 5,
+  "nodes": [
+    "западный двор",
+    "брод",
+    "восточный двор"
+  ],
+  "edges": {
+    "западный подход": {
+      "nodes": [
+        "западный двор",
+        "брод"
+      ],
+      "cost": 2
+    },
+    "восточный подход": {
+      "nodes": [
+        "брод",
+        "восточный двор"
+      ],
+      "cost": 1
+    }
+  },
+  "routes": {
+    "речной путь": {
+      "edges": [
+        "западный подход",
+        "восточный подход"
+      ],
+      "authority": "стража"
+    }
+  },
+  "wallets": {
+    "стража": 20,
+    "купец": 20,
+    "налётчики": 0
+  },
+  "stores": {
+    "рынок зерна": {
+      "owner": "стража",
+      "node": "западный двор",
+      "resource": "grain",
+      "grain": 40,
+      "minimum": 2,
+      "issue_per_turn": 1
+    },
+    "арсенал": {
+      "owner": "стража",
+      "node": "западный двор",
+      "resource": "стрелы",
+      "grain": 30,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "восточный амбар": {
+      "owner": "купец",
+      "node": "восточный двор",
+      "resource": "grain",
+      "grain": 0,
+      "minimum": 2,
+      "issue_per_turn": 0
+    }
+  },
+  "offers": {
+    "зерно на рынке": {
+      "source": "рынок зерна",
+      "amount": 4,
+      "price": 2
+    }
+  },
+  "caravans": {
+    "обоз": {
+      "owner": "купец",
+      "node": "западный двор",
+      "destination": "восточный амбар",
+      "supply_nodes": [],
+      "permits": {
+        "речной путь": null
+      },
+      "allowed_routes": [
+        "речной путь"
+      ],
+      "reserve": 12,
+      "capacity": 12,
+      "toll_limit": 0
+    }
+  },
+  "depots": {},
+  "actors": {
+    "стража": {
+      "provenance": "example",
+      "resources": {
+        "люди": 80
+      },
+      "goals": [],
+      "actions": []
+    },
+    "купец": {
+      "provenance": "example",
+      "resources": {
+        "люди": 80
+      },
+      "goals": [],
+      "actions": []
+    },
+    "налётчики": {
+      "provenance": "example",
+      "resources": {
+        "люди": 80
+      },
+      "goals": [],
+      "actions": []
+    }
+  },
+  "troop_types": {
+    "копейщики": {
+      "branch": "пехота",
+      "quality": 100,
+      "recruit_from": "люди"
+    }
+  },
+  "formations": {
+    "отряд стражи": {
+      "owner": "стража",
+      "node": "западный двор",
+      "control": 1,
+      "troops": {
+        "копейщики": 24
+      },
+      "branch_limits": {
+        "пехота": 24
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "охранник брода": {
+      "owner": "налётчики",
+      "node": "брод",
+      "control": 1,
+      "troops": {
+        "копейщики": 20
+      },
+      "branch_limits": {
+        "пехота": 20
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "отряд подкрепления": {
+      "owner": "стража",
+      "node": "западный двор",
+      "control": 1,
+      "troops": {
+        "копейщики": 20
+      },
+      "branch_limits": {
+        "пехота": 20
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "конвойный отряд": {
+      "owner": "купец",
+      "node": "западный двор",
+      "control": 1,
+      "troops": {
+        "копейщики": 30
+      },
+      "branch_limits": {
+        "пехота": 30
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    }
+  },
+  "units": {
+    "отряд стражи": {
+      "role": "дозор",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 8,
+      "capacity": 8,
+      "readiness": 2,
+      "upkeep": 1,
+      "routes": [
+        "речной путь"
+      ]
+    },
+    "охранник брода": {
+      "role": "налётчик",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 8,
+      "capacity": 8,
+      "readiness": 2,
+      "upkeep": 1,
+      "routes": [
+        "речной путь"
+      ]
+    },
+    "отряд подкрепления": {
+      "role": "резерв",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 8,
+      "capacity": 8,
+      "readiness": 2,
+      "upkeep": 1,
+      "routes": [
+        "речной путь"
+      ]
+    },
+    "конвойный отряд": {
+      "role": "охрана",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 10,
+      "capacity": 10,
+      "readiness": 3,
+      "upkeep": 1,
+      "routes": [
+        "речной путь"
+      ]
+    }
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "западный двор": {
+        "label": "Западный двор",
+        "source": "т",
+        "provenance": "hypothesis",
+        "owner": "стража"
+      },
+      "брод": {
+        "label": "Брод",
+        "source": "т",
+        "provenance": "hypothesis",
+        "owner": "налётчики"
+      },
+      "восточный двор": {
+        "label": "Восточный двор",
+        "source": "т",
+        "provenance": "hypothesis",
+        "owner": "стража"
+      }
+    },
+    "links": {
+      "западный подход": {
+        "nodes": [
+          "западный двор",
+          "брод"
+        ],
+        "source": "т",
+        "provenance": "hypothesis",
+        "edge": "западный подход"
+      },
+      "восточный подход": {
+        "nodes": [
+          "брод",
+          "восточный двор"
+        ],
+        "source": "т",
+        "provenance": "hypothesis",
+        "edge": "восточный подход"
+      }
+    }
+  },
+  "wars": {
+    "переход через брод": {
+      "parties": [
+        "стража",
+        "налётчики"
+      ],
+      "initial": "war"
+    },
+    "наезд на обоз": {
+      "parties": [
+        "налётчики",
+        "купец"
+      ],
+      "initial": "war"
+    }
+  },
+  "field_battle": {
+    "terrain": {
+      "брод": {
+        "width": 8,
+        "defense_modifier": 0.2
+      }
+    },
+    "reserve_factor": 0.3,
+    "defend_turns": 2,
+    "defend_bonus": 1
+  },
+  "fatigue": {
+    "march_loss": 25,
+    "battle_loss": 30,
+    "shortage_loss": 20,
+    "rest_recovery": 50
+  },
+  "road_capacity": {
+    "edges": {
+      "западный подход": 1
+    }
+  },
+  "gear": {
+    "items": {
+      "default": {
+        "store": "арсенал",
+        "battle_cost": 2,
+        "wear": 25,
+        "carry": 6,
+        "initial_stock": 6,
+        "initial_condition": 100,
+        "min_factor": 0.5
+      }
+    }
+  },
+  "convoys": {
+    "return_percent": 50,
+    "loss_percent": 25
+  },
+  "wounded": {
+    "percent": 50,
+    "heal_turns": 2,
+    "field_heal_turns": 5,
+    "hospitals": {
+      "западный двор": 20
+    }
+  },
+  "unit_orders": [
+    {
+      "turn": 1,
+      "authority": "стража",
+      "unit": "отряд стражи",
+      "action": "attack",
+      "target": "брод",
+      "opponent": "налётчики",
+      "committed": true
+    },
+    {
+      "turn": 1,
+      "authority": "стража",
+      "unit": "отряд подкрепления",
+      "action": "attack",
+      "target": "брод",
+      "opponent": "налётчики"
+    },
+    {
+      "turn": 1,
+      "authority": "налётчики",
+      "unit": "охранник брода",
+      "action": "defend",
+      "target": "брод"
+    }
+  ]
+}

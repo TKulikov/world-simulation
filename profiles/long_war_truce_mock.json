@@ -1,0 +1,284 @@
+{
+  "provider": "mock",
+  "fallback": "rule",
+  "mock": {
+    "west": {
+      "1": {
+        "reason": "Обоз дошёл вовремя — предлагаем перемирие",
+        "objective": "Заключить соглашение по итогам кампании",
+        "review_turn": 2,
+        "steps": [
+          {
+            "id": "offer",
+            "op": "action",
+            "args": {
+              "action": "offer_truce"
+            },
+            "earliest": 1,
+            "after": []
+          }
+        ]
+      },
+      "2": {
+        "reason": "Обоз дошёл вовремя — предлагаем перемирие",
+        "objective": "Заключить соглашение по итогам кампании",
+        "review_turn": 3,
+        "steps": [
+          {
+            "id": "offer",
+            "op": "action",
+            "args": {
+              "action": "offer_truce"
+            },
+            "earliest": 2,
+            "after": []
+          }
+        ]
+      },
+      "3": {
+        "reason": "Обоз дошёл вовремя — предлагаем перемирие",
+        "objective": "Заключить соглашение по итогам кампании",
+        "review_turn": 4,
+        "steps": [
+          {
+            "id": "offer",
+            "op": "action",
+            "args": {
+              "action": "offer_truce"
+            },
+            "earliest": 3,
+            "after": []
+          }
+        ]
+      },
+      "4": {
+        "reason": "Обоз дошёл вовремя — предлагаем перемирие",
+        "objective": "Заключить соглашение по итогам кампании",
+        "review_turn": 5,
+        "steps": [
+          {
+            "id": "offer",
+            "op": "action",
+            "args": {
+              "action": "offer_truce"
+            },
+            "earliest": 4,
+            "after": []
+          }
+        ]
+      },
+      "5": {
+        "reason": "Обоз дошёл вовремя — предлагаем перемирие",
+        "objective": "Заключить соглашение по итогам кампании",
+        "review_turn": 6,
+        "steps": [
+          {
+            "id": "offer",
+            "op": "action",
+            "args": {
+              "action": "offer_truce"
+            },
+            "earliest": 5,
+            "after": []
+          }
+        ]
+      },
+      "6": {
+        "reason": "Обоз дошёл вовремя — предлагаем перемирие",
+        "objective": "Заключить соглашение по итогам кампании",
+        "review_turn": 7,
+        "steps": [
+          {
+            "id": "offer",
+            "op": "action",
+            "args": {
+              "action": "offer_truce"
+            },
+            "earliest": 6,
+            "after": []
+          }
+        ]
+      },
+      "7": {
+        "reason": "Обоз дошёл вовремя — предлагаем перемирие",
+        "objective": "Заключить соглашение по итогам кампании",
+        "review_turn": 8,
+        "steps": [
+          {
+            "id": "offer",
+            "op": "action",
+            "args": {
+              "action": "offer_truce"
+            },
+            "earliest": 7,
+            "after": []
+          }
+        ]
+      },
+      "8": {
+        "reason": "Обоз дошёл вовремя — предлагаем перемирие",
+        "objective": "Заключить соглашение по итогам кампании",
+        "review_turn": 9,
+        "steps": [
+          {
+            "id": "offer",
+            "op": "action",
+            "args": {
+              "action": "offer_truce"
+            },
+            "earliest": 8,
+            "after": []
+          }
+        ]
+      },
+      "9": {
+        "reason": "Обоз дошёл вовремя — предлагаем перемирие",
+        "objective": "Заключить соглашение по итогам кампании",
+        "review_turn": 10,
+        "steps": [
+          {
+            "id": "offer",
+            "op": "action",
+            "args": {
+              "action": "offer_truce"
+            },
+            "earliest": 9,
+            "after": []
+          }
+        ]
+      },
+      "10": {
+        "reason": "Обоз дошёл вовремя — предлагаем перемирие",
+        "objective": "Заключить соглашение по итогам кампании",
+        "review_turn": 11,
+        "steps": [
+          {
+            "id": "offer",
+            "op": "action",
+            "args": {
+              "action": "offer_truce"
+            },
+            "earliest": 10,
+            "after": []
+          }
+        ]
+      },
+      "11": {
+        "reason": "Обоз дошёл вовремя — предлагаем перемирие",
+        "objective": "Заключить соглашение по итогам кампании",
+        "review_turn": 12,
+        "steps": [
+          {
+            "id": "offer",
+            "op": "action",
+            "args": {
+              "action": "offer_truce"
+            },
+            "earliest": 11,
+            "after": []
+          }
+        ]
+      },
+      "12": {
+        "reason": "Обоз дошёл вовремя — предлагаем перемирие",
+        "objective": "Заключить соглашение по итогам кампании",
+        "review_turn": 13,
+        "steps": [
+          {
+            "id": "offer",
+            "op": "action",
+            "args": {
+              "action": "offer_truce"
+            },
+            "earliest": 12,
+            "after": []
+          }
+        ]
+      }
+    },
+    "east": {
+      "1": {
+        "reason": "Ждём предложения другой стороны",
+        "objective": "Ответить на предложение",
+        "review_turn": 2,
+        "steps": []
+      },
+      "2": {
+        "reason": "Поставки восстановлены — подписываем перемирие",
+        "objective": "Подписать полученное соглашение",
+        "review_turn": 3,
+        "steps": [
+          {
+            "id": "sign",
+            "op": "action",
+            "args": {
+              "action": "sign_truce"
+            },
+            "earliest": 2,
+            "after": []
+          }
+        ]
+      },
+      "3": {
+        "reason": "Нет нового решения по соглашению",
+        "objective": "Сохранить план",
+        "review_turn": 4,
+        "steps": []
+      },
+      "4": {
+        "reason": "Нет нового решения по соглашению",
+        "objective": "Сохранить план",
+        "review_turn": 5,
+        "steps": []
+      },
+      "5": {
+        "reason": "Нет нового решения по соглашению",
+        "objective": "Сохранить план",
+        "review_turn": 6,
+        "steps": []
+      },
+      "6": {
+        "reason": "Нет нового решения по соглашению",
+        "objective": "Сохранить план",
+        "review_turn": 7,
+        "steps": []
+      },
+      "7": {
+        "reason": "Нет нового решения по соглашению",
+        "objective": "Сохранить план",
+        "review_turn": 8,
+        "steps": []
+      },
+      "8": {
+        "reason": "Нет нового решения по соглашению",
+        "objective": "Сохранить план",
+        "review_turn": 9,
+        "steps": []
+      },
+      "9": {
+        "reason": "Нет нового решения по соглашению",
+        "objective": "Сохранить план",
+        "review_turn": 10,
+        "steps": []
+      },
+      "10": {
+        "reason": "Нет нового решения по соглашению",
+        "objective": "Сохранить план",
+        "review_turn": 11,
+        "steps": []
+      },
+      "11": {
+        "reason": "Нет нового решения по соглашению",
+        "objective": "Сохранить план",
+        "review_turn": 12,
+        "steps": []
+      },
+      "12": {
+        "reason": "Нет нового решения по соглашению",
+        "objective": "Сохранить план",
+        "review_turn": 13,
+        "steps": []
+      }
+    }
+  }
+}

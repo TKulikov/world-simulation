@@ -1,6 +1,7 @@
 """Подключение стратегических контроллеров. По умолчанию сеть выключена."""
 
 from world_simulation.core.model import require
+from world_simulation.strategy.campaign import CampaignAgent
 from world_simulation.strategy.deepseek import SessionBudget, DeepSeekAgent
 from world_simulation.strategy.local import LocalLimits, LocalAgent
 from world_simulation.strategy.plans import Paused, Reply, decision_template
@@ -12,10 +13,11 @@ class MockAgent:
         self.fixtures = fixtures or {}
 
     def decide(self, context):
+        from copy import deepcopy
         decision = decision_template(context.actor, context.turn, context.snapshot)
         decision.update(reason='Тестовое решение', objective='Сохранить положение',
                         review_turn=context.turn + 6)
-        decision.update(self.fixtures.get(context.actor, {}).get(str(context.turn), {}))
+        decision.update(deepcopy(self.fixtures.get(context.actor, {}).get(str(context.turn), {})))
         return Reply(decision, {'provider': 'mock', 'model': 'fixture'})
 
 
@@ -35,9 +37,11 @@ def configure_strategy(simulation, config, allow_paid, notify):
                 for actor in simulation.council.resources}
     selected = {actor: profile.get('provider', config.get('provider', 'rule'))
                 if isinstance(profile, dict) else profile for actor, profile in profiles.items()}
-    require(all(provider in ('rule', 'mock', 'deepseek', 'human', 'local') for provider in selected.values()),
+    require(all(provider in ('rule', 'mock', 'deepseek', 'human', 'local', 'campaign')
+                for provider in selected.values()),
             'Неизвестный стратегический провайдер')
-    providers = {'mock': MockAgent(config.get('mock')), 'human': HumanAgent()}
+    providers = {'mock': MockAgent(config.get('mock')), 'human': HumanAgent(),
+                 'campaign': CampaignAgent()}
     agents = {}
     if 'deepseek' in selected.values():
         require(allow_paid, 'Запуск DeepSeek требует явного --allow-paid')

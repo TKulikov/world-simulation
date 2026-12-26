@@ -1,0 +1,28 @@
+{
+  "events": [
+    {
+      "turn": 1,
+      "edge": "мост через брод",
+      "open": false,
+      "notify": {}
+    },
+    {
+      "turn": 1,
+      "edge": "обходная тропа",
+      "open": false,
+      "notify": {}
+    },
+    {
+      "turn": 5,
+      "edge": "обходная тропа",
+      "open": true,
+      "notify": {}
+    },
+    {
+      "turn": 6,
+      "edge": "мост через брод",
+      "open": true,
+      "notify": {}
+    }
+  ]
+}

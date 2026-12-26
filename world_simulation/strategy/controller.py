@@ -55,7 +55,7 @@ class Strategy:
                 self.agents[successor] = agent
 
     def configure(self, agents, fallback='rule'):
-        require(fallback in ('rule', 'wait', 'pause', 'human'), 'Неизвестный резервный режим')
+        require(fallback in ('rule', 'wait', 'pause', 'human', 'campaign'), 'Неизвестный резервный режим')
         require(self.simulation.council is not None
                 and agents.keys() <= self.simulation.council.resources.keys(),
                 'Стратегический контроллер требует известных акторов')
@@ -92,10 +92,10 @@ class Strategy:
         self.controls = state.get('controls', {})
         self.waiting = state.get('waiting')
         self.pause_reason = state.get('pause_reason')
-        require(self.fallback in ('rule', 'wait', 'pause', 'human'), 'Неизвестный резервный режим')
+        require(self.fallback in ('rule', 'wait', 'pause', 'human', 'campaign'), 'Неизвестный резервный режим')
         for turn, control in self.controls.items():
             require(turn.isdecimal() and 1 <= int(turn) <= self.simulation.turn
-                    and control['fallback'] in ('rule', 'wait', 'pause', 'human')
+                    and control['fallback'] in ('rule', 'wait', 'pause', 'human', 'campaign')
                     and set(control['actors']) <= self.simulation.council.resources.keys(),
                     'Некорректная запись о профиле хода')
         if self.waiting is not None:
@@ -110,9 +110,16 @@ class Strategy:
             if row['accepted']:
                 plan = parse_plan(record['proposal'], Context(actor, turn, digest, body))
                 require(set(row['status']) == {stage.id for stage in plan.steps}
-                        and all(status in ('ready', 'done', 'moving', 'project', 'survey', 'recruiting', 'failed')
+                        and all(status in ('ready', 'done', 'moving', 'assaulting', 'project', 'survey', 'recruiting', 'failed')
                                 for status in row['status'].values()), 'Некорректное состояние этапов')
                 for stage in plan.steps:
+                    if row['status'][stage.id] == 'assaulting':
+                        roster = self.simulation.units
+                        assault = (roster.battles.assaults.get(stage.args['unit'])
+                                   if stage.op == 'attack' and roster is not None else None)
+                        require(assault is not None and assault.authority == owner
+                                and assault.target == stage.args['node'] and assault.opponent == stage.args['opponent'],
+                                'Нет действующего штурма для этапа плана')
                     if row['status'][stage.id] == 'recruiting':
                         roster = self.simulation.units
                         require(stage.op == 'reinforce' and roster is not None

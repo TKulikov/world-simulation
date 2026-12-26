@@ -35,6 +35,15 @@ CONFLICT_OPERATIONS = {
     'besiege': ('unit', 'node', 'opponent'),
     'prepare_siege': ('unit', 'node'),
 }
+GROUP_OPERATIONS = {
+    'defend': ('unit', 'node'),
+    'split': ('unit', 'target', 'share'),
+    'merge': ('unit', 'target'),
+    'deploy_park': ('unit', 'node'),
+    'use_park': ('unit', 'node'),
+}
+SHARE_REQUIRED = {'control', 'reserve', 'capacity', 'readiness', 'upkeep'}
+SHARE_ALLOWED = SHARE_REQUIRED | {'combat', 'troops'}
 
 
 def decision_template(actor, turn, snapshot):
@@ -260,7 +269,7 @@ def parse_plan(proposal, context):
         arg = path + '.args'
         fields(args, operations[op], arg)
         for name in operations[op]:
-            if name != 'amount':
+            if name not in ('amount', 'share'):
                 text(args[name], f'{arg}.{name}')
         references(step['after'], seen, path + '.after', 'нужен ID предшествующего этапа из steps', MAX_STAGES)
         number(step['earliest'], path + '.earliest', context.turn, review - 1)
@@ -268,6 +277,16 @@ def parse_plan(proposal, context):
         if 'unit' in args:
             identifier(args['unit'], data['units'], arg + '.unit',
                        'нужен ID своего формирования из view.units', 'mandate')
+            unit = data['units'][args['unit']]
+            if 'withdrawal' in unit and immediate:
+                check(op in ('retreat', 'surrender_unit'), 'unavailable_now', arg + '.unit',
+                      'отряду на отходе доступны только retreat и surrender_unit')
+                if op == 'retreat':
+                    identifier(args['node'], unit['withdrawal']['exits'], arg + '.node',
+                               'нужен доступный путь из withdrawal.exits', 'unavailable_now')
+        if op == 'surrender_unit':
+            check(args['opponent'] == unit.get('surrender_to'), 'mandate', arg + '.opponent',
+                  'сдать отряд можно только стороне из surrender_to')
         if op == 'reinforce':
             unit = data['units'][args['unit']]
             identifier(args['troop'], unit.get('recruitment', {}), arg + '.troop',
@@ -284,7 +303,8 @@ def parse_plan(proposal, context):
                   arg + '.unit', 'для марша нужно наземное формирование')
         if op in CRISIS_OPERATIONS:
             unit = data['units'][args['unit']]
-            check(unit.get('supply_crisis') is True or unit.get('morale_crisis') is True,
+            check(unit.get('supply_crisis') is True or unit.get('morale_crisis') is True
+                  or op == 'hold' and 'pocket' in unit,
                   'unavailable_now', arg + '.unit', 'нужен кризис снабжения или морали гарнизона')
             if op == 'surrender' and immediate:
                 identifier(args['opponent'], unit['besiegers'], arg + '.opponent',
@@ -317,6 +337,36 @@ def parse_plan(proposal, context):
                       'узел должен быть текущим или соседним на известном маршруте с известным противником')
                 identifier(args['opponent'], targets[args['node']], arg + '.opponent',
                            'нужна известная сторона, удерживающая или защищающая узел', 'mandate')
+        elif op in GROUP_OPERATIONS:
+            unit = data['units'][args['unit']]
+            if op == 'defend':
+                check(args['node'] == unit['node'], 'mandate', arg + '.node',
+                      'defend доступен только в текущем узле формирования')
+            elif op == 'split':
+                check(args['target'] not in data['units'], 'mandate', arg + '.target',
+                      'target при split задаёт ID нового отделения')
+                share = args['share']
+                check(type(share) is dict and SHARE_REQUIRED <= set(share) <= SHARE_ALLOWED
+                      and ('combat' in share or 'troops' in share),
+                      'share', arg + '.share',
+                      'нужны control, reserve, capacity, readiness, upkeep и combat или troops')
+                valid_values = all(type(value) in (int, float) and value >= 0
+                                   and (isinstance(value, int) or round(value, 1) == value)
+                                   for name, value in share.items() if name != 'troops')
+                troops_ok = ('troops' not in share or type(share['troops']) is dict and all(
+                    isinstance(kind, str) and type(count) is int and count > 0
+                    for kind, count in share['troops'].items()))
+                check(valid_values and troops_ok, 'share', arg + '.share',
+                      'значения share — неотрицательные числа до десятых, troops — целые положительные')
+            elif op == 'merge':
+                identifier(args['target'], data['units'], arg + '.target',
+                           'нужен ID присоединяемого отряда из view.units', 'mandate')
+                check(args['target'] != args['unit'], 'mandate', arg + '.target',
+                      'нельзя объединить отряд с самим собой')
+            else:
+                check(op in unit.get('park_orders', ())
+                      and args['node'] in unit.get('park_targets', {}).get(op, ()),
+                      'mandate', arg + '.node', 'нужна доступная цель осадного парка из park_targets')
         elif 'node' in args:
             unit = data['units'][args['unit']]
             check(args['node'] in unit.get('flight_destinations', {})
@@ -347,6 +397,8 @@ def parse_plan(proposal, context):
                       'для поставки требуется свободный остаток view.resources за вычетом view.retain')
             if op in ('move', 'retreat', 'march'):
                 unit = data['units'][args['unit']]
+                check(args['node'] not in unit.get('restricted_entry', ()), 'unavailable_now',
+                      arg + '.node', 'мирный вход в этот узел закрыт')
                 emergency = op == 'retreat' and args['node'] in unit.get('emergency_retreat', ())
                 check(unit['target'] is None and not unit['posted'] and unit['speed'] > 0
                       and (unit['reserve'] >= unit['upkeep'] or emergency), 'unavailable_now', arg + '.unit',

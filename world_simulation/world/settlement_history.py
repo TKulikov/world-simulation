@@ -119,6 +119,8 @@ def restore_settlements(settlements, saved, journal, planning):
         turn_demands = {node: site.demand_for(states[node].population(site)) for node, site in sites.items()}
         for node, site in sites.items():
             demanded[site.store] += turn_demands[node]
+            if not turn_demands[node]:
+                states[node].feed(site, 0)
         for event in row['entries']:
             kind, key = event['kind'], event['subject']
             if kind == 'issue' and key in settlements.by_store:
@@ -135,7 +137,8 @@ def restore_settlements(settlements, saved, journal, planning):
                 issued[key] += amount
                 fed.add(node)
             elif kind == 'garrison_morale':
-                require(key in fed and key not in counted, 'Нарушен порядок расчёта морали гарнизона')
+                require(key in sites and (key in fed or not turn_demands[key]) and key not in counted,
+                        'Нарушен порядок расчёта морали гарнизона')
                 morale(states[key], sites[key], event)
                 counted.add(key)
             elif kind == 'settlement_control':
@@ -167,7 +170,6 @@ def restore_settlements(settlements, saved, journal, planning):
                     and forces['units'][key]['target'] is None}
         for node, site in sites.items():
             paused = snapshot.get('scales', {}).get(node) == 'pf2e'
-            demand = site.demand_for(states[node].population(site))
             require((node in fed) == (turn_demands[node] > 0) and (node in counted) == (not paused),
                     'Неполный журнал поселения')
             returned = states[node].finish(site, besieged=node in besieged, paused=paused,

@@ -18,10 +18,24 @@ from world_simulation.forces.encounters import Contacts
 from world_simulation.forces.formations import Units
 from world_simulation.forces.fortifications import Fortifications
 from world_simulation.forces.pockets import Pockets
+from world_simulation.forces.capacity import RoadCapacity
+from world_simulation.forces.mobilization import Mobilization
+from world_simulation.forces.seasons import Seasons
+from world_simulation.forces.naval import Naval
+from world_simulation.forces.irregular import Irregular
+from world_simulation.politics.occupation import OccupationPolicy
+from world_simulation.politics.war_cost import WarCost
+from world_simulation.politics.obligations import Obligations
+from world_simulation.forces.gear import Gear
+from world_simulation.forces.convoy import Convoys
+from world_simulation.forces.care import WoundedCare
+from world_simulation.forces.recon import Recon
 from world_simulation.forces.siege_parks import SiegeParks
 from world_simulation.politics.allegiances import Allegiances
 from world_simulation.politics.governance import Politics
 from world_simulation.politics.splits import parse_split
+from world_simulation.politics.wars import Wars
+from world_simulation.politics.war_goals import WarGoals
 from world_simulation.strategy.controller import Strategy
 from world_simulation.strategy.plans import ActorReport, validate_reports
 from world_simulation.transport.records import (
@@ -64,7 +78,10 @@ class ScenarioLoader:
                     'council_mandate', 'house_governance', 'ground_supply_anchors',
                     'siege_parks', 'fortifications', 'fortification_repairs', 'reinforcement_sites', 'production_sites',
                     'depot_replenishment', 'supply_crises', 'troop_types', 'troop_scale',
-                    'rations_per_supply', 'settlements'}
+                    'rations_per_supply', 'settlements', 'wars', 'war_events', 'reconnaissance',
+                    'group_orders', 'field_battle', 'fatigue', 'road_capacity', 'gear', 'convoys',
+                    'wounded', 'mobilization', 'occupation_policy', 'war_cost',
+                    'seasons', 'naval', 'irregular'}
         require(isinstance(scenario, dict), 'Сценарий должен быть объектом JSON')
         require(required <= scenario.keys(), f'В сценарии отсутствуют поля: {sorted(required - scenario.keys())}')
         require(scenario.keys() <= required | optional,
@@ -78,7 +95,7 @@ class ScenarioLoader:
         for field in (
             'events', 'permit_events', 'destination_events', 'contacts', 'crisis_orders',
             'scene_resolutions', 'scale_events', 'unit_orders', 'kit_orders', 'survey_results',
-            'actor_reports', 'splits', 'political_events',
+            'actor_reports', 'splits', 'political_events', 'war_events', 'group_orders',
         ):
             require(isinstance(scenario.get(field, []), list), f'{field}: ожидается массив событий')
         sim.version = scenario.get('version', 1)
@@ -147,11 +164,21 @@ class ScenarioLoader:
         sim.settlements = Settlements(sim, scenario)
         if sim.council is not None and sim.map is not None:
             sim.council.territory = sim.map['places']
-        sim.contacts = Contacts(scenario, owners, sim.nodes, named_records, require, integer, sim.council) if contact_fields else None
+        sim.wars = Wars(scenario, owners)
+        sim.contacts = (Contacts(scenario, owners, sim.nodes, named_records, require, integer, sim.council,
+                                 wars=sim.wars, places=sim.map['places'] if sim.map else {})
+                        if contact_fields else None)
         sim.surveys = (Surveys(sim.map, sim.council.resources, scenario.get('survey_results', []))
                         if sim.map is not None and sim.council is not None else None)
         require(sim.surveys is not None or not scenario.get('survey_results'), 'Нет объявленных связей для разведки')
         sim.units = Units(scenario, sim) if 'units' in scenario else None
+        sim.gear = (Gear(sim, scenario['gear']) if 'gear' in scenario else None)
+        sim.convoys = (Convoys(sim, scenario['convoys']) if 'convoys' in scenario else None)
+        sim.care = (WoundedCare(sim, scenario['wounded']) if 'wounded' in scenario else None)
+        sim.capacity = (RoadCapacity(sim, scenario['road_capacity'])
+                        if 'road_capacity' in scenario else None)
+        sim.war_goals = WarGoals(sim) if any(war.goals for war in sim.wars.rules.values()) else None
+        sim.wars.goal_tracker = sim.war_goals
         require(sim.units is not None or not scenario.get('unit_orders'), 'Нет объявленных формирований')
         require(sim.units is not None or 'reinforcement_sites' not in scenario,
                 'Пункты пополнения требуют формирований')
@@ -160,6 +187,21 @@ class ScenarioLoader:
         require(sim.units is not None or 'rations_per_supply' not in scenario,
                 'rations_per_supply требует формирований')
         sim.allegiances = Allegiances(sim, scenario)
+        sim.mobilization = (Mobilization(sim, scenario['mobilization'])
+                            if 'mobilization' in scenario else None)
+        sim.occupation_policy = (OccupationPolicy(sim, scenario['occupation_policy'])
+                                 if 'occupation_policy' in scenario else None)
+        sim.war_cost = WarCost(sim, scenario['war_cost']) if 'war_cost' in scenario else None
+        has_obligations = any(getattr(term, field) for term in sim.allegiances.accords.terms.values()
+                              for field in ('withdraw', 'control', 'exchange', 'payments'))
+        sim.obligations = Obligations(sim) if has_obligations else None
+        sim.seasons = Seasons(sim, scenario['seasons']) if 'seasons' in scenario else None
+        sim.naval = Naval(sim, scenario['naval']) if 'naval' in scenario else None
+        if sim.units is not None:
+            require(sim.naval is not None or all(u.mobility != 'naval' for u in sim.units.units.values()),
+                    'Подвижность naval требует раздела naval')
+        sim.irregular = Irregular(sim, scenario['irregular']) if 'irregular' in scenario else None
+        sim.recon = (Recon(sim, scenario['reconnaissance']) if 'reconnaissance' in scenario else None)
         sim.pockets = (Pockets(sim, scenario['ground_supply_anchors'], owners)
                         if 'ground_supply_anchors' in scenario else None)
         sim.fortifications = (Fortifications(sim, scenario.get('fortification_repairs', {}))

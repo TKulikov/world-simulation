@@ -24,6 +24,27 @@ def formation_detail(event):
     if kind == 'unit_march':
         path = ' → '.join([event['node'], *event['path']])
         return f"{path} · скорость {event['speed']} · ходов {event['turns']}"
+    if kind == 'war_status':
+        details = f"{event['previous']} → {event['status']}"
+        if 'truce_until' in event:
+            details += f" · до хода {event['truce_until']} включительно"
+        if 'accords' in event:
+            details += ' · ' + ', '.join(f'{name} до хода {end}' for name, end in event['accords'].items())
+        return details + (f" · {event['cause']}" if 'cause' in event else '')
+    if kind == 'war_declared':
+        return f"{event['war']} · с хода {event['effective']}"
+    if kind == 'unit_routed':
+        return f"{event['node']} · готовность {event['before']} → {event['readiness']}"
+    if kind == 'unit_retreat':
+        return f"{event['node']} → {event['target']}"
+    if kind == 'unit_encircled':
+        return f"{event['node']} · ходов без выхода {event['blocked_turns']} из {event['capture_after']}"
+    if kind in ('withdrawal_open', 'withdrawal_ended'):
+        return event['node']
+    if kind == 'unit_captured':
+        return f"{event['node']} · пленных {event['people']} · у стороны {event['captor']}"
+    if kind == 'prisoners_released':
+        return f"{event['war']} · освобождено {event['people']} · в резерв {sum(event['reserves'].values())}"
     if kind == 'unit_progress':
         return f"{event['node']} → {event['target']} · {event['progress']}/{event['cost']}"
     if kind == 'unit_supply':
@@ -95,7 +116,8 @@ def run_cli(simulation_model) -> int:
         strategy.add_argument('--strategy', type=Path, help='профиль контроллеров')
         strategy.add_argument('--replay', type=Path, help='повторить выборы из сохранения')
         sub.add_argument('--allow-paid', action='store_true', help='разрешить платные запросы этого запуска')
-        sub.add_argument('--fallback', choices=('rule', 'wait', 'pause', 'human'), help='режим при недоступности')
+        sub.add_argument('--fallback', choices=('rule', 'wait', 'pause', 'human', 'campaign'),
+                         help='режим при недоступности')
         sub.add_argument('--review', action='append', default=[], metavar='ACTOR',
                          help='назначить пересмотр на следующий ход')
         sub.add_argument('--summary', action='store_true', help='вывести сводку вместо полного журнала')

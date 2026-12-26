@@ -116,6 +116,7 @@ class Trade:
         sim.reservations.pop(key, None)
         source.grain -= offer.amount
         caravan.cargo = offer.amount
+        caravan.origin_store = offer.source
         label = 'зерно' if source.resource == 'grain' else source.resource
         details = {'resource': source.resource} if source.resource != 'grain' else {}
         if offer.payment_delay and offer.price:

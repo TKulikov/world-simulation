@@ -3,13 +3,18 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from dataclasses import asdict
 from typing import TYPE_CHECKING
 
 from world_simulation.core.model import integer, named_records, require
 from world_simulation.core.persistence import read_checkpoint
 from world_simulation.economy.records import Debt, Depot, Reservation, Store
 from world_simulation.forces.legacy import upgrade_formations
+from world_simulation.forces.coordination import check_group_orders
+from world_simulation.forces.retreat_history import restore_retreats
+from world_simulation.forces.sieges import check_surrender_depots
 from world_simulation.politics.splits import parse_split
+from world_simulation.politics.war_history import restore_wars
 from world_simulation.strategy.plans import CONTEXT
 from world_simulation.transport.records import Caravan, Evacuation
 
@@ -61,6 +66,9 @@ class CheckpointReader:
         self._trade(simulation, state)
         self._inventory(simulation, state)
         self._communications(simulation, data, completed)
+        if simulation.wars.enabled:
+            # До структурных расколов доступны исходные полномочия сторон.
+            restore_wars(simulation, data)
         self._actors(simulation, state)
         self._world(simulation, state, completed)
         if data['version'] == 2 and simulation.contacts is not None:
@@ -134,6 +142,8 @@ class CheckpointReader:
             require(caravan.node in simulation.nodes and caravan.destination in store_resources
                     and store_resources[caravan.destination] == caravan_resources[key]
                     and integer(caravan.cargo) and integer(caravan.reserve)
+                    and (caravan.origin_store is None or caravan.origin_store in store_resources
+                         and store_resources[caravan.origin_store] == caravan_resources[key])
                     and (caravan.help_since is None or simulation.version == 2
                          and integer(caravan.help_since, 1) and caravan.help_since <= simulation.turn)
                     and (caravan.edge is None and caravan.heading is None and caravan.progress == 0
@@ -227,7 +237,7 @@ class CheckpointReader:
             simulation.contacts.balance.restore(data['journal'])
             require(simulation.contacts.balance.matches(),
                     'Нарушен баланс численности или штата формирований')
-            if 'pending' not in state['contacts']:
+            if 'pending' not in state['contacts'] and not simulation.wars.enabled:
                 for record in data['journal']:
                     for event in record['entries']:
                         key = (event['subject'], event.get('objective'))
@@ -238,11 +248,44 @@ class CheckpointReader:
                                 simulation.contacts.pending[key] = sorted(template.sides)
                         elif event['kind'] == 'contact':
                             simulation.contacts.pending.pop(key, None)
+        if simulation.war_goals is not None:
+            simulation.war_goals.restore(state.get('war_goals'), data['journal'])
         if simulation.allegiances.enabled:
             simulation.allegiances.restore(state['allegiances'])
         if simulation.fortifications is not None:
             simulation.fortifications.restore(state['fortifications'], data['journal'])
-        if simulation.units is not None and 'sieges' in state['units']:
-            simulation.units.sieges.restore(state['units'])
+        if simulation.units is not None:
+            check_surrender_depots(simulation, data)
+            check_group_orders(simulation.units, data['journal'], state['units'])
+            if simulation.units.fatigue is not None:
+                simulation.units.fatigue.restore(state['units'].get('fatigue', {}), data['journal'])
+            restore_retreats(simulation.units.retreats, data)
+            expected_disputes = simulation.units.battles.disputes_from_journal(data['journal'])
+            require({node: asdict(row) for node, row in expected_disputes.items()}
+                    == state['units'].get('disputes', {}), 'Спорные штурмы расходятся с журналом')
+            if 'sieges' in state['units']:
+                simulation.units.sieges.restore(state['units'])
+            if simulation.wars.enabled:
+                require(all(not simulation.units.battles.interruption(key, assault)
+                            for key, assault in simulation.units.battles.assaults.items()),
+                        'Сохранённый штурм противоречит состоянию войны')
+        if simulation.gear is not None:
+            simulation.gear.restore(state.get('gear'), data['journal'])
+        if simulation.convoys is not None:
+            simulation.convoys.restore(state.get('convoys'), data['journal'])
+        if simulation.care is not None:
+            simulation.care.restore(state.get('care'), data['journal'])
+        if simulation.mobilization is not None:
+            simulation.mobilization.restore(state.get('mobilization'), data['journal'])
+        if simulation.occupation_policy is not None:
+            simulation.occupation_policy.restore(state.get('occupation_policy'), data['journal'],
+                                                data.get('planning', ()))
+        if simulation.obligations is not None:
+            simulation.obligations.restore(state.get('obligations'), data['journal'],
+                                          data.get('planning', ()))
+        if simulation.irregular is not None:
+            simulation.irregular.restore(state.get('irregular'), data['journal'])
         if simulation.siege_parks is not None:
             simulation.siege_parks.restore(state['siege_parks'])
+        if simulation.recon is not None:
+            simulation.recon.restore(state.get('recon'), data['journal'], data.get('planning', ()))

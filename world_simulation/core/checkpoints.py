@@ -24,12 +24,24 @@ class SimulationCheckpoint:
                 key: {name: value for name, value in asdict(caravan).items()
                       if (sim.version == 2 or name not in ('capacity', 'profile'))
                       and (name not in ('denied_passes', 'priority', 'aid_recipients', 'help_since', 'observed_permits', 'permit_issued', 'offer_issued', 'suspended_routes') or value)
+                      and (name != 'origin_store' or sim.convoys is not None and value)
                       and (name != 'evacuation_price' or value is not None)}
                 for key, caravan in sim.caravans.items()
             },
             'closed_edges': sorted(sim.closed),
             **({'surveys': sim.surveys.snapshot()} if sim.surveys is not None and (sim.surveys.requests or sim.surveys.findings) else {}),
+            **({'recon': sim.recon.snapshot()} if sim.recon is not None else {}),
             **({'units': sim.units.snapshot()} if sim.units is not None else {}),
+            **({'gear': sim.gear.snapshot()} if sim.gear is not None else {}),
+            **({'convoys': sim.convoys.snapshot()} if sim.convoys is not None else {}),
+            **({'care': sim.care.snapshot()} if sim.care is not None else {}),
+            **({'mobilization': sim.mobilization.snapshot()} if sim.mobilization is not None else {}),
+            **({'occupation_policy': sim.occupation_policy.snapshot()}
+               if sim.occupation_policy is not None else {}),
+            **({'obligations': sim.obligations.snapshot()} if sim.obligations is not None else {}),
+            **({'irregular': sim.irregular.snapshot()} if sim.irregular is not None else {}),
+            **({'wars': sim.wars.snapshot()} if sim.wars.enabled else {}),
+            **({'war_goals': sim.war_goals.snapshot()} if sim.war_goals is not None else {}),
             **({'pockets': sim.pockets.snapshot()} if sim.pockets is not None else {}),
             **({'settlements': sim.settlements.snapshot()} if sim.settlements.sites else {}),
             **({'fortifications': sim.fortifications.snapshot()} if sim.fortifications is not None else {}),

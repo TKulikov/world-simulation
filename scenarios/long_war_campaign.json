@@ -1,0 +1,433 @@
+{
+  "version": 2,
+  "start": "0103-05-01",
+  "days_per_turn": 1,
+  "seed": 11,
+  "nodes": [
+    "тыл",
+    "брод",
+    "обход",
+    "посёлок",
+    "лагерь"
+  ],
+  "edges": {
+    "дорога на брод": {
+      "nodes": [
+        "тыл",
+        "брод"
+      ],
+      "cost": 1
+    },
+    "мост через брод": {
+      "nodes": [
+        "брод",
+        "посёлок"
+      ],
+      "cost": 1
+    },
+    "дорога в обход": {
+      "nodes": [
+        "тыл",
+        "обход"
+      ],
+      "cost": 2
+    },
+    "обходная тропа": {
+      "nodes": [
+        "обход",
+        "посёлок"
+      ],
+      "cost": 2
+    },
+    "путь осады": {
+      "nodes": [
+        "лагерь",
+        "посёлок"
+      ],
+      "cost": 1
+    }
+  },
+  "routes": {
+    "снабжение": {
+      "edges": [
+        "дорога на брод",
+        "мост через брод",
+        "дорога в обход",
+        "обходная тропа"
+      ],
+      "authority": "west"
+    },
+    "осада": {
+      "edges": [
+        "путь осады"
+      ],
+      "authority": "east"
+    }
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "тыл": {
+        "label": "тыл",
+        "source": "т",
+        "provenance": "hypothesis",
+        "owner": "west"
+      },
+      "брод": {
+        "label": "брод",
+        "source": "т",
+        "provenance": "hypothesis",
+        "owner": "west"
+      },
+      "обход": {
+        "label": "обход",
+        "source": "т",
+        "provenance": "hypothesis",
+        "owner": "west"
+      },
+      "посёлок": {
+        "label": "посёлок",
+        "source": "т",
+        "provenance": "hypothesis",
+        "owner": "west"
+      },
+      "лагерь": {
+        "label": "лагерь",
+        "source": "т",
+        "provenance": "hypothesis",
+        "owner": "east"
+      }
+    },
+    "links": {
+      "дорога на брод": {
+        "nodes": [
+          "тыл",
+          "брод"
+        ],
+        "source": "т",
+        "provenance": "hypothesis",
+        "edge": "дорога на брод"
+      },
+      "мост через брод": {
+        "nodes": [
+          "брод",
+          "посёлок"
+        ],
+        "source": "т",
+        "provenance": "hypothesis",
+        "edge": "мост через брод"
+      },
+      "дорога в обход": {
+        "nodes": [
+          "тыл",
+          "обход"
+        ],
+        "source": "т",
+        "provenance": "hypothesis",
+        "edge": "дорога в обход"
+      },
+      "обходная тропа": {
+        "nodes": [
+          "обход",
+          "посёлок"
+        ],
+        "source": "т",
+        "provenance": "hypothesis",
+        "edge": "обходная тропа"
+      },
+      "путь осады": {
+        "nodes": [
+          "лагерь",
+          "посёлок"
+        ],
+        "source": "т",
+        "provenance": "hypothesis",
+        "edge": "путь осады"
+      }
+    }
+  },
+  "wallets": {
+    "west": 40,
+    "east": 40,
+    "торговец": 0
+  },
+  "stores": {
+    "склад торговца": {
+      "owner": "торговец",
+      "node": "тыл",
+      "resource": "grain",
+      "grain": 60,
+      "minimum": 2,
+      "issue_per_turn": 0
+    },
+    "амбар посёлка": {
+      "owner": "west",
+      "node": "посёлок",
+      "resource": "grain",
+      "grain": 4,
+      "minimum": 2,
+      "issue_per_turn": 0
+    }
+  },
+  "offers": {
+    "зерно": {
+      "source": "склад торговца",
+      "amount": 4,
+      "price": 1
+    }
+  },
+  "caravans": {
+    "обоз": {
+      "owner": "west",
+      "node": "тыл",
+      "destination": "амбар посёлка",
+      "supply_nodes": [],
+      "permits": {
+        "снабжение": null
+      },
+      "allowed_routes": [
+        "снабжение"
+      ],
+      "reserve": 24,
+      "capacity": 24,
+      "toll_limit": 0
+    }
+  },
+  "production_sites": {
+    "амбар посёлка": {
+      "amount": 1,
+      "starts": 1
+    }
+  },
+  "depots": {},
+  "actors": {
+    "west": {
+      "provenance": "example",
+      "resources": {},
+      "goals": [],
+      "actions": [
+        {
+          "id": "offer_truce",
+          "kind": "propose_accord",
+          "resource": "перемирие",
+          "amount": 1,
+          "cost": {}
+        },
+        {
+          "id": "offer_peace",
+          "kind": "propose_accord",
+          "resource": "мир",
+          "amount": 1,
+          "cost": {}
+        }
+      ]
+    },
+    "east": {
+      "provenance": "example",
+      "resources": {},
+      "goals": [],
+      "actions": [
+        {
+          "id": "sign_truce",
+          "kind": "sign_accord",
+          "resource": "перемирие",
+          "amount": 1,
+          "cost": {}
+        },
+        {
+          "id": "sign_peace",
+          "kind": "sign_accord",
+          "resource": "мир",
+          "amount": 1,
+          "cost": {}
+        }
+      ]
+    },
+    "торговец": {
+      "provenance": "example",
+      "resources": {},
+      "goals": [],
+      "actions": []
+    }
+  },
+  "troop_types": {
+    "стражники": {
+      "branch": "стража",
+      "quality": 100
+    }
+  },
+  "formations": {
+    "гарнизон": {
+      "owner": "west",
+      "node": "посёлок",
+      "control": 1,
+      "troops": {
+        "стражники": 12
+      },
+      "branch_limits": {
+        "стража": 12
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "осадный": {
+      "owner": "east",
+      "node": "лагерь",
+      "control": 1,
+      "troops": {
+        "стражники": 12
+      },
+      "branch_limits": {
+        "стража": 12
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    }
+  },
+  "units": {
+    "гарнизон": {
+      "role": "гарнизон",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 10,
+      "capacity": 10,
+      "upkeep": 1,
+      "routes": [
+        "снабжение"
+      ]
+    },
+    "осадный": {
+      "role": "осадный",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 10,
+      "capacity": 10,
+      "upkeep": 1,
+      "routes": [
+        "осада"
+      ]
+    }
+  },
+  "wars": {
+    "осада": {
+      "parties": [
+        "west",
+        "east"
+      ],
+      "initial": "war",
+      "goals": {
+        "восток удерживает посёлок": {
+          "side": "east",
+          "node": "посёлок",
+          "state": "control",
+          "hold": 2
+        }
+      }
+    }
+  },
+  "settlements": {
+    "посёлок": {
+      "store": "амбар посёлка",
+      "population": 8,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 10,
+        "isolation_loss": 5,
+        "civilian_shortage_loss": 20,
+        "garrison_shortage_loss": 10,
+        "recovery": 12
+      },
+      "aftermath": {
+        "wounded_divisor": 2,
+        "heal_per_turn": 2,
+        "refuge_nodes": [],
+        "refuge_per_turn": 0,
+        "ruin_per_battle": 2,
+        "rebuild_cost": 1,
+        "rebuild_amount": 2
+      }
+    }
+  },
+  "diplomatic_accords": {
+    "перемирие": {
+      "proposer": "west",
+      "parties": [
+        "west",
+        "east"
+      ],
+      "purpose": "Перемирие после поставок",
+      "duration": 12,
+      "truce": "осада"
+    },
+    "мир": {
+      "proposer": "west",
+      "parties": [
+        "west",
+        "east"
+      ],
+      "purpose": "Мир и возврат контроля",
+      "duration": 10,
+      "peace": "осада",
+      "control": [
+        {
+          "node": "посёлок",
+          "side": "west"
+        }
+      ],
+      "payments": [
+        {
+          "payer": "east",
+          "payee": "west",
+          "amount": 6,
+          "per_turn": 2
+        }
+      ]
+    }
+  },
+  "events": [],
+  "unit_orders": [
+    {
+      "turn": 1,
+      "authority": "east",
+      "unit": "осадный",
+      "action": "besiege",
+      "target": "посёлок",
+      "opponent": "west"
+    },
+    {
+      "turn": 3,
+      "authority": "west",
+      "unit": "гарнизон",
+      "action": "surrender",
+      "target": "посёлок",
+      "opponent": "east",
+      "when": {
+        "morale_crisis": true
+      }
+    },
+    {
+      "turn": 4,
+      "authority": "west",
+      "unit": "гарнизон",
+      "action": "surrender",
+      "target": "посёлок",
+      "opponent": "east",
+      "when": {
+        "morale_crisis": true
+      }
+    },
+    {
+      "turn": 5,
+      "authority": "west",
+      "unit": "гарнизон",
+      "action": "surrender",
+      "target": "посёлок",
+      "opponent": "east",
+      "when": {
+        "morale_crisis": true
+      }
+    }
+  ]
+}

@@ -64,7 +64,7 @@ class UnitOrganization:
         form, joined = roster.forms[key], roster.forms[other]
         unit, added = roster.units[key], roster.units[other]
         if (added.target is not None or other in roster.marches or other in roster.battles.assaults
-                or other in roster.sieges.active
+                or other in roster.sieges.active or other in roster.retreats.active
                 or (form.node, form.owner) != (joined.node, joined.owner)
                 or roster.simulation.allegiances.commander(other, joined.owner) != joined.owner
                 or (unit.role, unit.profile, unit.speed, unit.routes, unit.review_after, unit.mobility)
@@ -79,6 +79,8 @@ class UnitOrganization:
         if unit.profile not in roster.supply.rations_per_supply:
             unit.upkeep += added.upkeep
         roster.set_composition(key, combined)
+        if roster.simulation.mobilization is not None:
+            roster.simulation.mobilization.on_merge(key, other)
         unit.missed_streak = max(unit.missed_streak, added.missed_streak)
         unit.recovery_remaining = max(unit.recovery_remaining, added.recovery_remaining)
         roster.contacts.merge_losses(key, other)

@@ -6,6 +6,28 @@ from world_simulation.core.model import combat_points, combat_value, integer, na
 from world_simulation.forces.battles import OCCUPATION
 
 
+def check_surrender_depots(sim, data):
+    if sim.splits or sim.politics.splits or sim.allegiances.services.owners:
+        return
+    initial = sim.scenario.get('depots', {})
+    expected = {name: (row['owner'], list(row.get('authorized', []))) for name, row in initial.items()}
+    for turn in data['journal']:
+        for entry in turn['entries']:
+            if entry['kind'] != 'siege_surrender' or entry.get('supplies') not in ('transfer', 'shared'):
+                continue
+            for name, depot in sim.depots.items():
+                if depot.node != entry['subject']:
+                    continue
+                owner, authorized = expected[name]
+                if entry['recipient'] not in authorized:
+                    authorized = [*authorized, entry['recipient']]
+                if entry['supplies'] == 'shared' and entry['defender'] not in authorized:
+                    authorized = [*authorized, entry['defender']]
+                expected[name] = (entry['recipient'], authorized)
+    require(all((sim.depots[name].owner, sim.depots[name].authorized) == value
+                for name, value in expected.items()), 'Доступ к складам после капитуляции расходится с журналом')
+
+
 @dataclass(frozen=True)
 class Siege:
     authority: str
@@ -108,9 +130,95 @@ class Sieges:
 
     def isolated(self, node, defender, sieges):
         sim = self.units.simulation
-        blocked = {siege.edge for siege in sieges if siege.owner != defender}
+        blocked = {siege.edge for siege in sieges if sim.wars.hostile(siege.owner, defender)}
         return all(edge in sim.closed or sim.road_hazard(edge) is not None or edge in blocked
                    for edge, road in sim.edges.items() if node in road.nodes)
+
+    def exit_target(self, key, node, defender):
+        units = self.units
+        unit = units.units[key]
+        choices = {}
+        for edge, road in units.simulation.edges.items():
+            if node not in road.nodes or not units.movement.allowed(unit, edge, defender):
+                continue
+            target = road.nodes[1 - road.nodes.index(node)]
+            if (units.entry_restricted(target, defender)
+                    or not units.simulation.politics.allows_move(defender, target, unit)
+                    or units.simulation.scales.focus.get(target) == 'pf2e'
+                    or any(units.simulation.wars.hostile(defender, other.owner)
+                           and units.contacts.present(other_key, target)
+                           for other_key, other in units.forms.items())):
+                continue
+            choices[target] = min(choices.get(target, road.cost), road.cost)
+        ranked = sorted(choices, key=lambda place: (units.node_holder(place) != defender, choices[place], place))
+        return ranked[0] if ranked else None
+
+    def disarm_unit(self, key, node, defender, note):
+        units = self.units
+        form = units.forms[key]
+        troops = dict(form.troops)
+        units.set_composition(key, units.troops.with_counts(form, {}))
+        units.contacts.clear_losses(key)
+        reserves = {}
+        for kind, count in sorted(troops.items()):
+            resource = units.troops.return_to_reserve(units.simulation.council, defender, kind, count)
+            if resource:
+                reserves[resource] = reserves.get(resource, 0) + count
+        note('unit_disarmed', key, 'Гарнизон разоружён при капитуляции', owner=defender,
+             node=node, troops=troops, people=sum(troops.values()), reserves=reserves)
+
+    def apply_surrender_rule(self, rule, war, target, defender, recipient, note):
+        units = self.units
+        sim = units.simulation
+        if rule.supplies != 'keep':
+            for name, depot in sorted(sim.depots.items()):
+                if depot.node != target:
+                    continue
+                authorized = list(depot.authorized)
+                if recipient not in authorized:
+                    authorized.append(recipient)
+                owner = depot.owner
+                if rule.supplies == 'transfer':
+                    owner = recipient
+                elif rule.supplies == 'shared':
+                    owner = recipient
+                    if defender not in authorized:
+                        authorized.append(defender)
+                sim.depots[name] = replace(depot, owner=owner, authorized=authorized)
+        garrison = sorted(
+            group for group, form in units.forms.items()
+            if group in units.units and form.owner == defender and form.node == target
+            and units.units[group].mobility == 'ground' and group not in units.retreats.active
+            and units.contacts.present(group, target))
+        for group in garrison:
+            mode = rule.garrison
+            if mode == 'stay':
+                continue
+            units.battles.cancel(group)
+            self.cancel(group, note)
+            units.marches.pop(group, None)
+            if sim.siege_parks is not None:
+                sim.siege_parks.cancel(group, note)
+            if group in units.reinforcement_transfers:
+                units.reinforcements.cancel(group, note, 'surrender')
+            if mode == 'exit':
+                destination = self.exit_target(group, target, defender)
+                if destination is None:
+                    mode = rule.fallback
+                else:
+                    units.stop(units.units[group])
+                    units.forms[group] = replace(units.forms[group], node=destination)
+                    units.contacts.clear_losses(group)
+                    units.contacts.vacate(group, note)
+                    note('unit_move', group, 'Гарнизон выведен по условиям капитуляции',
+                         node=destination, reason='surrender_exit')
+                    continue
+            if mode == 'capture':
+                units.retreats.capture(group, recipient, 'siege_surrender', note)
+            elif mode == 'disarm':
+                units.stop(units.units[group])
+                units.contacts.vacate(group, note)
+                self.disarm_unit(group, target, defender, note)
 
     def surrender(self, key, order, note):
         units = self.units
@@ -133,14 +241,26 @@ class Sieges:
                     if assault.target == target}
         if any(units.forms[group].owner not in (defender, recipient) for group in assaults):
             return False
+        war = units.simulation.wars.between(defender, recipient)
+        rule = units.simulation.wars.rules[war].surrender if war in units.simulation.wars.rules else None
+        if rule is not None and (rule.garrison != 'stay' or rule.supplies != 'keep'):
+            sim = units.simulation
+            local_depots = [name for name, depot in sim.depots.items() if depot.node == target]
+            if (any(depot.price != 0 for depot in sim.depots.values() if depot.node == target)
+                    or any(name in sim.allegiances.services.owners for name in local_depots)):
+                return False
         units.contacts.claims.setdefault(target, {})[OCCUPATION] = recipient
         units.marches.pop(key, None)
         for group, assault in assaults.items():
             if units.forms[group].owner == recipient and assault.opponent == defender:
                 units.stop(units.units[group])
                 units.battles.cancel(group)
+        extra = ({'garrison': rule.garrison, 'supplies': rule.supplies}
+                 if rule is not None and (rule.garrison != 'stay' or rule.supplies != 'keep') else {})
         note('siege_surrender', target, 'Военный контроль передан при капитуляции', defender=defender,
-             recipient=recipient, unit=key)
+             recipient=recipient, unit=key, **extra)
+        if rule is not None:
+            self.apply_surrender_rule(rule, war, target, defender, recipient, note)
         for actor in (defender, recipient):
             note('siege_report', actor, 'Получено донесение о капитуляции',
                  node=target, defender=defender, recipient=recipient)
@@ -153,6 +273,7 @@ class Sieges:
         form, unit = units.forms[key], units.units[key]
         return (units.battles.ready(key) and unit.target is None and unit.missed_streak == 0
                 and form.owner == siege.owner and siege.opponent != siege.owner
+                and not units.conflict_limit(key, siege.target, siege.opponent)
                 and key not in units.contacts.holders.values()
                 and siege.authority == units.simulation.allegiances.commander(key, form.owner)
                 and set(units.simulation.edges[siege.edge].nodes) == {form.node, siege.target}
@@ -170,8 +291,14 @@ class Sieges:
         for key, siege in sorted(self.established.items()):
             self.approaches.setdefault(siege.edge, []).append((key, siege.owner))
 
-    def blockade(self, edge, owner):
-        return next((key for key, side in self.approaches.get(edge, ()) if side != owner), None)
+    def blockade(self, edge, owner, *, live=False):
+        if live:
+            # После боёв и перед сдачей учитываем снятые и начатые в этом ходу блокады.
+            return next((key for key, siege in sorted(self.active.items()) if siege.edge == edge
+                         and self.units.simulation.wars.hostile(siege.owner, owner)
+                         and self.can_hold(key, siege)), None)
+        return next((key for key, side in self.approaches.get(edge, ())
+                     if self.units.simulation.wars.hostile(side, owner)), None)
 
     def snapshot(self):
         return {key: siege.record() for key, siege in self.active.items()}

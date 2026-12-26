@@ -10,7 +10,7 @@ from world_simulation.politics.accords import ACCORD_ACTIONS
 from world_simulation.politics.allegiances import POLITICAL_ACTIONS
 from world_simulation.politics.devastation import DEVASTATION_ACTIONS
 from world_simulation.strategy.plans import (
-    CONFLICT_OPERATIONS, CRISIS_OPERATIONS, MAX_CONTEXT_BYTES, OPERATIONS, Context,
+    CONFLICT_OPERATIONS, CRISIS_OPERATIONS, GROUP_OPERATIONS, MAX_CONTEXT_BYTES, OPERATIONS, Context,
 )
 
 if TYPE_CHECKING:
@@ -107,6 +107,7 @@ class ContextBuilder:
             if row.actor == actor and row.turn <= sim.turn:
                 rows.append({**row.record(), 'id': record_id('report', row.id)})
         reports = {'battle_report': 'battle', 'contact_report': 'contact',
+                   'field_report': 'field', 'prisoners_released': 'release',
                    'fortification_report': 'fortification',
                    'morale_crisis': 'morale_crisis', 'settlement_report': 'settlement',
                    'siege_report': 'siege', 'unit_supply_crisis': 'supply_crisis'}
@@ -122,6 +123,9 @@ class ContextBuilder:
                                  'source': 'донесение формирования', 'turn': delivered,
                                  'observed': previous['turn']})
         rows.extend(sim.allegiances.evidence(actor))
+        rows.extend(sim.wars.evidence(actor, sim))
+        if sim.war_goals is not None:
+            rows.extend(sim.war_goals.evidence(actor))
         return sorted(rows, key=lambda row: (row['turn'], row['id']))
 
     def commanded_units(self, actor):
@@ -150,19 +154,51 @@ class ContextBuilder:
                               posted=key in sim.contacts.holders.values())
             if self.version >= 3:
                 units[key].update(sim.units.troops.describe(form))
+                units[key].update(sim.units.retreats.describe(key))
+                if sim.units.fatigue is not None:
+                    units[key].update(sim.units.fatigue.describe(key))
+                if sim.gear is not None:
+                    units[key].update(sim.gear.describe(key))
+                if sim.convoys is not None and key in sim.convoys.escorts:
+                    units[key]['escort'] = sim.convoys.escorts[key]
+                if sim.irregular is not None and key in sim.irregular.states:
+                    units[key]['irregular'] = sim.irregular.describe(key)
                 units[key].update(sim.units.supply.describe(key))
                 if sim.fortifications is not None and (options := sim.fortifications.options(key, actor)):
                     units[key]['fort_orders'] = options
                 if options := sim.settlements.restore_options(key, actor):
                     units[key]['settlement_orders'] = options
                 units[key]['speed'] = sim.units.movement.speed(key)
-                if 'flight_destinations' not in units[key]:
+                if unit.mobility == 'ground':
+                    if sim.wars.enabled:
+                        nearby = {node for edge in edges if form.node in sim.edges[edge].nodes
+                                  for node in sim.edges[edge].nodes if node != form.node}
+                        restricted = sorted(node for node in nearby if sim.units.entry_restricted(node, form.owner))
+                        if restricted:
+                            units[key]['restricted_entry'] = restricted
                     targets, prepare = sim.units.conflict_options(key, actor)
                     if targets:
                         units[key]['conflict_targets'] = targets
                     if prepare is not None:
                         units[key]['siege_orders'] = ['prepare_siege']
                         units[key]['siege_target'] = prepare
+                parks = sim.siege_parks
+                if parks is not None and sim.fortifications is not None:
+                    park_orders, park_targets = [], {}
+                    targets = sorted({siege.target for siege in sim.units.sieges.established.values()
+                                      if next(parks.approaches(key, siege.target, established=True), None)
+                                      and sim.fortifications.remaining(siege.target)})
+                    if targets:
+                        park_orders.append('deploy_park')
+                        park_targets['deploy_park'] = targets
+                    deployment = parks.active.get(key)
+                    if (deployment is not None and sim.turn >= deployment.ready_turn
+                            and parks.valid(key, deployment)):
+                        park_orders.append('use_park')
+                        park_targets['use_park'] = [deployment.target]
+                    if park_orders:
+                        units[key]['park_orders'] = park_orders
+                        units[key]['park_targets'] = park_targets
                 transfer = sim.units.reinforcement_transfers.get(key)
                 if transfer:
                     units[key]['reinforcement'] = asdict(transfer)
@@ -184,7 +220,9 @@ class ContextBuilder:
                 units[key]['march'] = sim.units.marches[key].path
             if key in sim.units.battles.assaults:
                 assault = sim.units.battles.assaults[key]
-                units[key]['assault'] = {'node': assault.target, 'committed': assault.committed}
+                units[key]['assault'] = {'node': assault.target, 'committed': assault.committed,
+                                         **({'disputed': True}
+                                            if assault.target in sim.units.battles.disputes else {})}
             if form.owner != actor:
                 units[key]['owner'] = form.owner
             if unit.mobility == 'flight':
@@ -234,6 +272,10 @@ class ContextBuilder:
             body['local_services'] = services
         if accords:
             body['diplomatic_accords'] = accords
+        if wars := sim.wars.visible(actor):
+            body['wars'] = wars
+        if sim.units is not None and (prisoners := sim.units.retreats.prisoners.visible(actor)):
+            body['prisoners'] = prisoners
         if control := sim.allegiances.feudal.known_nodes(actor):
             body['local_control'] = control
         if support := sim.allegiances.visible(actor):
@@ -310,6 +352,11 @@ class ContextBuilder:
                 body['order_history'] = body['order_history'][1:]
             elif len(body.get('decision_history', [])) > 1:
                 body['decision_history'] = body['decision_history'][1:]
+            elif body.get('unit_history'):
+                body['unit_history'] = body['unit_history'][1:]
+            elif body.get('map_edges'):
+                body.pop('map_edges')
+                body.pop('closed_edges', None)
             else:
                 break
 
@@ -337,6 +384,10 @@ class ContextBuilder:
         history = {'unit_move', 'unit_blocked', 'unit_shortage', 'unit_readiness', 'unit_desertion',
                    'unit_supply_hold', 'unit_morale_hold', 'unit_emergency_retreat', 'unit_recovery', 'unit_rest_blocked'}
         if self.version >= 3:
+            if any('surrender_to' in unit for unit in units.values()):
+                operations['surrender_unit'] = ('unit', 'opponent')
+            if any('pocket' in unit for unit in units.values()):
+                operations['hold'] = CRISIS_OPERATIONS['hold']
             for op in FORT_ORDERS:
                 if any(op in unit.get('fort_orders', ()) for unit in units.values()):
                     operations[op] = ('unit', 'node')
@@ -356,11 +407,22 @@ class ContextBuilder:
                 if any(op in unit.get('settlement_orders', ()) for unit in units.values()):
                     operations[op] = ('unit', 'node')
                     history.add('settlement_restored')
+            if any(unit.get('target') is None and unit.get('readiness') for unit in units.values()):
+                operations['defend'] = GROUP_OPERATIONS['defend']
+            if any(unit.get('target') is None and 'march' not in unit and unit.get('headcount')
+                   for unit in units.values()):
+                operations['split'] = GROUP_OPERATIONS['split']
+            if len(units) >= 2:
+                operations['merge'] = GROUP_OPERATIONS['merge']
+            for op in ('deploy_park', 'use_park'):
+                if any(op in unit.get('park_orders', ()) for unit in units.values()):
+                    operations[op] = GROUP_OPERATIONS[op]
             history.update(('unit_march', 'unit_progress', 'unit_reinforced', 'unit_recruitment_blocked',
                             'unit_resupplied', 'unit_resupply_blocked',
                             'unit_reinforcement_dispatched', 'unit_reinforcement_delayed',
                             'unit_reinforcement_cancelled',
-                            'siege_started', 'siege_prepared', 'siege_ended'))
+                            'siege_started', 'siege_prepared', 'siege_ended', 'assault_delayed',
+                            'unit_retreat', 'withdrawal_ended', 'unit_pocket_hold'))
         body = {
             'version': self.version, 'actor': actor, 'turn': sim.turn,
             'profile': {key: value for key, value in council.profiles[actor].items() if key != 'source'},
@@ -387,6 +449,24 @@ class ContextBuilder:
             body['fortifications'] = forts
         if self.version >= 3 and (sites := sim.settlements.summary(actor)):
             body['settlements'] = sites
+        if sim.recon is not None:
+            body['reconnaissance'] = sim.recon.visible(actor)
+        if sim.care is not None:
+            body['wounded_care'] = sim.care.totals(actor)
+        if sim.war_cost is not None:
+            body['war_cost'] = sim.war_cost.visible(actor)
+        if sim.obligations is not None:
+            body['obligations'] = sim.obligations.summary(actor)
+        if sim.occupation_policy is not None:
+            body['occupation_policy'] = sim.occupation_policy.context_rows(actor)
+        if sim.seasons is not None and sim.seasons.current() is not None:
+            current = sim.seasons.current()
+            body['weather'] = {'name': current['name'], 'cost_bonus': current['cost_bonus'],
+                               'upkeep_factor': current['upkeep_factor'],
+                               'visibility': current['visibility']}
+        if sim.recon is not None or sim.war_goals is not None:
+            body['map_edges'] = {key: list(edge.nodes) for key, edge in sorted(sim.edges.items())}
+            body['closed_edges'] = sorted(sim.closed)
         self._add_politics(body, actor, actions, accords)
         if units and self.version >= 3:
             types = sim.units.troops.types

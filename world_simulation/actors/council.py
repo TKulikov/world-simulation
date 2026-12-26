@@ -157,6 +157,7 @@ class Council:
                     self.units.known_moves(actor) if self.units is not None else frozenset(),
                     frozenset(Station(key, form.node) for key, form in self.units.forms.items()
                               if key in self.units.units and form.owner == actor and form.troops
+                              and key not in self.units.retreats.active
                               and self.units.units[key].target is None) if self.units is not None else frozenset(),
                     self.survey.available(actor) if self.survey is not None else frozenset(),
                     frozenset((terms.recipient if terms.sender == actor else terms.sender, terms.resource)
@@ -165,7 +166,7 @@ class Council:
                               if actor in (terms.sender, terms.recipient)),
                     frozenset(self.ultimatum_refused[actor]),
                     {action.id: self.allegiances.unavailable(actor, action)
-                     for action in actions if action.kind in POLITICAL_ACTIONS}
+                     for action in actions if action.kind in POLITICAL_ACTIONS or action.kind == 'raid'}
                     if self.allegiances is not None else {})
 
     def choose(self, actor):

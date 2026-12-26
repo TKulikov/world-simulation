@@ -25,13 +25,16 @@ forecast: обязательный ключ. При отсутствии обо�
 watch: до {MAX_WATCH} объектов ({', '.join(WATCH_FIELDS)}), below >= 1.
 В обоих полях resource — ключ view.resources. Если ресурсов нет: forecast=null, watch=[].
 steps: до {MAX_STAGES} объектов ({', '.join(STAGE_FIELDS)}), id уникален, до {MAX_STAGE_ID} символов.
-op и точные ключи args — из view.operations; args — строки, кроме amount.
+op и точные ключи args — из view.operations; args — строки, кроме amount и share (объекта долей для split).
 after: до {MAX_STAGES} уникальных ID более ранних элементов steps. t <= earliest < review_turn.
 Этап без after при earliest=t должен быть доступен сейчас. Для action/offer
 выбери ID из view.actions; сейчас нужен null в view.action_limits_now.
 Для налёта используй action с kind=raid и нужным resource. Поле station задаёт
 формирование и узел, где оно должно находиться к исполнению.
-offer: kind=request или treaty; 1 <= amount <= actions[id].amount; остальное как в action.
+offer меняет количество только для kind=request, treaty или ultimatum, 1 <= amount <= actions[id].amount.
+Для propose_accord, sign_accord, reject_accord и leave_accord всегда используй op=action
+и args с единственным ключом action (ID из view.actions). В diplomatic_accords без offered
+видны только возможные условия. Без подписей всех сторон соглашение ещё не действует.
 grant/decline: строковый ключ view.requests; для grant сейчас нужен запас
 view.resources минус view.retain.
 unit — ID из view.units. move/retreat: наземный путь в соседний узел из edges
@@ -44,12 +47,24 @@ build_fort и repair_fort требуют приказа из fort_orders и те
 В view.fortifications поле next задаёт стоимость и число смен. build_fort даёт одну смену,
 пока damage > 0 нужен ремонт. repair_fort восстанавливает до repair.amount прочности.
 attack и besiege требуют node и opponent из conflict_targets своего формирования.
+Если задано wars, воевать можно только при status=war. Узлы restricted_entry закрыты для
+move, retreat и march. Объявление войны через action с kind=declare_war действует со следующего хода.
+На следующий ход после последней подписи truce приостанавливает войну, peace завершает её.
 Этап attack завершается, когда отряд займёт узел или штурм прекратится.
 prepare_siege доступен при наличии siege_orders для siege_target.
+defend берёт node текущего узла. merge берёт target присоединяемого отряда из view.units.
+split берёт новый ID в target и объект share с reserve, capacity, readiness, upkeep и combat или troops.
+deploy_park и use_park берут node из park_targets при park_orders. В wars.<пара>.goals видны цели войны,
+их streak и status; при reconnaissance в reconnaissance — только доставленные донесения о войсках.
+При war_cost в war_cost видны поля own и threshold цены войны для своих войн; при obligations в obligations — исполнение видимых соглашений.
 restore_settlement устраняет ruins в текущем поселении за товар склада,
 если приказ есть в settlement_orders. Раненые (wounded) и беженцы (away) видны в settlements.
 При morale_crisis или supply_crisis можно выбрать hold. Для surrender нужен единственный
 opponent из besiegers. В settlements поле unserved означает число жителей без припасов.
+При withdrawal выбери retreat в соседний узел из withdrawal.exits или оставь выбор движку.
+При blocked_turns=capture_after отряд попадёт в плен, если кольцо сохранится.
+При pocket можно ждать помощи через hold. surrender_unit сдаёт только отряд стороне
+из surrender_to, без передачи узла. В prisoners видны свои пленные own и число принятых held.
 survey: link из view.links; сейчас unit у конца связи и target=null.
 stop отменяет наземный переход; rest требует снабжения на месте. Один готовый этап на актора за ход.
 after ждёт исполнения, в том числе прибытия. Доступность проверяется при исполнении.

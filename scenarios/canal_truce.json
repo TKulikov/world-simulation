@@ -1,0 +1,91 @@
+{
+  "version": 2,
+  "start": "0100-08-01",
+  "days_per_turn": 1,
+  "seed": 7,
+  "nodes": ["пристань", "шлюз"],
+  "edges": {
+    "дамба": {"nodes": ["пристань", "шлюз"], "cost": 1}
+  },
+  "routes": {
+    "канал": {"edges": ["дамба"], "authority": "верховье"}
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "пристань": {"label": "Пристань", "source": "Пример канала", "provenance": "hypothesis", "owner": "верховье"},
+      "шлюз": {"label": "Шлюз", "source": "Пример канала", "provenance": "hypothesis", "owner": "низовье", "defense_bonus": 2, "siege_reduction": 1}
+    },
+    "links": {
+      "дамба": {"nodes": ["пристань", "шлюз"], "source": "Пример канала", "provenance": "hypothesis", "edge": "дамба"}
+    }
+  },
+  "wallets": {"верховье": 0, "низовье": 3},
+  "stores": {
+    "мельница": {"owner": "верховье", "node": "пристань", "grain": 6, "minimum": 3},
+    "амбар": {"owner": "низовье", "node": "шлюз", "grain": 3, "minimum": 3}
+  },
+  "offers": {
+    "партия зерна": {"source": "мельница", "amount": 3, "price": 1}
+  },
+  "depots": {
+    "станция": {"owner": "низовье", "node": "пристань", "profile": "обоз", "stock": 10}
+  },
+  "caravans": {
+    "обоз": {
+      "owner": "низовье", "node": "пристань", "destination": "амбар", "supply_nodes": [],
+      "permits": {"канал": null}, "allowed_routes": ["канал"], "reserve": 8, "capacity": 8, "toll_limit": 0
+    }
+  },
+  "settlements": {
+    "шлюз": {
+      "store": "амбар", "population": 12, "people_per_unit": 12,
+      "morale": {
+        "initial": 100, "crisis_at": 45, "siege_loss": 6, "isolation_loss": 4,
+        "civilian_shortage_loss": 12, "garrison_shortage_loss": 10, "recovery": 5
+      }
+    }
+  },
+  "actors": {
+    "верховье": {
+      "provenance": "example", "resources": {}, "goals": [],
+      "motive": "Предложить соседям паузу на два дня, чтобы пропустить обоз к жителям шлюза. Сохранить дозор на пристани.",
+      "actions": [
+        {"id": "предложить паузу", "kind": "propose_accord", "resource": "пропуск обоза", "amount": 1, "cost": {}}
+      ]
+    },
+    "низовье": {
+      "provenance": "example", "resources": {}, "goals": [],
+      "motive": "Удерживать шлюз и обеспечить жителей зерном. Подписать перемирие, если соседи предложат пропустить обоз.",
+      "actions": [
+        {"id": "согласиться", "kind": "sign_accord", "resource": "пропуск обоза", "amount": 1, "cost": {}},
+        {"id": "отказать", "kind": "reject_accord", "resource": "пропуск обоза", "amount": 1, "cost": {}}
+      ]
+    }
+  },
+  "wars": {
+    "канал": {"parties": ["верховье", "низовье"], "initial": "war"}
+  },
+  "diplomatic_accords": {
+    "пропуск обоза": {
+      "proposer": "верховье", "parties": ["верховье", "низовье"],
+      "purpose": "Пропустить зерно к шлюзу", "duration": 2, "truce": "канал"
+    }
+  },
+  "war_events": [
+    {"turn": 6, "war": "канал", "status": "peace", "cause": "Стороны согласовали совместное обслуживание канала"}
+  ],
+  "formations": {
+    "дозор": {"owner": "верховье", "node": "пристань", "control": 2, "combat": 2, "scale": "ordinary", "provenance": "example"},
+    "охрана": {"owner": "низовье", "node": "шлюз", "control": 2, "combat": 2, "scale": "ordinary", "provenance": "example"}
+  },
+  "units": {
+    "дозор": {"role": "дозор", "profile": "пехота", "speed": 1, "reserve": 8, "capacity": 8, "routes": ["канал"]},
+    "охрана": {"role": "гарнизон", "profile": "пехота", "speed": 1, "reserve": 8, "capacity": 8, "routes": ["канал"]}
+  },
+  "unit_orders": [
+    {"turn": 1, "authority": "верховье", "unit": "дозор", "action": "besiege", "target": "шлюз", "opponent": "низовье"},
+    {"turn": 2, "authority": "верховье", "unit": "дозор", "action": "prepare_siege", "target": "шлюз"},
+    {"turn": 6, "authority": "верховье", "unit": "дозор", "action": "attack", "target": "шлюз", "opponent": "низовье"}
+  ]
+}

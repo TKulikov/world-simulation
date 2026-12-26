@@ -131,6 +131,7 @@ class SettlementAftermathTest(unittest.TestCase):
     def test_invalid_aftermath_rules_rejected(self):
         for change in (
             dict(refuge_nodes=['нет такого узла']),
+            dict(refuge_nodes=['лагерь']),
             dict(refuge_nodes=['гавань']),
             dict(refuge_nodes=['перевал', 'перевал']),
             dict(refuge_per_turn=0),
@@ -142,6 +143,45 @@ class SettlementAftermathTest(unittest.TestCase):
                 data['settlements'][HOME]['aftermath'].update(change)
                 with self.assertRaisesRegex(ValueError, 'aftermath'):
                     Simulation(data)
+
+    def test_empty_harbor_has_no_phantom_shortage_and_can_receive_returnees(self):
+        data = aftermath_scenario()
+        data['stores']['амбар']['grain'] = 0
+        data['wars'] = {'порт': dict(parties=[OWNER, OTHER], initial='war')}
+        data['war_events'] = [dict(turn=7, war='порт', status='peace', cause='Окончание спора')]
+        data['unit_orders'].append(dict(turn=6, authority=OWNER, unit='гарнизон',
+                                        action='attack', target=HOME, opponent=OTHER))
+        sim = Simulation(data)
+        sim.run(5)
+        self.assertEqual(sim.settlements.population(HOME), 0)
+        self.assertEqual(sim.settlements.states[HOME].shortage_turns, 5)
+        sim.step()
+        self.assertEqual(sim.settlements.states[HOME].shortage_turns, 0)
+        self.assertFalse(any(event['subject'] == 'амбар' for event in events(sim, 'issue')))
+        restored = Simulation.restore(sim.save())
+        for population in (2, 4, 6, 8, 9):
+            restored.step()
+            self.assertEqual(restored.settlements.population(HOME), population)
+            self.assertEqual(restored.settlements.population(REFUGE), 13 - population)
+            restored = Simulation.restore(restored.save())
+        sim.run(5)
+        self.assertEqual(sim.save(), restored.save())
+        self.assertEqual(sim.stores['амбар'].issue_per_turn, 3)
+
+    def test_locally_available_restoration_does_not_authorize_remote_work(self):
+        data = aftermath_scenario()
+        data['unit_orders'].extend([
+            dict(turn=3, authority=OWNER, unit='гарнизон', action='attack', target=HOME, opponent=OTHER),
+            dict(turn=4, authority=OWNER, unit='рабочие', action='restore_settlement', target=REFUGE),
+        ])
+        sim = Simulation(data)
+        sim.run(3)
+        self.assertTrue(sim.settlements.restore_options('рабочие', OWNER))
+        sim.step()
+        self.assertFalse(events(sim, 'unit_order')[0]['applied'])
+        self.assertFalse(events(sim, 'settlement_restored'))
+        self.assertEqual(sim.settlements.states[HOME].ruins, 2)
+        self.assertEqual(sim.save(), Simulation.restore(sim.save()).save())
 
     def test_settlements_without_aftermath_keep_compact_snapshot(self):
         sim = Simulation(scenario('harbor_settlement'))

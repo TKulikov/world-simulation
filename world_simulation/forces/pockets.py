@@ -3,6 +3,7 @@
 from collections import defaultdict
 from dataclasses import asdict, dataclass
 
+from world_simulation.core.graph import component
 from world_simulation.core.model import integer, require
 
 
@@ -16,16 +17,6 @@ class Pocket:
 
     def key(self):
         return self.actor, tuple(self.nodes)
-
-
-def component(start, graph):
-    reached = set(start)
-    pending = list(reached)
-    while pending:
-        new = graph.get(pending.pop(), set()) - reached
-        reached.update(new)
-        pending.extend(new)
-    return reached
 
 
 class Pockets:
@@ -47,7 +38,7 @@ class Pockets:
             graph[right].add(left)
         return graph
 
-    def find(self, actor, anchors):
+    def find(self, actor, anchors, *, live=False):
         sim = self.sim
         units = sim.units
         ground = {key: units.forms[key].node for key, unit in units.units.items()
@@ -56,7 +47,9 @@ class Pockets:
             return
         roads = {edge for key, route in sim.routes.items() if units.route_allowed(key, actor)
                  for edge in route.edges if edge not in sim.closed and sim.road_hazard(edge) is None}
-        blocked = roads & {siege.edge for siege in units.sieges.active.values() if siege.owner != actor}
+        blocked = roads & {siege.edge for key, siege in units.sieges.active.items()
+                           if sim.wars.hostile(siege.owner, actor)
+                           and (not live or units.sieges.can_hold(key, siege))}
         if not blocked:
             return
         graph = self.graph(roads - blocked)
@@ -70,6 +63,37 @@ class Pockets:
             positions.difference_update(nodes)
             yield sorted(nodes), sorted(key for key, node in ground.items() if node in nodes), cut_edges
 
+    def opponents(self, key, rules, *, verify=False):
+        """Командир знает о вчерашнем кольце. Перед сдачей снова проверяем весь район."""
+        pocket = next((row for row in self.active.values() if key in row.units), None)
+        if pocket is None or self.sim.units.forms[key].owner != pocket.actor:
+            return []
+        actor = pocket.actor
+        edges = pocket.cut_edges
+        if verify:
+            edges = next((boundary for _, groups, boundary in self.find(actor, self.anchors[actor], live=True)
+                          if key in groups), ())
+        opponents = {siege.owner for group, siege in self.sim.units.sieges.active.items()
+                     if siege.edge in edges and self.sim.wars.hostile(actor, siege.owner)
+                     and self.sim.units.sieges.can_hold(group, siege)}
+        if any(self.sim.wars.between(actor, opponent) in rules for opponent in opponents):
+            return sorted(opponents)
+        return []
+
+    def report(self, pocket, note, *, ended=False):
+        """Один сигнал на командира. Сведения о чужих формированиях остаются у ведущего."""
+        sim = self.sim
+        if not any(pocket.actor in sim.wars.rules[war].parties for war in sim.units.retreats.rules):
+            return
+        groups = defaultdict(list)
+        for key in pocket.units:
+            form = sim.units.forms.get(key)
+            if form and form.troops and form.owner == pocket.actor:
+                groups[sim.allegiances.commander(key, form.owner)].append(key)
+        for commander, members in sorted(groups.items()):
+            note('field_report', commander, 'Окружение района снято' if ended else 'Отряды отрезаны от опорных узлов',
+                 units=members, isolated=not ended)
+
     def advance(self, note):
         current = {}
         for actor, anchors in sorted(self.anchors.items()):
@@ -80,9 +104,11 @@ class Pockets:
                 current[key] = pocket
                 if old is None:
                     note('pocket_started', actor, 'Наземные пути к опорным узлам перекрыты', **asdict(pocket))
+                    self.report(pocket, note)
         for key, old in sorted(self.active.items()):
             if key not in current:
                 note('pocket_ended', old.actor, 'Наземная изоляция района завершилась', **asdict(old))
+                self.report(old, note, ended=True)
         self.active = current
 
     def snapshot(self):

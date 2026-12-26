@@ -5,12 +5,16 @@ from dataclasses import asdict
 from world_simulation.core.graph import distance_graph
 from world_simulation.core.model import combat_rating, integer, named_records, require
 from world_simulation.forces.battles import OCCUPATION, Battles
+from world_simulation.forces.coordination import Coordination
 from world_simulation.forces.encounters import Formation
+from world_simulation.forces.fatigue import Fatigue
+from world_simulation.forces.field_battle import FieldBattle
 from world_simulation.forces.movement import Movement
 from world_simulation.forces.orders import UnitCommands
 from world_simulation.forces.organization import UnitOrganization
 from world_simulation.forces.records import Unit, UnitOrder, LocalMarch
 from world_simulation.forces.reinforcements import Reinforcements
+from world_simulation.forces.retreats import Retreats
 from world_simulation.forces.sieges import Sieges
 from world_simulation.forces.supply import UnitSupply
 from world_simulation.forces.supply_crisis import SupplyCrises
@@ -37,6 +41,7 @@ class Units:
         self.marches: dict[str, LocalMarch] = {}
         self.battles = Battles(self)
         self.sieges = Sieges(self)
+        self.retreats = Retreats(self)
         self.origin = {key: self.forms[key].owner for key in self.units if key in self.forms}
         for key, unit in self.units.items():
             if 'readiness' not in data['units'][key] and key in self.forms:
@@ -56,6 +61,9 @@ class Units:
                     and card['id'] == key and isinstance(card['source'], str) and card['source']
                     and card['movement'] == [unit.speed, self.forms[key].control, unit.capacity],
                     f'{key}: профиль не совпадает с исходной карточкой')
+        self.coordination = Coordination(self, data.get('group_orders', []))
+        self.field_battle = FieldBattle(self, data['field_battle']) if 'field_battle' in data else None
+        self.fatigue = Fatigue(self, data['fatigue']) if 'fatigue' in data else None
         self.declared_profiles = self.commands.validate_orders(self.orders)
 
     @property
@@ -75,9 +83,7 @@ class Units:
             unit.upkeep = self.supply.upkeep(unit.profile, form.troops)
 
     def node_holder(self, node):
-        regional_map = self.simulation.map
-        owner = regional_map['places'][node].get('owner') if regional_map is not None else None
-        return self.contacts.claims.get(node, {}).get(OCCUPATION, owner)
+        return self.contacts.node_holder(node)
 
     def fort_holder(self, node):
         forts = self.simulation.fortifications
@@ -88,20 +94,51 @@ class Units:
     def entry_restricted(self, node, owner):
         if self.contacts.claims.get(node, {}).get(OCCUPATION) not in (None, owner):
             return True
-        return self.fort_holder(node) not in (None, owner)
+        wars = self.simulation.wars
+        return (self.fort_holder(node) not in (None, owner)
+                or wars.enabled and wars.hostile(owner, self.node_holder(node)))
 
-    def known_opponents(self, key, node):
+    def conflict_limit(self, key, node, opponent):
+        """Сторона в бою определяется владельцем, полномочия проверяем и для его командира."""
+        sim = self.simulation
+        if not sim.wars.enabled:
+            return None
+        owner = self.forms[key].owner
+        commander = sim.allegiances.commander(key, owner)
+        if not sim.wars.hostile(owner, opponent) or commander == opponent:
+            return 'Нет действующей войны с указанной стороной'
+        if self.node_holder(node) not in (None, owner, opponent):
+            return 'Узел удерживает третья сторона'
+        if not sim.politics.allows_move(owner, node, self.units[key]):
+            return 'Нет политического мандата на занятие узла'
+        return None
+
+    def known_opponents(self, key, node, actor=None):
         form = self.forms[key]
+        if self.simulation.recon is not None:
+            commander = actor if actor is not None else self.simulation.allegiances.commander(key, form.owner)
+            report = self.simulation.recon.known.get((commander, node))
+            if report is None:
+                return []
+            sides = {info['owner'] for info in report['units'].values()}
+            if report['holder'] is not None:
+                sides.add(report['holder'])
+            wars = self.simulation.wars
+            return sorted(side for side in sides if side != form.owner
+                          and (not wars.enabled or wars.hostile(form.owner, side))
+                          and self.simulation.politics.allows_move(form.owner, node, self.units[key]))
         holder = self.node_holder(node)
+        irregular = getattr(self.simulation, 'irregular', None)
         opponents = {holder} if holder not in (None, form.owner) else set()
         opponents.update(other.owner for other_key, other in self.forms.items()
                          if other.owner != form.owner and other.scale == 'ordinary'
-                         and self.contacts.present(other_key, node))
-        return sorted(opponents)
+                         and self.contacts.present(other_key, node)
+                         and (irregular is None or irregular.visible_to(other_key, form.owner)))
+        return sorted(side for side in opponents if not self.conflict_limit(key, node, side))
 
     def conflict_options(self, key, actor):
         form, unit = self.forms[key], self.units[key]
-        if (unit.mobility != 'ground' or not unit.readiness
+        if (not self.battles.ready(key)
                 or self.simulation.allegiances.commander(key, form.owner) != actor):
             return {}, None
         edges = sorted({edge for route in unit.routes
@@ -112,9 +149,11 @@ class Units:
         candidates = {form.node}
         for edge in edges:
             left, right = self.simulation.edges[edge].nodes
+            if self.simulation.wars.enabled and form.node not in (left, right):
+                continue
             candidates.add(right if left == form.node else left)
-        targets = {node: self.known_opponents(key, node)
-                   for node in sorted(candidates) if self.known_opponents(key, node)}
+        targets = {node: sides for node in sorted(candidates)
+                   if (sides := self.known_opponents(key, node, actor))}
         siege = self.sieges.active.get(key)
         prepare = (siege.target if siege is not None and self.sieges.established.get(key) == siege
                    and siege.prepared_turn is None and self.sieges.works_value(siege.target) else None)
@@ -129,18 +168,22 @@ class Units:
                 and integer(unit.recovery_remaining)
                 and unit.recovery_remaining <= self.supply_crises.recovery_turns(unit)
                 and (unit.review_after is None or integer(unit.review_after, 1)) and isinstance(unit.routes, list)
-                and unit.mobility in ('ground', 'flight')
+                and unit.mobility in ('ground', 'flight', 'naval')
                 and all(route in self.simulation.routes for route in unit.routes))
 
     def step(self, turn, note, rested=()):
+        self.movement.arrived = set()
+        self.movement.moved = set()
         rested = set(rested)
         orders = [order for order in self.orders if order.turn == turn]
         orders.extend(self.planned_orders)
         self.planned_orders.clear()
         forts = self.simulation.fortifications
         previous_damage = forts.damage_taken.copy() if forts is not None and forts.sites else {}
-        arrivals = (self.movement.recent_arrivals() if any(
-            order.when and 'opponent_arrived' in order.when for order in orders) else set())
+        arrivals = (self.movement.recent_arrivals() if (
+            self.coordination.has_arrival_condition() or any(
+                order.when and 'opponent_arrived' in order.when for order in orders)) else set())
+        ordered_now = set()
         surrenders = []
         repairs = []
         construction = []
@@ -148,7 +191,9 @@ class Units:
         reinforcements = []
         resupplies = []
         for order in orders:
-            if order.action == 'surrender':
+            if order.action == 'surrender_unit':
+                self.retreats.surrenders.append(order)
+            elif order.action == 'surrender':
                 surrenders.append(order)
             elif order.action == 'repair_fort':
                 repairs.append(order)
@@ -163,22 +208,62 @@ class Units:
             else:
                 condition_met = order.when is None or (order.opponent, order.target) in arrivals
                 applied = self.commands.resolve_order(order, note, condition_met=condition_met, rested=rested)
+                if applied:
+                    ordered_now.add(order.unit)
                 if applied and order.action == 'rest':
                     rested.add(order.unit)
+        self.coordination.run(turn, note, arrivals, ordered_now)
+        self.retreats.start(note)
         self.movement.resume_marches(turn, rested, note)
         arrivals = self.movement.advance_assaults(turn, note)
         occupied = self.movement.resolve_crossings(turn, note)
+        blocked = self.movement.blocked_moves()
         recruiting = {order.unit for order in reinforcements} | self.reinforcement_transfers.keys()
-        for key, unit in sorted(self.units.items()):
+        unit_items = sorted(self.units.items())
+        if self.simulation.capacity is not None:
+            unit_items.sort(key=lambda item: (
+                item[0] not in self.retreats.active, item[1].progress == 0, item[0]))
+        naval = getattr(self.simulation, 'naval', None)
+        on_water = ({key: unit.edge for key, unit in self.units.items() if unit.edge in naval.water}
+                    if naval is not None else {})
+        for key, unit in unit_items:
             if not self.forms[key].troops and key not in recruiting and turn > self.contacts.legacy_through:
                 continue
-            assault_arrival = self.movement.advance_unit(key, unit, arrivals, note)
+            escorts = self.simulation.convoys.escorts if self.simulation.convoys is not None else {}
+            assault_arrival = (False if key in escorts else
+                               self.movement.advance_unit(key, unit, arrivals, note,
+                                                          fought=key in occupied, blocked=key in blocked))
             if key not in rested:
                 self.supply.consume(key, unit, assault_arrival, arrivals, note)
+        if naval is not None:
+            naval.after_movement(on_water, note)
+        if self.fatigue is not None:
+            for key in sorted(self.movement.moved):
+                self.fatigue.apply(key, 'march', self.fatigue.cfg['march_loss'], note)
+            shortage_keys = {entry['subject'] for entry in self.simulation.current
+                             if entry['kind'] == 'unit_shortage'}
+            for key in sorted(shortage_keys):
+                self.fatigue.apply(key, 'shortage', self.fatigue.cfg['shortage_loss'], note)
+        if self.simulation.convoys is not None:
+            self.simulation.convoys.sync(note)
+        if self.simulation.gear is not None:
+            self.simulation.gear.service(note)
         self.simulation.settlements.advance()
         if forts is not None and forts.sites:
             forts.maintain(note)
+        mark = len(self.simulation.current)
         self.battles.step(turn, arrivals, occupied, note)
+        if self.fatigue is not None:
+            battle_keys = {key for event in self.simulation.current[mark:]
+                           if event['kind'] in ('battle', 'contact') and event.get('rolls')
+                           for keys in event.get('sides', {}).values() for key in keys}
+            for key in sorted(battle_keys):
+                if key in self.units:
+                    self.fatigue.apply(key, 'battle', self.fatigue.cfg['battle_loss'], note)
+            self.fatigue.review_draws(mark, note)
+        if self.field_battle is not None:
+            self.field_battle.prune()
+        self.contacts.node_meetings(turn, occupied, note)
         for order in surrenders:
             self.commands.resolve_order(order, note)
         for order in sorted(repairs, key=lambda order: (order.target, order.unit)):
@@ -201,11 +286,18 @@ class Units:
                                 and (field != 'recovery_remaining' or value)}
                           for key, unit in self.units.items()},
                 'formations': {key: asdict(form) for key, form in self.forms.items()},
+                **self.retreats.snapshot(),
                 **self.reinforcements.snapshot(),
                 **({'assaults': self.battles.snapshot()} if self.battles.assaults else {}),
+                **({'disputes': self.battles.disputes_snapshot()} if self.battles.disputes else {}),
                 **({'sieges': self.sieges.snapshot()} if self.sieges.active else {}),
                 **({'marches': {key: asdict(march) for key, march in self.marches.items()}}
-                   if self.marches else {})}
+                   if self.marches else {}),
+                **({'group_orders': self.coordination.snapshot()} if self.coordination.active else {}),
+                **({'defend_state': self.field_battle.snapshot()}
+                   if self.field_battle is not None and self.field_battle.defend else {}),
+                **({'fatigue': self.fatigue.snapshot()}
+                   if self.fatigue is not None and self.fatigue.snapshot() else {})}
 
     def restore(self, state):
         units = named_records(state, 'units', Unit)
@@ -261,6 +353,11 @@ class Units:
         self.reinforcements.restore(state)
         if 'assaults' in state:
             self.battles.restore(state)
+        if 'disputes' in state:
+            self.battles.restore_disputes(state['disputes'])
+        self.coordination.restore(state.get('group_orders', {}))
+        if self.field_battle is not None:
+            self.field_battle.restore(state.get('defend_state', {}))
 
     def air_distances(self, node):
         return self.movement.air_distances(node)

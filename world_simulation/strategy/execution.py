@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 from world_simulation.actors.choices import Action, Choice, Station
 from world_simulation.forces.records import FORT_ORDERS, SETTLEMENT_ORDERS, UnitOrder
-from world_simulation.strategy.plans import CONFLICT_OPERATIONS, CRISIS_OPERATIONS
+from world_simulation.strategy.plans import CONFLICT_OPERATIONS, CRISIS_OPERATIONS, GROUP_OPERATIONS
 
 if TYPE_CHECKING:
     from world_simulation.strategy.controller import Strategy
@@ -64,23 +64,39 @@ class PlanExecution:
                 or (unit, destination) in view.deployable
                 or op in CRISIS_OPERATIONS and (sim.units.supply_crises.active(commanded)
                                                 or sim.settlements.crisis_for(unit))
-                or op == 'retreat' and sim.units.supply_crises.allows_withdrawal(unit, destination)
+                or op == 'hold' and bool(sim.units.retreats.pocket_opponents(unit))
+                or op == 'surrender_unit' and sim.units.retreats.surrender_to(unit) == args['opponent']
+                or op == 'retreat' and (unit in sim.units.retreats.active
+                                        or sim.units.supply_crises.allows_withdrawal(unit, destination))
+                or op in GROUP_OPERATIONS
                 or conflict)
-            target = sim.units.forms[unit].node if known and op == 'surrender' else destination
+            target = sim.units.forms[unit].node if known and op in ('surrender', 'surrender_unit') else destination
             if not known or any(row.turn == sim.turn and row.unit == unit for row in sim.units.orders):
                 status = 'failed'
             elif op in CONFLICT_OPERATIONS:
                 order = UnitOrder(sim.turn, actor, unit, op, destination, opponent=args.get('opponent'))
-                if not sim.units.issue(unit, order, sim.note):
+                if not conflict or not sim.units.issue(unit, order, sim.note):
                     status = 'failed'
                 elif op == 'attack':
                     status = 'assaulting'
+            elif op == 'surrender_unit':
+                sim.units.planned_orders.append(UnitOrder(sim.turn, actor, unit, op, target,
+                                                         opponent=args['opponent']))
+                status = 'surrendering'
             elif op == 'surrender' and target in sim.settlements.sites:
                 # К моменту решения боя осада или кризис могут закончиться.
                 condition = 'morale_crisis' if sim.settlements.crisis_for(unit) else 'supply_crisis'
                 sim.units.planned_orders.append(UnitOrder(sim.turn, actor, unit, op, target,
                                                          opponent=args['opponent'], when={condition: True}))
                 status = 'surrendering'
+            elif op in GROUP_OPERATIONS:
+                target = args['node'] if 'node' in args else args['target']
+                if op in ('defend',) and target != sim.units.forms[unit].node:
+                    status = 'failed'
+                elif not sim.units.issue(
+                        unit, UnitOrder(sim.turn, actor, unit, op, target, share=args.get('share')),
+                        sim.note):
+                    status = 'failed'
             elif op in FORT_ORDERS:
                 sim.units.planned_orders.append(UnitOrder(sim.turn, actor, unit, op, destination))
                 status = 'fortifying'
@@ -113,7 +129,8 @@ class PlanExecution:
         return status != 'failed'
 
     def _conflict_known(self, actor, unit, op, destination, opponent):
-        if op not in CONFLICT_OPERATIONS or unit not in self.strategy.simulation.units.units:
+        if (op not in CONFLICT_OPERATIONS or self.strategy.simulation.units is None
+                or unit not in self.strategy.simulation.units.units):
             return False
         targets, prepare = self.strategy.simulation.units.conflict_options(unit, actor)
         if op == 'prepare_siege':
@@ -155,8 +172,13 @@ class PlanExecution:
                                    and event['depot'] == args['depot'] for event in sim.current)
                     self.finish_stage(actor, plan, stage, 'done' if received else 'failed')
                 if status == 'surrendering':
-                    applied = any(event['kind'] == 'siege_surrender' and event['unit'] == args['unit']
-                                  and event['recipient'] == args['opponent'] for event in sim.current)
+                    if stage['op'] == 'surrender_unit':
+                        applied = any(event['kind'] == 'unit_captured' and event['subject'] == args['unit']
+                                      and event['captor'] == args['opponent'] and event['reason'] == 'surrender'
+                                      for event in sim.current)
+                    else:
+                        applied = any(event['kind'] == 'siege_surrender' and event['unit'] == args['unit']
+                                      and event['recipient'] == args['opponent'] for event in sim.current)
                     self.finish_stage(actor, plan, stage, 'done' if applied else 'failed')
                 if status in ('fortifying', 'restoring'):
                     applied = any(event['kind'] == 'unit_order' and event['subject'] == args['unit']
@@ -179,6 +201,11 @@ class PlanExecution:
                 if status == 'assaulting' and key in sim.units.battles.assaults:
                     continue
                 arrived = unit is not None and unit.target is None and sim.units.forms[key].node == destination
+                if status == 'assaulting' and arrived:
+                    arrived = any(event['kind'] == 'battle' and event['subject'] == destination
+                                  and (key in event['sides'].get(event['winner'], ())
+                                       or 'wars' in event and key in event['sides'].get(args['unit'], ()))
+                                  for event in sim.current)
                 self.finish_stage(actor, plan, stage, 'done' if arrived else 'failed')
 
     def finish_stage(self, actor, plan, stage, status):

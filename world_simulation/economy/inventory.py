@@ -45,6 +45,12 @@ class Inventory:
         if sim.world is not None:
             for order in sim.world.allocations.values():
                 totals[sim.world.kits[order.kit].resource] += 1
+        if getattr(sim, 'gear', None) is not None:
+            for resource, amount in sim.gear.outside_stores_totals().items():
+                totals[resource] = totals.get(resource, 0) + amount
+        if getattr(sim, 'convoys', None) is not None:
+            for resource, amount in sim.convoys.outside_store_totals().items():
+                totals[resource] = totals.get(resource, 0) + amount
         if sim.resources is not None:
             for resource, lost in sim.resources.destroyed.items():
                 totals[resource] += lost

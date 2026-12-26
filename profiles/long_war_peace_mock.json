@@ -1,0 +1,284 @@
+{
+  "provider": "mock",
+  "fallback": "rule",
+  "mock": {
+    "west": {
+      "1": {
+        "reason": "Гарнизон сдал узел после перерыва снабжения — предлагаем мир",
+        "objective": "Заключить соглашение по итогам кампании",
+        "review_turn": 7,
+        "steps": [
+          {
+            "id": "offer",
+            "op": "action",
+            "args": {
+              "action": "offer_peace"
+            },
+            "earliest": 6,
+            "after": []
+          }
+        ]
+      },
+      "2": {
+        "reason": "Гарнизон сдал узел после перерыва снабжения — предлагаем мир",
+        "objective": "Заключить соглашение по итогам кампании",
+        "review_turn": 7,
+        "steps": [
+          {
+            "id": "offer",
+            "op": "action",
+            "args": {
+              "action": "offer_peace"
+            },
+            "earliest": 6,
+            "after": []
+          }
+        ]
+      },
+      "3": {
+        "reason": "Гарнизон сдал узел после перерыва снабжения — предлагаем мир",
+        "objective": "Заключить соглашение по итогам кампании",
+        "review_turn": 7,
+        "steps": [
+          {
+            "id": "offer",
+            "op": "action",
+            "args": {
+              "action": "offer_peace"
+            },
+            "earliest": 6,
+            "after": []
+          }
+        ]
+      },
+      "4": {
+        "reason": "Гарнизон сдал узел после перерыва снабжения — предлагаем мир",
+        "objective": "Заключить соглашение по итогам кампании",
+        "review_turn": 7,
+        "steps": [
+          {
+            "id": "offer",
+            "op": "action",
+            "args": {
+              "action": "offer_peace"
+            },
+            "earliest": 6,
+            "after": []
+          }
+        ]
+      },
+      "5": {
+        "reason": "Гарнизон сдал узел после перерыва снабжения — предлагаем мир",
+        "objective": "Заключить соглашение по итогам кампании",
+        "review_turn": 7,
+        "steps": [
+          {
+            "id": "offer",
+            "op": "action",
+            "args": {
+              "action": "offer_peace"
+            },
+            "earliest": 6,
+            "after": []
+          }
+        ]
+      },
+      "6": {
+        "reason": "Гарнизон сдал узел после перерыва снабжения — предлагаем мир",
+        "objective": "Заключить соглашение по итогам кампании",
+        "review_turn": 7,
+        "steps": [
+          {
+            "id": "offer",
+            "op": "action",
+            "args": {
+              "action": "offer_peace"
+            },
+            "earliest": 6,
+            "after": []
+          }
+        ]
+      },
+      "7": {
+        "reason": "Гарнизон сдал узел после перерыва снабжения — предлагаем мир",
+        "objective": "Заключить соглашение по итогам кампании",
+        "review_turn": 8,
+        "steps": [
+          {
+            "id": "offer",
+            "op": "action",
+            "args": {
+              "action": "offer_peace"
+            },
+            "earliest": 7,
+            "after": []
+          }
+        ]
+      },
+      "8": {
+        "reason": "Гарнизон сдал узел после перерыва снабжения — предлагаем мир",
+        "objective": "Заключить соглашение по итогам кампании",
+        "review_turn": 9,
+        "steps": [
+          {
+            "id": "offer",
+            "op": "action",
+            "args": {
+              "action": "offer_peace"
+            },
+            "earliest": 8,
+            "after": []
+          }
+        ]
+      },
+      "9": {
+        "reason": "Гарнизон сдал узел после перерыва снабжения — предлагаем мир",
+        "objective": "Заключить соглашение по итогам кампании",
+        "review_turn": 10,
+        "steps": [
+          {
+            "id": "offer",
+            "op": "action",
+            "args": {
+              "action": "offer_peace"
+            },
+            "earliest": 9,
+            "after": []
+          }
+        ]
+      },
+      "10": {
+        "reason": "Гарнизон сдал узел после перерыва снабжения — предлагаем мир",
+        "objective": "Заключить соглашение по итогам кампании",
+        "review_turn": 11,
+        "steps": [
+          {
+            "id": "offer",
+            "op": "action",
+            "args": {
+              "action": "offer_peace"
+            },
+            "earliest": 10,
+            "after": []
+          }
+        ]
+      },
+      "11": {
+        "reason": "Гарнизон сдал узел после перерыва снабжения — предлагаем мир",
+        "objective": "Заключить соглашение по итогам кампании",
+        "review_turn": 12,
+        "steps": [
+          {
+            "id": "offer",
+            "op": "action",
+            "args": {
+              "action": "offer_peace"
+            },
+            "earliest": 11,
+            "after": []
+          }
+        ]
+      },
+      "12": {
+        "reason": "Гарнизон сдал узел после перерыва снабжения — предлагаем мир",
+        "objective": "Заключить соглашение по итогам кампании",
+        "review_turn": 13,
+        "steps": [
+          {
+            "id": "offer",
+            "op": "action",
+            "args": {
+              "action": "offer_peace"
+            },
+            "earliest": 12,
+            "after": []
+          }
+        ]
+      }
+    },
+    "east": {
+      "1": {
+        "reason": "Ждём предложения другой стороны",
+        "objective": "Ответить на предложение",
+        "review_turn": 7,
+        "steps": []
+      },
+      "2": {
+        "reason": "Нет нового решения по соглашению",
+        "objective": "Сохранить план",
+        "review_turn": 3,
+        "steps": []
+      },
+      "3": {
+        "reason": "Нет нового решения по соглашению",
+        "objective": "Сохранить план",
+        "review_turn": 4,
+        "steps": []
+      },
+      "4": {
+        "reason": "Нет нового решения по соглашению",
+        "objective": "Сохранить план",
+        "review_turn": 5,
+        "steps": []
+      },
+      "5": {
+        "reason": "Нет нового решения по соглашению",
+        "objective": "Сохранить план",
+        "review_turn": 6,
+        "steps": []
+      },
+      "6": {
+        "reason": "Нет нового решения по соглашению",
+        "objective": "Сохранить план",
+        "review_turn": 7,
+        "steps": []
+      },
+      "7": {
+        "reason": "Принимаем мир с возвратом контроля и выплатами",
+        "objective": "Подписать полученное соглашение",
+        "review_turn": 8,
+        "steps": [
+          {
+            "id": "sign",
+            "op": "action",
+            "args": {
+              "action": "sign_peace"
+            },
+            "earliest": 7,
+            "after": []
+          }
+        ]
+      },
+      "8": {
+        "reason": "Нет нового решения по соглашению",
+        "objective": "Сохранить план",
+        "review_turn": 9,
+        "steps": []
+      },
+      "9": {
+        "reason": "Нет нового решения по соглашению",
+        "objective": "Сохранить план",
+        "review_turn": 10,
+        "steps": []
+      },
+      "10": {
+        "reason": "Нет нового решения по соглашению",
+        "objective": "Сохранить план",
+        "review_turn": 11,
+        "steps": []
+      },
+      "11": {
+        "reason": "Нет нового решения по соглашению",
+        "objective": "Сохранить план",
+        "review_turn": 12,
+        "steps": []
+      },
+      "12": {
+        "reason": "Нет нового решения по соглашению",
+        "objective": "Сохранить план",
+        "review_turn": 13,
+        "steps": []
+      }
+    }
+  }
+}

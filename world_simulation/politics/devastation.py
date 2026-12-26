@@ -69,6 +69,18 @@ class Devastation:
                       target=action.target, unit=action.resource)
         return True
 
+    def prune(self):
+        sim = self.sim
+        if not sim.wars.enabled:
+            return
+        for key, presence in sorted(self.active.items()):
+            if not sim.wars.hostile(presence.actor, presence.target):
+                war = sim.wars.between(presence.actor, presence.target)
+                status = sim.wars.states[war].status if war is not None else 'peace'
+                del self.active[key]
+                sim.note('devastation', presence.actor, 'Разорение прекращено: нет состояния войны',
+                         target=presence.target, unit=key, reason=status)
+
     def advance(self):
         sim = self.sim
         for key, presence in sorted(self.active.items()):
@@ -107,6 +119,7 @@ class Devastation:
                     and isinstance(row['actor'], str) and isinstance(row['target'], str)
                     and row['actor'] in self.sim.council.resources
                     and row['actor'] != row['target'] and row['target'] in self.food
+                    and self.sim.wars.hostile(row['actor'], row['target'])
                     and integer(row['started'], 1) and row['started'] <= self.sim.turn,
                     f'{key}: некорректная запись враждебного присутствия')
             self.active[key] = HostilePresence(**row)

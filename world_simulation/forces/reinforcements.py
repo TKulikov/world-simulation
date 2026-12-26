@@ -83,8 +83,10 @@ class Reinforcements:
         sim = roster.simulation
         if origin is None or origin == node:
             return 0
+        seasons = getattr(sim, 'seasons', None)
         graph = distance_graph(
-            (edge.nodes, edge.cost) for key, edge in sim.edges.items()
+            (edge.nodes, seasons.edge_cost(key) if seasons is not None else edge.cost)
+            for key, edge in sim.edges.items()
             if roster.movement.allowed(unit, key, owner)
             and all(roster.node_holder(end) in (None, owner) and sim.scales.focus.get(end) != 'pf2e'
                     for end in edge.nodes)
@@ -118,6 +120,7 @@ class Reinforcements:
         holder = roster.node_holder(node)
         terms = site.recruitment
         return (form.node == node and unit.target is None and key not in roster.marches
+                and key not in roster.retreats.active
                 and key not in roster.battles.assaults and sim.scales.focus.get(node) != 'pf2e'
                 and sim.stores[site.store].owner == form.owner and holder in (None, form.owner)
                 and (terms is None or form.owner == terms.actor
@@ -185,11 +188,16 @@ class Reinforcements:
             elif not delay:
                 stock = store.grain - sim.trade.reserved_stock(site.store)
                 people = min(people, stock // site.cost)
+            limit_reason = None
+            if not arriving and sim.mobilization is not None:
+                people, limit_reason = sim.mobilization.limit_people(node, kind, people, form.owner)
             if people <= 0:
-                reason = 'branch_full' if vacancies <= 0 else 'reserve' if free <= 0 else 'stock'
+                reason = limit_reason or ('branch_full' if vacancies <= 0 else 'reserve' if free <= 0 else 'stock')
                 reasons = {'branch_full': 'В этом роде войск нет свободных мест',
                            'reserve': 'Нет доступных людей нужной подготовки',
-                           'stock': 'Недостаточно снаряжения для набора'}
+                           'stock': 'Недостаточно снаряжения для набора',
+                           'population': 'Свободное население поселения не позволяет набор',
+                           'money': 'Казна не покрывает оплату мобилизации'}
                 note('unit_recruitment_blocked', key, reasons[reason],
                      node=node, troop=kind, branch=branch, reason=reason)
                 return False
@@ -198,6 +206,9 @@ class Reinforcements:
             counts[kind] = counts.get(kind, 0) + people
 
         if delay:
+            if kind is not None and sim.mobilization is not None:
+                if not sim.mobilization.charge(node, kind, people, form.owner, note, key):
+                    return False
             due = sim.turn + delay
             self.transfers[key] = ReinforcementTransfer(node, form.owner, sim.turn, due, kind,
                                                         people if kind is not None else None)
@@ -209,6 +220,10 @@ class Reinforcements:
             return True
         if not sim.issue_inventory(site.store, cost):
             return False
+        if kind is not None and sim.mobilization is not None:
+            if not sim.mobilization.charge(node, kind, people, form.owner, note, key):
+                sim.stores[site.store].grain += cost
+                return False
         recruitment = {}
         if terms is not None:
             council = sim.council
@@ -223,6 +238,16 @@ class Reinforcements:
              troop=added, people=sum(counts.values()) - sum(form.troops.values()),
              headcount=sum(counts.values()), gained=combat_value(combat_points(after.combat) - current),
              combat=after.combat, readiness=unit.readiness, **recruitment)
+        return True
+
+    def cancel(self, key, note, reason):
+        transfer = self.transfers.pop(key, None)
+        if transfer is None:
+            return False
+        message = ('Подвоз пополнения отменён приказом' if reason == 'order'
+                   else 'Пополнение отменено после потери позиции')
+        note('unit_reinforcement_cancelled', key, message, node=transfer.node, reason=reason,
+             **({'troop': transfer.troop, 'people': transfer.people} if transfer.troop else {}))
         return True
 
     def advance_reinforcements(self, turn, note):
@@ -244,6 +269,21 @@ class Reinforcements:
                         note('unit_reinforcement_delayed', key, 'Срок подвоза увеличен',
                              node=node, due=due, **detail)
                     continue
+                cap = getattr(roster.simulation, 'capacity', None)
+                if cap is not None:
+                    terms = self.sites[node][kind].recruitment
+                    origin = terms.origin if terms is not None else None
+                    path = cap.reinforcement_edges(roster, unit, form.owner, origin, node)
+                    edges_ok = path is not None and all(
+                        cap.take('reinforcement', key, edge_key) for edge_key in path)
+                    if not edges_ok:
+                        due_next = turn + 1
+                        transfers[key] = replace(transfer, due=due_next)
+                        reason = 'capacity' if path is not None else 'road'
+                        note('unit_reinforcement_delayed', key,
+                             'Подвоз задержан пропускной способностью или закрытой дорогой',
+                             node=node, due=due_next, reason=reason, **detail)
+                        continue
                 if self.reinforce(key, node, note, kind, arriving=True):
                     del transfers[key]
                     continue

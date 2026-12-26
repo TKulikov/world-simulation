@@ -1,0 +1,11 @@
+{
+  "unit_orders": [
+    {
+      "turn": 2,
+      "authority": "купец",
+      "unit": "конвойный отряд",
+      "action": "escort",
+      "target": "обоз"
+    }
+  ]
+}

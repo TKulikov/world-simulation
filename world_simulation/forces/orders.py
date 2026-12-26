@@ -5,7 +5,9 @@ from world_simulation.core.model import (
     COMBAT_SCALE, combat_points, combat_rating, combat_value, integer, require,
 )
 from world_simulation.forces.battles import Assault
-from world_simulation.forces.records import FORT_ORDERS, PARK_ORDERS, SETTLEMENT_ORDERS, LocalMarch
+from world_simulation.forces.records import (
+    FORT_ORDERS, PARK_ORDERS, SETTLEMENT_ORDERS, LocalMarch, UnitOrder,
+)
 
 if TYPE_CHECKING:
     from world_simulation.forces.formations import Units
@@ -30,13 +32,14 @@ class UnitCommands:
             require(integer(order.turn, 1) and key not in occurrence and order.unit in owners
                     and owners[order.unit] == order.authority
                     and order.action in ('move', 'march', 'retreat', 'rest', 'stop', 'split', 'merge',
-                                         'attack', 'defend', 'besiege', 'prepare_siege', 'surrender',
-                                         *FORT_ORDERS, *SETTLEMENT_ORDERS, 'reinforce', 'cancel_reinforcement',
-                                         'resupply', 'hold', *PARK_ORDERS),
+                                         'attack', 'defend', 'besiege', 'prepare_siege', 'surrender', 'surrender_unit',
+                                         'pursue', *FORT_ORDERS, *SETTLEMENT_ORDERS, 'reinforce', 'cancel_reinforcement',
+                                         'resupply', 'hold', 'cancel_group', 'escort', *PARK_ORDERS),
                     'Некорректный приказ формирования или нет полномочий')
             occurrence.add(key)
             if order.action in ('move', 'march', 'retreat', 'attack', 'defend', 'besiege', 'prepare_siege',
-                                'surrender', *FORT_ORDERS, *SETTLEMENT_ORDERS, *PARK_ORDERS):
+                                'surrender', 'surrender_unit', 'pursue',
+                                *FORT_ORDERS, *SETTLEMENT_ORDERS, *PARK_ORDERS):
                 require(order.target in roster.simulation.nodes, 'Неизвестный узел назначения формирования')
             if order.action == 'build_fort':
                 require(order.target in roster.simulation.scenario.get('fortifications', {}),
@@ -56,26 +59,45 @@ class UnitCommands:
                         'Для пополнения нужен тип бойцов troop, доступный в этом пункте')
             else:
                 require(order.troop is None, 'Поле troop предназначено для пополнения')
+            if order.action == 'escort':
+                require('convoys' in roster.simulation.scenario and isinstance(order.target, str)
+                        and order.target in roster.simulation.caravans and order.opponent is None
+                        and order.share is None and order.when is None and order.via is None,
+                        'Для escort нужен обоз из caravans в target и раздел convoys')
+            if order.action == 'cancel_group':
+                require(order.target in roster.coordination.initial
+                        and order.unit in roster.coordination.initial[order.target].units
+                        and order.share is None and order.when is None,
+                        'Для cancel_group нужны отряд из группы и её id в target')
             if order.action == 'cancel_reinforcement':
                 require(order.target is None and order.share is None,
                         'Для отмены подвоза пополнения не нужна цель или доля')
             if order.action == 'hold':
                 require(order.target is None and order.share is None, 'Для удержания позиции не нужна цель')
             require(order.action == 'split' or order.share is None, 'Доля share задаётся только при делении')
+            require(order.control is None or order.action == 'attack'
+                    and isinstance(order.control, str) and order.control in actors
+                    and order.control != order.opponent, 'Получатель контроля control задаётся у attack')
             require(type(order.committed) is bool and (not order.committed or order.action == 'attack')
                     and (isinstance(order.opponent, str) and order.opponent in actors
-                         and order.opponent != owners[order.unit] if order.action in ('attack', 'besiege', 'surrender')
+                         and order.opponent != owners[order.unit]
+                         if order.action in ('attack', 'besiege', 'surrender', 'surrender_unit', 'pursue')
                          else order.opponent is None), 'Некорректно указана противостоящая сторона')
+            if order.action == 'surrender_unit':
+                war = roster.simulation.wars.between(order.authority, order.opponent)
+                require(war in roster.retreats.rules, 'Для surrender_unit нужна пара из wars с правилом retreat')
             require(order.when is None or isinstance(order.when, dict) and (
                 order.action in ('attack', 'besiege')
                 and order.when.keys() == {'opponent_arrived'} and order.when['opponent_arrived'] is True
+                or order.action in ('hold', 'retreat', 'surrender_unit') and roster.retreats.rules
+                and order.when.keys() == {'encircled'} and order.when['encircled'] is True
                 or order.action in ('hold', 'retreat', 'surrender')
                 and (order.when.keys() == {'supply_crisis'} and order.when['supply_crisis'] is True
                      or order.when.keys() == {'morale_crisis'} and order.when['morale_crisis'] is True
                      and roster.simulation.settlements.sites
                      and (order.action != 'surrender' or order.target in roster.simulation.settlements.sites))
             ), 'when: для атаки и осады нужен opponent_arrived, для удержания, отхода и сдачи нужен '
-               'supply_crisis или morale_crisis в поселении')
+               'supply_crisis, morale_crisis в поселении или encircled при правилах retreat')
             if order.via is not None:
                 require(order.action in ('move', 'retreat') and isinstance(order.via, list) and order.via
                         and roster.movement.local_path([*order.via, order.target]),
@@ -102,10 +124,20 @@ class UnitCommands:
     def issue(self, key, order, note, *, continuing=False):
         roster = self.roster
         applied = self.apply_order(key, order, note, continuing=continuing)
-        if applied and order.action not in ('besiege', 'prepare_siege', 'cancel_reinforcement', *PARK_ORDERS):
+        if applied and order.action not in ('besiege', 'prepare_siege', 'cancel_reinforcement',
+                                            'surrender_unit', *PARK_ORDERS):
             roster.sieges.cancel(key, note)
+        if (applied and roster.field_battle is not None and order.action != 'defend'
+                and order.action in roster.field_battle.loss_actions):
+            roster.field_battle.clear_defend(key)
         if applied and order.action == 'stop' and roster.simulation.siege_parks is not None:
             roster.simulation.siege_parks.cancel(key, note)
+        if (applied and not continuing and roster.simulation.wars.enabled
+                and order.action in ('attack', 'besiege', 'pursue')):
+            roster.simulation.allegiances.accords.hostility(roster.forms[key].owner, order.opponent)
+        irregular = getattr(roster.simulation, 'irregular', None)
+        if applied and irregular is not None and order.action in ('attack', 'pursue'):
+            irregular.expose(key, order.opponent, note, reason='attack')
         return applied
 
     def apply_order(self, key, order, note, *, continuing=False):
@@ -114,16 +146,27 @@ class UnitCommands:
             return False
         form, unit = roster.forms[key], roster.units[key]
         commander = roster.simulation.allegiances.commander(key, form.owner)
-        if order.authority != commander or commander != form.owner and order.action in ('split', 'merge', 'surrender'):
+        if order.authority != commander or commander != form.owner and order.action in (
+                'split', 'merge', 'surrender', 'surrender_unit'):
             return False
-        if order.action == 'cancel_reinforcement':
-            transfer = roster.reinforcement_transfers.pop(key, None)
-            if transfer is None:
+        if (roster.simulation.convoys is not None and key in roster.simulation.convoys.escorts
+                and order.action != 'escort'):
+            reason = 'order' if order.action != 'retreat' else 'retreat'
+            roster.simulation.convoys.end_escort(key, note, reason)
+        if order.action == 'escort':
+            return roster.simulation.convoys.start_escort(key, order.target, note) if (
+                roster.simulation.convoys is not None and order.opponent is None
+                and order.authority == commander) else False
+        if key in roster.retreats.active:
+            if order.action == 'retreat':
+                if order.via is not None or order.target not in roster.retreats.exits(key, live=False):
+                    return False
+            elif order.action != 'surrender_unit':
                 return False
-            note('unit_reinforcement_cancelled', key, 'Подвоз пополнения отменён приказом',
-                 node=transfer.node, reason='order',
-                 **({'troop': transfer.troop, 'people': transfer.people} if transfer.troop else {}))
-            return True
+        if order.action == 'cancel_group':
+            return roster.coordination.cancel(order.authority, order.target, note)
+        if order.action == 'cancel_reinforcement':
+            return roster.reinforcements.cancel(key, note, 'order')
         if order.action == 'stop':
             if unit.mobility == 'flight' and unit.target is not None:
                 return False
@@ -135,15 +178,54 @@ class UnitCommands:
             return False
         if order.action == 'hold':
             supply = roster.supply_crises.active(unit)
-            if unit.target is not None or not (supply or roster.simulation.settlements.crisis_for(key)):
+            pocket = roster.retreats.pocket_opponents(key)
+            if unit.target is not None or not (supply or pocket or roster.simulation.settlements.crisis_for(key)):
                 return False
             roster.marches.pop(key, None)
             roster.battles.cancel(key)
-            note('unit_supply_hold' if supply else 'unit_morale_hold', key, 'Командир приказал оставаться на позиции',
+            kind = 'unit_supply_hold' if supply else 'unit_pocket_hold' if pocket else 'unit_morale_hold'
+            note(kind, key, 'Командир приказал оставаться на позиции',
                  node=form.node, streak=unit.missed_streak)
             return True
         if key in roster.battles.assaults and not continuing:
             return False
+        if order.action == 'pursue':
+            if roster.fatigue is None or unit.target is not None or key in roster.battles.assaults:
+                return False
+            enemy_node = roster.fatigue.pursuit_node(key, order.opponent, order.target)
+            if enemy_node is None:
+                return False
+            if enemy_node != form.node and not any(
+                    set(record.nodes) == {form.node, enemy_node}
+                    and roster.movement.allowed(unit, edge, form.owner)
+                    for edge, record in roster.simulation.edges.items()):
+                frontier = [(form.node, form.node)]
+                seen = {form.node}
+                step_node = None
+                while frontier:
+                    current, first = frontier.pop(0)
+                    if current == enemy_node:
+                        step_node = first
+                        break
+                    for edge, record in sorted(roster.simulation.edges.items()):
+                        if not roster.movement.allowed(unit, edge, form.owner):
+                            continue
+                        left, right = record.nodes
+                        neighbor = right if left == current else left if right == current else None
+                        if neighbor is None or neighbor in seen or roster.node_holder(neighbor) not in (None, form.owner, order.opponent):
+                            continue
+                        seen.add(neighbor)
+                        frontier.append((neighbor, neighbor if current == form.node else first))
+                enemy_node = step_node
+                if enemy_node is None:
+                    return False
+            return self.apply_order(
+                key, UnitOrder(order.turn, order.authority, key, 'attack', enemy_node,
+                               opponent=order.opponent, committed=False), note, continuing=continuing)
+        if order.action in ('attack', 'besiege'):
+            if reason := roster.conflict_limit(key, order.target, order.opponent):
+                note('unit_blocked', key, reason, target=order.target, opponent=order.opponent)
+                return False
         if order.action == 'besiege':
             return roster.sieges.start(key, order, note)
         if order.action == 'prepare_siege':
@@ -156,6 +238,10 @@ class UnitCommands:
             return parks is not None and parks.use(key, order, note)
         if order.action == 'surrender':
             return roster.sieges.surrender(key, order, note)
+        if order.action == 'surrender_unit':
+            # Сначала собираются решения всего района, затем одновременно выбывают люди.
+            return (order.opponent is not None and form.node == order.target
+                    and roster.retreats.surrender_to(key, verify=True) == order.opponent)
         if order.action in FORT_ORDERS:
             fortifications = roster.simulation.fortifications
             if fortifications is None:
@@ -173,6 +259,8 @@ class UnitCommands:
             if order.target != form.node or unit.target is not None or not unit.readiness:
                 return False
             roster.marches.pop(key, None)
+            if roster.field_battle is not None:
+                roster.field_battle.record_defend(key, form.node)
             return True
         if order.action == 'march':
             return roster.movement.start_march(key, order, note)
@@ -184,7 +272,8 @@ class UnitCommands:
                 if (not roster.battles.ready(key) or order.opponent == form.owner
                         or key in roster.contacts.holders.values() or unit.reserve < unit.upkeep):
                     return False
-                assault = Assault(order.authority, target, order.opponent, order.committed)
+                assault = Assault(order.authority, target, order.opponent, order.committed,
+                                  control=order.control)
                 if target == form.node and unit.target is None:
                     roster.marches.pop(key, None)
                     roster.battles.assaults[key] = assault
@@ -209,10 +298,15 @@ class UnitCommands:
                 unit.retreating = order.action == 'retreat'
                 return True
             if assault is None and roster.entry_restricted(target, form.owner):
-                note('unit_blocked', key, 'Узел закрыт чужим военным контролем или укреплением', target=target)
+                message = ('Мирный вход в узел противника закрыт' if roster.simulation.wars.enabled
+                           and roster.simulation.wars.hostile(form.owner, roster.node_holder(target))
+                           else 'Узел закрыт чужим военным контролем или укреплением')
+                note('unit_blocked', key, message, target=target)
                 return False
             candidates = [edge for edge, record in sorted(roster.simulation.edges.items())
                           if set(record.nodes) == {form.node, target}]
+            if key in roster.retreats.active:
+                candidates.sort(key=lambda name: roster.simulation.edges[name].cost)
             if emergency and roster.simulation.scales.focus.get(target) == 'pf2e':
                 return False
             edge = next((edge for edge in candidates if roster.movement.allowed(unit, edge, form.owner)
@@ -235,6 +329,8 @@ class UnitCommands:
             roster.marches.pop(key, None)
             if order.via is not None:
                 roster.marches[key] = LocalMarch(order.authority, order.action, [*order.via[1:], order.target])
+            if order.action == 'retreat' and roster.fatigue is not None:
+                roster.fatigue.record_retreat(key)
             if assault is not None:
                 roster.battles.assaults[key] = replace(
                     assault, position_reduction=roster.sieges.reduction(key, order, edge))
@@ -251,12 +347,21 @@ class UnitCommands:
             unit.readiness = combat_value(min(combat_points(form.combat),
                                               combat_points(unit.readiness) + COMBAT_SCALE))
             roster.contacts.clear_losses(key)
+            if roster.fatigue is not None:
+                roster.fatigue.recover(key, note)
             return True
         if key in roster.contacts.holders.values() or key in roster.marches:
             return False
         if order.action == 'split':
-            return roster.organization.split(key, order.target, order.share)
-        return roster.organization.merge(key, order.target)
+            applied = roster.organization.split(key, order.target, order.share)
+            if applied and roster.fatigue is not None:
+                roster.fatigue.on_split(key, order.target, note)
+            return applied
+        other = order.target
+        applied = roster.organization.merge(key, other)
+        if applied and roster.fatigue is not None:
+            roster.fatigue.on_merge(key, other, note)
+        return applied
 
     def resolve_order(self, order, note, *, condition_met=True, rested=()):
         roster = self.roster
@@ -265,6 +370,8 @@ class UnitCommands:
             condition_met = unit is not None and roster.supply_crises.active(unit)
         if order.when is not None and 'morale_crisis' in order.when:
             condition_met = roster.simulation.settlements.crisis_for(order.unit)
+        if order.when is not None and 'encircled' in order.when:
+            condition_met = roster.retreats.encircled(order.unit)
         # При отдыхе содержание уже выдано. После слияния его списали бы второй раз.
         already_fed = order.action == 'merge' and order.target in rested
         applied = condition_met and not already_fed and self.issue(order.unit, order, note)

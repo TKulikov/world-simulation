@@ -48,6 +48,17 @@ class Production:
         return holder if holder != store.owner else None
 
     def allows_output(self, key, amount, source, **details):
+        policy = getattr(self.sim, 'occupation_policy', None)
+        override = policy.production_allowed(key) if policy is not None else None
+        if override is not None:
+            if override:
+                return True
+            store = self.sim.stores[key]
+            self.sim.note('production_blocked', key, 'Выпуск недоступен из-за условий удержания узла',
+                          owner=store.owner, holder=self.sim.units.node_holder(store.node),
+                          node=store.node, resource=store.resource, amount=amount,
+                          source=source, reason='occupation_policy', **details)
+            return False
         holder = self.foreign_holder(key)
         if holder is None:
             return True
@@ -76,7 +87,9 @@ class Production:
                 self.receive(key, amount, 'production', 'Принята партия местного выпуска')
 
     def arrivals(self, key, first, last):
-        if self.foreign_holder(key) is None:
+        policy = getattr(self.sim, 'occupation_policy', None)
+        override = policy.production_allowed(key) if policy is not None else None
+        if (override is True) or (override is None and self.foreign_holder(key) is None):
             yield from self.sim.harvests.arrivals(key, first, last)
             if key in self.sites:
                 yield from self.sites[key].arrivals(first, last)

@@ -35,6 +35,7 @@ class Simulation:
         self.checkpoints = SimulationCheckpoint(self)
         self.reporting = SimulationReports(self)
         ScenarioLoader(self).load(scenario)
+        self.order_budget = None
         self.pending_days = 0
         self.turn = 0
         self.closed: set[str] = set()
@@ -76,6 +77,21 @@ class Simulation:
     def begin_turn(self) -> None:
         self.turn += 1
         self.current = []
+        if self.capacity is not None:
+            self.capacity.reset_turn()
+        if self.seasons is not None:
+            self.seasons.begin_turn(self.note)
+        if self.wars.enabled:
+            self.wars.advance(self.turn, self.allegiances.accords.protections(self.turn), self.note)
+            self.allegiances.devastation.prune()
+            if self.units is not None:
+                self.units.retreats.prisoners.release(self.note)
+            if self.contacts is not None:
+                self.contacts.prune_combats(self.note)
+        if self.obligations is not None:
+            self.obligations.advance(self.note)
+        if self.recon is not None:
+            self.recon.deliver()
         self.production.advance(self.turn)
         self.scales.step(self.turn, self.note)
         if self.surveys is not None:
@@ -96,6 +112,8 @@ class Simulation:
             self.politics.advance()
             self.council.advance(self.turn, self.note)
         self.settlements.sync_control()
+        if self.units is not None:
+            self.units.retreats.prune(self.note)
         self._finish_operations()
         for report in self.actor_reports:
             if report.turn == self.turn:
@@ -104,6 +122,7 @@ class Simulation:
 
     def _finish_operations(self) -> None:
         if self.units is not None:
+            self.units.battles.prune(self.note)
             self.units.sieges.prune(self.note)
         if self.siege_parks is not None:
             self.siege_parks.prune(self.note)
@@ -124,6 +143,7 @@ class Simulation:
         orders, caravan_orders = self.fleet.plan()
 
         budget = OrderBudget()
+        self.order_budget = budget
         for draft in actor_orders:
             budget.dispatch(draft, self.apply_actor_order, self.defer_actor_order)
         self.settlements.sync_control()
@@ -131,18 +151,35 @@ class Simulation:
         self.fleet.finish(orders)
         occupied = (self.units.step(self.turn, self.note, self.strategy.rested)
                     if self.units is not None else None)
+        self.order_budget = None
         self.allegiances.devastation.advance()
         if self.contacts is not None:
             self.contacts.step(self.turn, self.note,
                                {node for node, scale in self.scales.focus.items() if scale == 'pf2e'},
                                occupied)
+            if self.units is not None:
+                self.units.retreats.advance(self.note)
+            if self.mobilization is not None:
+                self.mobilization.advance(self.note)
             self.contacts.balance.record(self.current)
             if not self.contacts.balance.matches():
                 raise RuntimeError('Нарушен баланс численности или штата формирований')
         self._finish_operations()
         self.settlements.finish()
+        if self.war_goals is not None:
+            self.war_goals.advance()
+        if self.occupation_policy is not None:
+            self.occupation_policy.advance(self.note)
+        if self.irregular is not None:
+            self.irregular.advance(self.note)
         if self.pockets is not None:
             self.pockets.advance(self.note)
+        if self.care is not None:
+            self.care.advance(self.note)
+        if self.recon is not None:
+            self.recon.observe()
+        if self.convoys is not None:
+            self.convoys.advance(self.note)
         if self.council is not None and not self.council.balance_ok():
             raise RuntimeError('Нарушен баланс ресурсов акторов')
         if not self.inventory.balance_ok():
@@ -207,7 +244,8 @@ class Simulation:
 
     def balance_ok(self) -> bool:
         return self.inventory.balance_ok() and (
-            self.contacts is None or self.contacts.balance.matches())
+            self.contacts is None or self.contacts.balance.matches()) and (
+            getattr(self, 'mobilization', None) is None or self.mobilization.balanced())
 
     def snapshot(self) -> dict:
         return self.checkpoints.snapshot()

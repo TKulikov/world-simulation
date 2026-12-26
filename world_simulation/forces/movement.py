@@ -1,8 +1,10 @@
+from collections import defaultdict
 from dataclasses import replace
 from heapq import heappop, heappush
-from typing import TYPE_CHECKING
+from itertools import combinations
+from typing import TYPE_CHECKING, NamedTuple
 
-from world_simulation.core.graph import shortest_distances
+from world_simulation.core.graph import component, shortest_distances
 from world_simulation.forces.encounters import Contact
 from world_simulation.forces.records import LocalMarch, UnitOrder
 
@@ -10,9 +12,18 @@ if TYPE_CHECKING:
     from world_simulation.forces.formations import Units
 
 
+class Column(NamedTuple):
+    owner: str
+    target: str
+    progress: int
+    reach: int
+
+
 class Movement:
     def __init__(self, roster: "Units"):
         self.roster = roster
+        self.arrived: set[str] = set()
+        self.moved: set[str] = set()
 
     def speed(self, key):
         return self.roster.troops.speed(self.roster.forms[key], self.roster.units[key])
@@ -41,10 +52,14 @@ class Movement:
         return (len(regions) == 1 and None not in regions and len(set(path)) == len(path)
                 and all(end in roster.graph.get(start, {}) for start, end in zip(path, path[1:])))
 
-    def allowed(self, unit, edge, owner):
+    def allowed(self, unit, edge, owner, *, live=False):
         roster = self.roster
-        return (edge not in roster.simulation.closed and roster.simulation.road_hazard(edge) is None
-                and roster.sieges.blockade(edge, owner) is None
+        policy = getattr(roster.simulation, 'occupation_policy', None)
+        naval = getattr(roster.simulation, 'naval', None)
+        return ((policy is None or policy.road_allowed(edge, owner))
+                and (naval is None or naval.unit_edge_ok(unit, edge, owner))
+                and edge not in roster.simulation.closed and roster.simulation.road_hazard(edge) is None
+                and roster.sieges.blockade(edge, owner, live=live) is None
                 and any(edge in roster.simulation.routes[route].edges and self.route_allowed(route, owner)
                         for route in unit.routes))
 
@@ -57,12 +72,14 @@ class Movement:
         if not speed or destination == form.node:
             return None
         graph = {}
+        seasons = getattr(sim, 'seasons', None)
         for edge, road in sim.edges.items():
             if not self.allowed(unit, edge, form.owner):
                 continue
             left, right = road.nodes
-            graph.setdefault(left, []).append((right, road.cost, edge))
-            graph.setdefault(right, []).append((left, road.cost, edge))
+            weight = seasons.edge_cost(edge) if seasons is not None else road.cost
+            graph.setdefault(left, []).append((right, weight, edge))
+            graph.setdefault(right, []).append((left, weight, edge))
         pending = [(0, 0, (), form.node)]
         visited = set()
         while pending:
@@ -109,6 +126,7 @@ class Movement:
             speed = self.speed(key)
             if (roster.simulation.allegiances.commander(key, form.owner) != actor
                     or unit.target is not None or not speed or unit.reserve < unit.upkeep
+                    or key in roster.retreats.active
                     or key in roster.battles.assaults
                     or key in roster.contacts.holders.values()):
                 continue
@@ -117,15 +135,19 @@ class Movement:
                                if target != form.node and unit.reserve >= -(-cost // speed) * unit.upkeep
                                and roster.simulation.politics.allows_move(form.owner, target, unit))
                 continue
+            naval = getattr(roster.simulation, 'naval', None)
             for route_id in unit.routes:
                 route = roster.simulation.routes[route_id]
                 if not self.route_allowed(route_id, form.owner, known=True):
                     continue
                 for edge in route.edges:
+                    if naval is not None and not naval.unit_edge_ok(unit, edge, form.owner):
+                        continue
                     endpoints = roster.simulation.edges[edge].nodes
                     if form.node in endpoints:
                         target = endpoints[1 - endpoints.index(form.node)]
-                        if roster.simulation.politics.allows_move(form.owner, target, unit):
+                        if (roster.simulation.politics.allows_move(form.owner, target, unit)
+                                and not (roster.simulation.wars.enabled and roster.entry_restricted(target, form.owner))):
                             choices.add((key, target))
         return frozenset(choices)
 
@@ -143,6 +165,7 @@ class Movement:
 
     def advance_assaults(self, turn, note):
         roster = self.roster
+        roster.battles.prune(note)
         arrivals = set()
         for key, assault in sorted(roster.battles.assaults.items()):
             unit, form = roster.units[key], roster.forms[key]
@@ -212,6 +235,10 @@ class Movement:
             return False
         if unit.mobility == 'flight':
             return unit.reserve >= unit.upkeep
+        if key in roster.retreats.active and (
+                sim.scales.focus.get(roster.forms[key].node) == 'pf2e'
+                or not roster.retreats.safe_destination(key, unit.target)):
+            return False
         if key not in roster.battles.assaults and roster.entry_restricted(unit.target, owner):
             return False
         march = roster.marches.get(key)
@@ -223,46 +250,107 @@ class Movement:
             and roster.supply_crises.allows_withdrawal(key, unit.target)
             and sim.edges[unit.edge].cost <= speed and sim.scales.focus.get(unit.target) != 'pf2e')
 
+    def crossing_sides(self, turn, edge, groups):
+        """Разделяем независимые встречи. В прежних сценариях был один контакт на ребро."""
+        roster = self.roster
+        wars = roster.simulation.wars
+        cost = roster.simulation.edges[edge].cost
+        # Отряды одной стороны, проходящие один участок в одном направлении, встречают тех же противников.
+        columns = defaultdict(list)
+        for key in groups:
+            unit = roster.units[key]
+            column = Column(roster.forms[key].owner, unit.target, unit.progress, unit.progress + self.speed(key))
+            columns[column].append(key)
+        meetings = defaultdict(set)
+        for left, right in combinations(columns, 2):
+            if (left.target == right.target or not wars.hostile(left.owner, right.owner)
+                    or wars.enabled and left.progress + right.progress >= cost
+                    or turn > roster.contacts.legacy_through and left.reach + right.reach < cost):
+                continue
+            meetings[left].add(right)
+            meetings[right].add(left)
+        pending = set(meetings)
+        for first in columns:
+            if first not in pending:
+                continue
+            participants = component([first], meetings) if wars.enabled else set(meetings)
+            pending.difference_update(participants)
+            sides = {}
+            for key in sorted(key for column in participants for key in columns[column]):
+                sides.setdefault(roster.forms[key].owner, []).append(key)
+            yield sides
+
     def resolve_crossings(self, turn, note):
         roster = self.roster
         approaches = {}
+        escorts = roster.simulation.convoys.escorts if roster.simulation.convoys is not None else {}
         for key, unit in sorted(roster.units.items()):
-            if (unit.edge is not None and key not in roster.battles.assaults
+            if (unit.edge is not None and key not in escorts
+                    and (roster.simulation.wars.enabled or key not in roster.battles.assaults)
                     and roster.simulation.scales.focus.get(unit.target) != 'pf2e'
                     and self.can_advance(key, unit)):
                 approaches.setdefault(unit.edge, []).append(key)
         occupied = set()
         for edge, groups in sorted(approaches.items()):
-            cost = roster.simulation.edges[edge].cost
-            reach = {key: roster.units[key].progress + self.speed(key) for key in groups}
-            sides = {}
-            for key in groups:
-                owner = roster.forms[key].owner
-                if any(roster.forms[other].owner != owner
-                       and roster.units[other].target != roster.units[key].target
-                       and (turn <= roster.contacts.legacy_through or reach[key] + reach[other] >= cost)
-                       for other in groups):
-                    sides.setdefault(owner, []).append(key)
-            if not sides:
-                continue
-            contact = Contact(turn, edge, 'встречный переход', 'combat', sides)
-            winner = roster.contacts.resolve(contact, occupied, note, track_pending=False)
-            for owner, groups in sides.items():
-                if owner != winner:
-                    for key in groups:
+            for sides in self.crossing_sides(turn, edge, groups):
+                contact = Contact(turn, edge, 'встречный переход', 'combat', sides)
+                winner = roster.contacts.resolve(contact, occupied, note, track_pending=False)
+                for owner, members in sides.items():
+                    if owner == winner:
+                        continue
+                    for key in members:
                         self.stop(roster.units[key])
                         roster.marches.pop(key, None)
+                        if key in roster.battles.assaults:
+                            roster.battles.cancel(key)
+                            note('unit_blocked', key, 'Штурм прерван встречным столкновением', edge=edge,
+                                 cancelled='attack')
         return occupied
 
-    def advance_unit(self, key, unit, arrivals, note):
+    def blocked_moves(self):
+        """Проверяем выходы после встреч на рёбрах, до перемещения первой колонны."""
+        roster = self.roster
+        moving = {key: unit for key, unit in roster.units.items() if unit.target is not None}
+        blocked = {key for key, unit in moving.items() if not self.can_advance(key, unit)}
+        withdrawing = (moving.keys() & roster.retreats.active.keys()) - blocked
+        if not withdrawing:
+            return blocked
+        # Закрыть выход может отряд, который прибывает другим путём в этот же ход.
+        # Исход обычного штурма определится позже, в бою за узел.
+        positions = defaultdict(set)
+        for key, unit in moving.items():
+            form = roster.forms[key]
+            if key in blocked:
+                positions[form.node].add(form.owner)
+            elif key not in roster.battles.assaults and unit.progress + self.speed(key) >= self.cost(form, unit):
+                positions[unit.target].add(form.owner)
+        for key in withdrawing:
+            if any(roster.simulation.wars.hostile(roster.forms[key].owner, other)
+                   for other in positions[moving[key].target]):
+                blocked.add(key)
+        return blocked
+
+    def cost(self, form, unit):
+        if unit.mobility == 'flight':
+            return self.air_distances(form.node)[unit.target]
+        seasons = getattr(self.roster.simulation, 'seasons', None)
+        if seasons is not None:
+            return seasons.edge_cost(unit.edge)
+        return self.roster.simulation.edges[unit.edge].cost
+
+    def advance_unit(self, key, unit, arrivals, note, *, fought, blocked):
         roster = self.roster
         form = roster.forms[key]
         assault_arrival = False
         if unit.target is not None:
+            if key in roster.retreats.active and any(
+                    roster.simulation.scales.focus.get(node) == 'pf2e' for node in (form.node, unit.target)):
+                # Ведущий временно ведёт сцену на одном из концов дороги. Пройденная часть сохраняется.
+                return False
             flying = unit.mobility == 'flight'
             hazard = None if flying else roster.simulation.road_hazard(unit.edge)
             blockade = None if flying else roster.sieges.blockade(unit.edge, form.owner)
-            if not self.can_advance(key, unit):
+            if blocked:
                 self.stop(unit)
                 roster.marches.pop(key, None)
                 assault = roster.battles.assaults.get(key)
@@ -272,10 +360,25 @@ class Movement:
                      **({'crisis': hazard} if hazard is not None else {}),
                      **({'siege': blockade} if blockade is not None else {}))
             elif roster.simulation.scales.focus.get(unit.target) != 'pf2e':
-                cost = (self.air_distances(form.node)[unit.target] if flying
-                        else roster.simulation.edges[unit.edge].cost)
+                cap = roster.simulation.capacity
+                if (cap is not None and not flying and unit.edge in cap.limits
+                        and not cap.take('unit', key, unit.edge)):
+                    used, limit = cap.stats(unit.edge)
+                    note('capacity_queue', key, 'Ожидание очереди на проход по ребру',
+                         edge=unit.edge, node=form.node, target=unit.target,
+                         used=used, limit=limit, progress=unit.progress)
+                    return False
+                cost = self.cost(form, unit)
                 speed = self.speed(key)
+                before_progress = unit.progress
                 unit.progress += speed
+                if unit.progress > before_progress:
+                    self.moved.add(key)
+                if fought and key in roster.battles.assaults and unit.progress >= cost:
+                    # Последний шаг в узел требует отдельного боя. Сохраняем пройденную часть ребра.
+                    unit.progress = cost - 1
+                    note('assault_delayed', key, 'После встречного боя штурм отложен до следующего хода',
+                         edge=unit.edge, target=unit.target)
                 if unit.progress < cost and roster.simulation.turn > roster.contacts.legacy_through:
                     note('unit_progress', key, 'Формирование в пути', node=form.node, target=unit.target,
                          edge=unit.edge, progress=unit.progress, cost=cost, speed=speed,
@@ -295,6 +398,9 @@ class Movement:
                                 roster.marches[key] = replace(march, path=march.path[1:])
                         if unit.retreating:
                             roster.contacts.clear_losses(key)
+                        self.arrived.add(key)
                         note('unit_move', key, 'Формирование прибыло', node=form.node)
+                        if key in roster.retreats.active:
+                            roster.retreats.end(key, 'arrived', note)
                     self.stop(unit)
         return assault_arrival
