@@ -1,0 +1,263 @@
+{
+  "version": 2,
+  "start": "0104-02-01",
+  "days_per_turn": 1,
+  "seed": 9,
+  "nodes": [
+    "западный стан",
+    "перекрёсток",
+    "переправа",
+    "восточный стан"
+  ],
+  "edges": {
+    "сухопутная дорога": {
+      "nodes": [
+        "западный стан",
+        "перекрёсток"
+      ],
+      "cost": 1
+    },
+    "подход к переправе": {
+      "nodes": [
+        "перекрёсток",
+        "переправа"
+      ],
+      "cost": 4
+    },
+    "восточный тракт": {
+      "nodes": [
+        "переправа",
+        "восточный стан"
+      ],
+      "cost": 1
+    }
+  },
+  "routes": {
+    "главный путь": {
+      "edges": [
+        "сухопутная дорога",
+        "подход к переправе",
+        "восточный тракт"
+      ],
+      "authority": "west"
+    }
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "западный стан": {
+        "label": "Западный стан",
+        "source": "т",
+        "provenance": "hypothesis",
+        "owner": "west"
+      },
+      "перекрёсток": {
+        "label": "Перекрёсток",
+        "source": "т",
+        "provenance": "hypothesis",
+        "owner": "west"
+      },
+      "переправа": {
+        "label": "Переправа",
+        "source": "т",
+        "provenance": "hypothesis",
+        "owner": "west"
+      },
+      "восточный стан": {
+        "label": "Восточный стан",
+        "source": "т",
+        "provenance": "hypothesis",
+        "owner": "east"
+      }
+    },
+    "links": {
+      "сухопутная дорога": {
+        "nodes": [
+          "западный стан",
+          "перекрёсток"
+        ],
+        "source": "т",
+        "provenance": "hypothesis",
+        "edge": "сухопутная дорога"
+      },
+      "подход к переправе": {
+        "nodes": [
+          "перекрёсток",
+          "переправа"
+        ],
+        "source": "т",
+        "provenance": "hypothesis",
+        "edge": "подход к переправе"
+      },
+      "восточный тракт": {
+        "nodes": [
+          "переправа",
+          "восточный стан"
+        ],
+        "source": "т",
+        "provenance": "hypothesis",
+        "edge": "восточный тракт"
+      }
+    }
+  },
+  "wallets": {
+    "west": 0,
+    "east": 0
+  },
+  "stores": {},
+  "offers": {},
+  "caravans": {},
+  "depots": {},
+  "actors": {
+    "west": {
+      "provenance": "example",
+      "resources": {},
+      "goals": [],
+      "actions": []
+    },
+    "east": {
+      "provenance": "example",
+      "resources": {},
+      "goals": [],
+      "actions": []
+    }
+  },
+  "troop_types": {
+    "стражники": {
+      "branch": "стража",
+      "quality": 100
+    }
+  },
+  "formations": {
+    "колонна": {
+      "owner": "west",
+      "node": "перекрёсток",
+      "control": 1,
+      "troops": {
+        "стражники": 20
+      },
+      "branch_limits": {
+        "стража": 20
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "дозор": {
+      "owner": "west",
+      "node": "перекрёсток",
+      "control": 1,
+      "troops": {
+        "стражники": 10
+      },
+      "branch_limits": {
+        "стража": 10
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "осадный": {
+      "owner": "east",
+      "node": "перекрёсток",
+      "control": 1,
+      "troops": {
+        "стражники": 15
+      },
+      "branch_limits": {
+        "стража": 15
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    }
+  },
+  "units": {
+    "колонна": {
+      "role": "колонна",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 20,
+      "capacity": 20,
+      "upkeep": 2,
+      "readiness": 2,
+      "routes": [
+        "главный путь"
+      ]
+    },
+    "дозор": {
+      "role": "дозор",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 8,
+      "capacity": 8,
+      "upkeep": 1,
+      "readiness": 1,
+      "routes": [
+        "главный путь"
+      ]
+    },
+    "осадный": {
+      "role": "осадный",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 30,
+      "capacity": 30,
+      "upkeep": 1,
+      "readiness": 1,
+      "routes": [
+        "главный путь"
+      ]
+    }
+  },
+  "reconnaissance": {
+    "delivery_delay": 0
+  },
+  "wars": {
+    "речная война": {
+      "parties": [
+        "west",
+        "east"
+      ],
+      "initial": "war"
+    }
+  },
+  "seasons": {
+    "fog_visibility": 0.5,
+    "periods": [
+      {
+        "from": 1,
+        "to": 2,
+        "name": "сухой путь",
+        "cost_bonus": 0,
+        "upkeep_factor": 1.0,
+        "visibility": 1.0
+      },
+      {
+        "from": 3,
+        "to": 5,
+        "name": "распутица и туман",
+        "cost_bonus": 2,
+        "upkeep_factor": 2.0,
+        "visibility": 0.3,
+        "edges": [
+          "подход к переправе"
+        ]
+      }
+    ]
+  },
+  "unit_orders": [
+    {
+      "turn": 1,
+      "authority": "west",
+      "unit": "колонна",
+      "action": "move",
+      "target": "переправа"
+    },
+    {
+      "turn": 3,
+      "authority": "east",
+      "unit": "осадный",
+      "action": "besiege",
+      "target": "переправа",
+      "opponent": "west"
+    }
+  ]
+}

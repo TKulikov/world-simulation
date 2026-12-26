@@ -315,11 +315,13 @@ class Units:
                          and unit.target != forms[key].node
                          and unit.target in self.movement.air_distances(forms[key].node) and integer(unit.progress)
                          and unit.progress < self.movement.air_distances(forms[key].node)[unit.target]
-                         or unit.mobility == 'ground' and unit.edge in self.simulation.edges
+                         or unit.mobility in ('ground', 'naval') and unit.edge in self.simulation.edges
                          and unit.target in self.simulation.edges[unit.edge].nodes
                          and forms[key].node in self.simulation.edges[unit.edge].nodes
                          and forms[key].node != unit.target and integer(unit.progress)
-                         and unit.progress < self.simulation.edges[unit.edge].cost)
+                         and unit.progress < (self.simulation.seasons.edge_cost(unit.edge)
+                                              if getattr(self.simulation, 'seasons', None) is not None
+                                              else self.simulation.edges[unit.edge].cost))
                     for key, unit in units.items()), 'Некорректное состояние формирований')
         for key, unit in units.items():
             require(unit.profile == self.declared_profiles.get(key),
