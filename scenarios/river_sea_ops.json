@@ -1,0 +1,261 @@
+{
+  "version": 2,
+  "start": "0105-06-01",
+  "days_per_turn": 1,
+  "seed": 5,
+  "nodes": [
+    "порт",
+    "остров",
+    "далёкий мыс",
+    "верфь"
+  ],
+  "edges": {
+    "речной проход": {
+      "nodes": [
+        "порт",
+        "остров"
+      ],
+      "cost": 3
+    },
+    "морской пролив": {
+      "nodes": [
+        "остров",
+        "далёкий мыс"
+      ],
+      "cost": 2
+    },
+    "сухопутный тракт": {
+      "nodes": [
+        "порт",
+        "верфь"
+      ],
+      "cost": 1
+    }
+  },
+  "routes": {
+    "водный маршрут": {
+      "edges": [
+        "речной проход",
+        "морской пролив"
+      ],
+      "authority": "west",
+      "authorized": [
+        "west",
+        "east"
+      ]
+    },
+    "сухопутный": {
+      "edges": [
+        "сухопутный тракт"
+      ],
+      "authority": "west"
+    }
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "порт": {
+        "label": "порт",
+        "source": "т",
+        "provenance": "hypothesis",
+        "owner": "west"
+      },
+      "остров": {
+        "label": "остров",
+        "source": "т",
+        "provenance": "hypothesis",
+        "owner": "west"
+      },
+      "далёкий мыс": {
+        "label": "далёкий мыс",
+        "source": "т",
+        "provenance": "hypothesis",
+        "owner": "east"
+      },
+      "верфь": {
+        "label": "верфь",
+        "source": "т",
+        "provenance": "hypothesis",
+        "owner": "west"
+      }
+    },
+    "links": {
+      "речной проход": {
+        "nodes": [
+          "порт",
+          "остров"
+        ],
+        "source": "т",
+        "provenance": "hypothesis",
+        "edge": "речной проход"
+      },
+      "морской пролив": {
+        "nodes": [
+          "остров",
+          "далёкий мыс"
+        ],
+        "source": "т",
+        "provenance": "hypothesis",
+        "edge": "морской пролив"
+      },
+      "сухопутный тракт": {
+        "nodes": [
+          "порт",
+          "верфь"
+        ],
+        "source": "т",
+        "provenance": "hypothesis",
+        "edge": "сухопутный тракт"
+      }
+    }
+  },
+  "wallets": {
+    "west": 0,
+    "east": 0
+  },
+  "stores": {},
+  "offers": {},
+  "caravans": {},
+  "depots": {},
+  "actors": {
+    "west": {
+      "provenance": "example",
+      "resources": {},
+      "goals": [],
+      "actions": []
+    },
+    "east": {
+      "provenance": "example",
+      "resources": {},
+      "goals": [],
+      "actions": []
+    }
+  },
+  "troop_types": {
+    "десантники": {
+      "branch": "пехота",
+      "quality": 100
+    }
+  },
+  "formations": {
+    "десант": {
+      "owner": "west",
+      "node": "порт",
+      "control": 1,
+      "troops": {
+        "десантники": 20
+      },
+      "branch_limits": {
+        "пехота": 20
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "корабль": {
+      "owner": "west",
+      "node": "порт",
+      "control": 1,
+      "troops": {
+        "десантники": 20
+      },
+      "branch_limits": {
+        "пехота": 20
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "рейдер": {
+      "owner": "east",
+      "node": "остров",
+      "control": 1,
+      "troops": {
+        "десантники": 30
+      },
+      "branch_limits": {
+        "пехота": 30
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    }
+  },
+  "units": {
+    "десант": {
+      "role": "десант",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "upkeep": 1,
+      "readiness": 2,
+      "routes": [
+        "водный маршрут",
+        "сухопутный"
+      ],
+      "mobility": "ground"
+    },
+    "корабль": {
+      "role": "транспорт",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "upkeep": 1,
+      "readiness": 1,
+      "routes": [
+        "водный маршрут"
+      ],
+      "mobility": "naval"
+    },
+    "рейдер": {
+      "role": "крейсер",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "upkeep": 1,
+      "readiness": 2,
+      "routes": [
+        "водный маршрут"
+      ],
+      "mobility": "naval"
+    }
+  },
+  "wars": {
+    "морская война": {
+      "parties": [
+        "west",
+        "east"
+      ],
+      "initial": "war"
+    }
+  },
+  "naval": {
+    "edges": {
+      "речной проход": "river",
+      "морской пролив": "sea"
+    },
+    "bases": {
+      "west": [
+        "порт"
+      ],
+      "east": [
+        "остров",
+        "далёкий мыс"
+      ]
+    },
+    "base_range": 1,
+    "ferry": {
+      "корабль": 40
+    },
+    "intercept_loss": 0.5
+  },
+  "unit_orders": [
+    {
+      "turn": 1,
+      "authority": "west",
+      "unit": "десант",
+      "action": "move",
+      "target": "остров"
+    }
+  ]
+}
