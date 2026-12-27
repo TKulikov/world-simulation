@@ -817,11 +817,31 @@ class ContextBuilder:
                     u.pop('field_issue_per_turn', None)
             elif body.get('campaign') and body['campaign'].get('intel'):
                 body['campaign']['intel'] = {}
+            elif body.get('campaign') and not body.get('_trim_info_secs'):
+                for sec in ('road_knowledge', 'institutions', 'demography', 'service_terms', 'political_orders',
+                            'troop_types', 'troop_scale', 'known_places', 'disease', 'wounded_care',
+                            'infrastructure', 'labor', 'recipes', 'fiscal', 'finance', 'society', 'knowledge',
+                            'market_pricing', 'hospitals', 'unions', 'weather'):
+                    body.pop(sec, None)
+                body['_trim_info_secs'] = True
+            elif (body.get('campaign') and not body.get('_trim_core8')
+                  and len(body['units']) > 8):
+                body['units'] = dict(sorted(body['units'].items())[:8])
+                body['_trim_core8'] = True
+            elif (body.get('campaign') and not body.get('_trim_edges_more')
+                  and body.get('map_edges') and len(body['map_edges']) > 16):
+                body['map_edges'] = dict(sorted(body['map_edges'].items())[:16])
+                body.pop('links', None)
+                body['_trim_edges_more'] = True
+            elif body.get('campaign') and not body.get('_trim_core5') and len(body['units']) > 5:
+                body['units'] = dict(sorted(body['units'].items())[:5])
+                body['_trim_core5'] = True
             else:
                 break
         for flag in ('_trim_units_slim', '_trim_prev_slim', '_trim_camp_nodes', '_trim_shares',
                      '_trim_edges_local', '_trim_intel_rows', '_trim_places', '_trim_intel_top',
-                     '_trim_wars_slim', '_trim_min_units'):
+                     '_trim_wars_slim', '_trim_min_units', '_trim_info_secs', '_trim_core8',
+                     '_trim_edges_more', '_trim_core5'):
             body.pop(flag, None)
             body.pop(flag, None)
 

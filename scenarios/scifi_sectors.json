@@ -1,0 +1,3610 @@
+{
+  "version": 2,
+  "start": "2500-01-01",
+  "days_per_turn": 30,
+  "seed": 31,
+  "nodes": [
+    "Сектор Центральный",
+    "Сектор Внешний-1",
+    "Сектор Внешний-2",
+    "Сектор Пояса",
+    "Сектор Ядра",
+    "s01",
+    "s02",
+    "s03",
+    "s04",
+    "s05",
+    "s06",
+    "s07",
+    "s08",
+    "s09",
+    "s10",
+    "s11",
+    "s12",
+    "s13",
+    "s14",
+    "s15",
+    "s16",
+    "s17",
+    "s18",
+    "s19",
+    "s20",
+    "s21",
+    "s22",
+    "s23",
+    "s24",
+    "s25",
+    "s26",
+    "s27",
+    "s28",
+    "s29",
+    "s30",
+    "s31",
+    "s32",
+    "s33",
+    "s34",
+    "s35"
+  ],
+  "wallets": {
+    "fed": 500,
+    "corp": 500,
+    "auton": 500
+  },
+  "edges": {
+    "e_s01_s02": {
+      "nodes": [
+        "s01",
+        "s02"
+      ],
+      "cost": 1
+    },
+    "e_s01_s08": {
+      "nodes": [
+        "s01",
+        "s08"
+      ],
+      "cost": 1
+    },
+    "e_s02_s03": {
+      "nodes": [
+        "s02",
+        "s03"
+      ],
+      "cost": 1
+    },
+    "e_s02_s09": {
+      "nodes": [
+        "s02",
+        "s09"
+      ],
+      "cost": 1
+    },
+    "e_s03_s04": {
+      "nodes": [
+        "s03",
+        "s04"
+      ],
+      "cost": 1
+    },
+    "e_s03_s10": {
+      "nodes": [
+        "s03",
+        "s10"
+      ],
+      "cost": 1
+    },
+    "e_s04_s05": {
+      "nodes": [
+        "s04",
+        "s05"
+      ],
+      "cost": 1
+    },
+    "e_s04_s11": {
+      "nodes": [
+        "s04",
+        "s11"
+      ],
+      "cost": 1
+    },
+    "e_s05_s06": {
+      "nodes": [
+        "s05",
+        "s06"
+      ],
+      "cost": 1
+    },
+    "e_s05_s12": {
+      "nodes": [
+        "s05",
+        "s12"
+      ],
+      "cost": 1
+    },
+    "e_s06_s07": {
+      "nodes": [
+        "s06",
+        "s07"
+      ],
+      "cost": 1
+    },
+    "e_s06_s13": {
+      "nodes": [
+        "s06",
+        "s13"
+      ],
+      "cost": 1
+    },
+    "e_s07_s14": {
+      "nodes": [
+        "s07",
+        "s14"
+      ],
+      "cost": 1
+    },
+    "e_s08_s09": {
+      "nodes": [
+        "s08",
+        "s09"
+      ],
+      "cost": 1
+    },
+    "e_s08_s15": {
+      "nodes": [
+        "s08",
+        "s15"
+      ],
+      "cost": 1
+    },
+    "e_s09_s10": {
+      "nodes": [
+        "s09",
+        "s10"
+      ],
+      "cost": 1
+    },
+    "e_s09_s16": {
+      "nodes": [
+        "s09",
+        "s16"
+      ],
+      "cost": 1
+    },
+    "e_s10_s11": {
+      "nodes": [
+        "s10",
+        "s11"
+      ],
+      "cost": 1
+    },
+    "e_s10_s17": {
+      "nodes": [
+        "s10",
+        "s17"
+      ],
+      "cost": 1
+    },
+    "e_s11_s12": {
+      "nodes": [
+        "s11",
+        "s12"
+      ],
+      "cost": 1
+    },
+    "e_s11_s18": {
+      "nodes": [
+        "s11",
+        "s18"
+      ],
+      "cost": 1
+    },
+    "e_s12_s13": {
+      "nodes": [
+        "s12",
+        "s13"
+      ],
+      "cost": 1
+    },
+    "e_s12_s19": {
+      "nodes": [
+        "s12",
+        "s19"
+      ],
+      "cost": 1
+    },
+    "e_s13_s14": {
+      "nodes": [
+        "s13",
+        "s14"
+      ],
+      "cost": 1
+    },
+    "e_s13_s20": {
+      "nodes": [
+        "s13",
+        "s20"
+      ],
+      "cost": 1
+    },
+    "e_s14_s21": {
+      "nodes": [
+        "s14",
+        "s21"
+      ],
+      "cost": 1
+    },
+    "e_s15_s16": {
+      "nodes": [
+        "s15",
+        "s16"
+      ],
+      "cost": 1
+    },
+    "e_s15_s22": {
+      "nodes": [
+        "s15",
+        "s22"
+      ],
+      "cost": 1
+    },
+    "e_s16_s17": {
+      "nodes": [
+        "s16",
+        "s17"
+      ],
+      "cost": 1
+    },
+    "e_s16_s23": {
+      "nodes": [
+        "s16",
+        "s23"
+      ],
+      "cost": 1
+    },
+    "e_s17_s18": {
+      "nodes": [
+        "s17",
+        "s18"
+      ],
+      "cost": 1
+    },
+    "e_s17_s24": {
+      "nodes": [
+        "s17",
+        "s24"
+      ],
+      "cost": 1
+    },
+    "e_s18_s19": {
+      "nodes": [
+        "s18",
+        "s19"
+      ],
+      "cost": 1
+    },
+    "e_s18_s25": {
+      "nodes": [
+        "s18",
+        "s25"
+      ],
+      "cost": 1
+    },
+    "e_s19_s20": {
+      "nodes": [
+        "s19",
+        "s20"
+      ],
+      "cost": 1
+    },
+    "e_s19_s26": {
+      "nodes": [
+        "s19",
+        "s26"
+      ],
+      "cost": 1
+    },
+    "e_s20_s21": {
+      "nodes": [
+        "s20",
+        "s21"
+      ],
+      "cost": 1
+    },
+    "e_s20_s27": {
+      "nodes": [
+        "s20",
+        "s27"
+      ],
+      "cost": 1
+    },
+    "e_s21_s28": {
+      "nodes": [
+        "s21",
+        "s28"
+      ],
+      "cost": 1
+    },
+    "e_s22_s23": {
+      "nodes": [
+        "s22",
+        "s23"
+      ],
+      "cost": 1
+    },
+    "e_s22_s29": {
+      "nodes": [
+        "s22",
+        "s29"
+      ],
+      "cost": 1
+    },
+    "e_s23_s24": {
+      "nodes": [
+        "s23",
+        "s24"
+      ],
+      "cost": 1
+    },
+    "e_s23_s30": {
+      "nodes": [
+        "s23",
+        "s30"
+      ],
+      "cost": 1
+    },
+    "e_s24_s25": {
+      "nodes": [
+        "s24",
+        "s25"
+      ],
+      "cost": 1
+    },
+    "e_s24_s31": {
+      "nodes": [
+        "s24",
+        "s31"
+      ],
+      "cost": 1
+    },
+    "e_s25_s26": {
+      "nodes": [
+        "s25",
+        "s26"
+      ],
+      "cost": 1
+    },
+    "e_s25_s32": {
+      "nodes": [
+        "s25",
+        "s32"
+      ],
+      "cost": 1
+    },
+    "e_s26_s27": {
+      "nodes": [
+        "s26",
+        "s27"
+      ],
+      "cost": 1
+    },
+    "e_s26_s33": {
+      "nodes": [
+        "s26",
+        "s33"
+      ],
+      "cost": 1
+    },
+    "e_s27_s28": {
+      "nodes": [
+        "s27",
+        "s28"
+      ],
+      "cost": 1
+    },
+    "e_s27_s34": {
+      "nodes": [
+        "s27",
+        "s34"
+      ],
+      "cost": 1
+    },
+    "e_s28_s35": {
+      "nodes": [
+        "s28",
+        "s35"
+      ],
+      "cost": 1
+    },
+    "e_s29_s30": {
+      "nodes": [
+        "s29",
+        "s30"
+      ],
+      "cost": 1
+    },
+    "e_s30_s31": {
+      "nodes": [
+        "s30",
+        "s31"
+      ],
+      "cost": 1
+    },
+    "e_s31_s32": {
+      "nodes": [
+        "s31",
+        "s32"
+      ],
+      "cost": 1
+    },
+    "e_s32_s33": {
+      "nodes": [
+        "s32",
+        "s33"
+      ],
+      "cost": 1
+    },
+    "e_s33_s34": {
+      "nodes": [
+        "s33",
+        "s34"
+      ],
+      "cost": 1
+    },
+    "e_s34_s35": {
+      "nodes": [
+        "s34",
+        "s35"
+      ],
+      "cost": 1
+    }
+  },
+  "routes": {
+    "route_main": {
+      "edges": [
+        "e_s01_s02",
+        "e_s01_s08",
+        "e_s02_s03",
+        "e_s02_s09",
+        "e_s03_s04",
+        "e_s03_s10",
+        "e_s04_s05",
+        "e_s04_s11",
+        "e_s05_s06",
+        "e_s05_s12",
+        "e_s06_s07",
+        "e_s06_s13",
+        "e_s07_s14",
+        "e_s08_s09",
+        "e_s08_s15",
+        "e_s09_s10",
+        "e_s09_s16",
+        "e_s10_s11",
+        "e_s10_s17",
+        "e_s11_s12",
+        "e_s11_s18",
+        "e_s12_s13",
+        "e_s12_s19",
+        "e_s13_s14",
+        "e_s13_s20",
+        "e_s14_s21",
+        "e_s15_s16",
+        "e_s15_s22",
+        "e_s16_s17",
+        "e_s16_s23",
+        "e_s17_s18",
+        "e_s17_s24",
+        "e_s18_s19",
+        "e_s18_s25",
+        "e_s19_s20",
+        "e_s19_s26",
+        "e_s20_s21",
+        "e_s20_s27",
+        "e_s21_s28",
+        "e_s22_s23",
+        "e_s22_s29",
+        "e_s23_s24",
+        "e_s23_s30",
+        "e_s24_s25",
+        "e_s24_s31",
+        "e_s25_s26",
+        "e_s25_s32",
+        "e_s26_s27",
+        "e_s26_s33",
+        "e_s27_s28",
+        "e_s27_s34",
+        "e_s28_s35",
+        "e_s29_s30",
+        "e_s30_s31",
+        "e_s31_s32",
+        "e_s32_s33",
+        "e_s33_s34",
+        "e_s34_s35"
+      ],
+      "authority": "fed"
+    }
+  },
+  "map": {
+    "scale": "система",
+    "places": {
+      "Сектор Центральный": {
+        "label": "Сектор Центральный",
+        "source": "reference",
+        "provenance": "hypothesis"
+      },
+      "Сектор Внешний-1": {
+        "label": "Сектор Внешний-1",
+        "source": "reference",
+        "provenance": "hypothesis"
+      },
+      "Сектор Внешний-2": {
+        "label": "Сектор Внешний-2",
+        "source": "reference",
+        "provenance": "hypothesis"
+      },
+      "Сектор Пояса": {
+        "label": "Сектор Пояса",
+        "source": "reference",
+        "provenance": "hypothesis"
+      },
+      "Сектор Ядра": {
+        "label": "Сектор Ядра",
+        "source": "reference",
+        "provenance": "hypothesis"
+      },
+      "s01": {
+        "label": "Система s01",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "fed"
+      },
+      "s02": {
+        "label": "Система s02",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "fed"
+      },
+      "s03": {
+        "label": "Система s03",
+        "source": "reference",
+        "provenance": "hypothesis"
+      },
+      "s04": {
+        "label": "Система s04",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "auton"
+      },
+      "s05": {
+        "label": "Система s05",
+        "source": "reference",
+        "provenance": "hypothesis"
+      },
+      "s06": {
+        "label": "Система s06",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "corp"
+      },
+      "s07": {
+        "label": "Система s07",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "corp"
+      },
+      "s08": {
+        "label": "Система s08",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "fed"
+      },
+      "s09": {
+        "label": "Система s09",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "fed"
+      },
+      "s10": {
+        "label": "Система s10",
+        "source": "reference",
+        "provenance": "hypothesis"
+      },
+      "s11": {
+        "label": "Система s11",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "auton"
+      },
+      "s12": {
+        "label": "Система s12",
+        "source": "reference",
+        "provenance": "hypothesis"
+      },
+      "s13": {
+        "label": "Система s13",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "corp"
+      },
+      "s14": {
+        "label": "Система s14",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "corp"
+      },
+      "s15": {
+        "label": "Система s15",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "fed"
+      },
+      "s16": {
+        "label": "Система s16",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "fed",
+        "defense_bonus": 3,
+        "siege_reduction": 2
+      },
+      "s17": {
+        "label": "Система s17",
+        "source": "reference",
+        "provenance": "hypothesis"
+      },
+      "s18": {
+        "label": "Система s18",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "auton"
+      },
+      "s19": {
+        "label": "Система s19",
+        "source": "reference",
+        "provenance": "hypothesis"
+      },
+      "s20": {
+        "label": "Система s20",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "corp",
+        "defense_bonus": 4,
+        "siege_reduction": 2
+      },
+      "s21": {
+        "label": "Система s21",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "corp"
+      },
+      "s22": {
+        "label": "Система s22",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "fed"
+      },
+      "s23": {
+        "label": "Система s23",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "fed"
+      },
+      "s24": {
+        "label": "Система s24",
+        "source": "reference",
+        "provenance": "hypothesis"
+      },
+      "s25": {
+        "label": "Система s25",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "auton"
+      },
+      "s26": {
+        "label": "Система s26",
+        "source": "reference",
+        "provenance": "hypothesis"
+      },
+      "s27": {
+        "label": "Система s27",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "corp"
+      },
+      "s28": {
+        "label": "Система s28",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "corp"
+      },
+      "s29": {
+        "label": "Система s29",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "fed"
+      },
+      "s30": {
+        "label": "Система s30",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "fed"
+      },
+      "s31": {
+        "label": "Система s31",
+        "source": "reference",
+        "provenance": "hypothesis"
+      },
+      "s32": {
+        "label": "Система s32",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "auton"
+      },
+      "s33": {
+        "label": "Система s33",
+        "source": "reference",
+        "provenance": "hypothesis"
+      },
+      "s34": {
+        "label": "Система s34",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "corp"
+      },
+      "s35": {
+        "label": "Система s35",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "corp"
+      }
+    },
+    "links": {
+      "e_s01_s02": {
+        "nodes": [
+          "s01",
+          "s02"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s01_s02"
+      },
+      "e_s01_s08": {
+        "nodes": [
+          "s01",
+          "s08"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s01_s08"
+      },
+      "e_s02_s03": {
+        "nodes": [
+          "s02",
+          "s03"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s02_s03"
+      },
+      "e_s02_s09": {
+        "nodes": [
+          "s02",
+          "s09"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s02_s09"
+      },
+      "e_s03_s04": {
+        "nodes": [
+          "s03",
+          "s04"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s03_s04"
+      },
+      "e_s03_s10": {
+        "nodes": [
+          "s03",
+          "s10"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s03_s10"
+      },
+      "e_s04_s05": {
+        "nodes": [
+          "s04",
+          "s05"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s04_s05"
+      },
+      "e_s04_s11": {
+        "nodes": [
+          "s04",
+          "s11"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s04_s11"
+      },
+      "e_s05_s06": {
+        "nodes": [
+          "s05",
+          "s06"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s05_s06"
+      },
+      "e_s05_s12": {
+        "nodes": [
+          "s05",
+          "s12"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s05_s12"
+      },
+      "e_s06_s07": {
+        "nodes": [
+          "s06",
+          "s07"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s06_s07"
+      },
+      "e_s06_s13": {
+        "nodes": [
+          "s06",
+          "s13"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s06_s13"
+      },
+      "e_s07_s14": {
+        "nodes": [
+          "s07",
+          "s14"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s07_s14"
+      },
+      "e_s08_s09": {
+        "nodes": [
+          "s08",
+          "s09"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s08_s09"
+      },
+      "e_s08_s15": {
+        "nodes": [
+          "s08",
+          "s15"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s08_s15"
+      },
+      "e_s09_s10": {
+        "nodes": [
+          "s09",
+          "s10"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s09_s10"
+      },
+      "e_s09_s16": {
+        "nodes": [
+          "s09",
+          "s16"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s09_s16"
+      },
+      "e_s10_s11": {
+        "nodes": [
+          "s10",
+          "s11"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s10_s11"
+      },
+      "e_s10_s17": {
+        "nodes": [
+          "s10",
+          "s17"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s10_s17"
+      },
+      "e_s11_s12": {
+        "nodes": [
+          "s11",
+          "s12"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s11_s12"
+      },
+      "e_s11_s18": {
+        "nodes": [
+          "s11",
+          "s18"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s11_s18"
+      },
+      "e_s12_s13": {
+        "nodes": [
+          "s12",
+          "s13"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s12_s13"
+      },
+      "e_s12_s19": {
+        "nodes": [
+          "s12",
+          "s19"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s12_s19"
+      },
+      "e_s13_s14": {
+        "nodes": [
+          "s13",
+          "s14"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s13_s14"
+      },
+      "e_s13_s20": {
+        "nodes": [
+          "s13",
+          "s20"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s13_s20"
+      },
+      "e_s14_s21": {
+        "nodes": [
+          "s14",
+          "s21"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s14_s21"
+      },
+      "e_s15_s16": {
+        "nodes": [
+          "s15",
+          "s16"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s15_s16"
+      },
+      "e_s15_s22": {
+        "nodes": [
+          "s15",
+          "s22"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s15_s22"
+      },
+      "e_s16_s17": {
+        "nodes": [
+          "s16",
+          "s17"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s16_s17"
+      },
+      "e_s16_s23": {
+        "nodes": [
+          "s16",
+          "s23"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s16_s23"
+      },
+      "e_s17_s18": {
+        "nodes": [
+          "s17",
+          "s18"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s17_s18"
+      },
+      "e_s17_s24": {
+        "nodes": [
+          "s17",
+          "s24"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s17_s24"
+      },
+      "e_s18_s19": {
+        "nodes": [
+          "s18",
+          "s19"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s18_s19"
+      },
+      "e_s18_s25": {
+        "nodes": [
+          "s18",
+          "s25"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s18_s25"
+      },
+      "e_s19_s20": {
+        "nodes": [
+          "s19",
+          "s20"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s19_s20"
+      },
+      "e_s19_s26": {
+        "nodes": [
+          "s19",
+          "s26"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s19_s26"
+      },
+      "e_s20_s21": {
+        "nodes": [
+          "s20",
+          "s21"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s20_s21"
+      },
+      "e_s20_s27": {
+        "nodes": [
+          "s20",
+          "s27"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s20_s27"
+      },
+      "e_s21_s28": {
+        "nodes": [
+          "s21",
+          "s28"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s21_s28"
+      },
+      "e_s22_s23": {
+        "nodes": [
+          "s22",
+          "s23"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s22_s23"
+      },
+      "e_s22_s29": {
+        "nodes": [
+          "s22",
+          "s29"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s22_s29"
+      },
+      "e_s23_s24": {
+        "nodes": [
+          "s23",
+          "s24"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s23_s24"
+      },
+      "e_s23_s30": {
+        "nodes": [
+          "s23",
+          "s30"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s23_s30"
+      },
+      "e_s24_s25": {
+        "nodes": [
+          "s24",
+          "s25"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s24_s25"
+      },
+      "e_s24_s31": {
+        "nodes": [
+          "s24",
+          "s31"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s24_s31"
+      },
+      "e_s25_s26": {
+        "nodes": [
+          "s25",
+          "s26"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s25_s26"
+      },
+      "e_s25_s32": {
+        "nodes": [
+          "s25",
+          "s32"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s25_s32"
+      },
+      "e_s26_s27": {
+        "nodes": [
+          "s26",
+          "s27"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s26_s27"
+      },
+      "e_s26_s33": {
+        "nodes": [
+          "s26",
+          "s33"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s26_s33"
+      },
+      "e_s27_s28": {
+        "nodes": [
+          "s27",
+          "s28"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s27_s28"
+      },
+      "e_s27_s34": {
+        "nodes": [
+          "s27",
+          "s34"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s27_s34"
+      },
+      "e_s28_s35": {
+        "nodes": [
+          "s28",
+          "s35"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s28_s35"
+      },
+      "e_s29_s30": {
+        "nodes": [
+          "s29",
+          "s30"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s29_s30"
+      },
+      "e_s30_s31": {
+        "nodes": [
+          "s30",
+          "s31"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s30_s31"
+      },
+      "e_s31_s32": {
+        "nodes": [
+          "s31",
+          "s32"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s31_s32"
+      },
+      "e_s32_s33": {
+        "nodes": [
+          "s32",
+          "s33"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s32_s33"
+      },
+      "e_s33_s34": {
+        "nodes": [
+          "s33",
+          "s34"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s33_s34"
+      },
+      "e_s34_s35": {
+        "nodes": [
+          "s34",
+          "s35"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_s34_s35"
+      }
+    }
+  },
+  "space_layers": {
+    "levels": [
+      "сектор",
+      "система"
+    ],
+    "root": "сектор",
+    "children": {
+      "Сектор Центральный": [
+        "s01",
+        "s02",
+        "s03",
+        "s04",
+        "s05",
+        "s06",
+        "s07"
+      ],
+      "Сектор Внешний-1": [
+        "s08",
+        "s09",
+        "s10",
+        "s11",
+        "s12",
+        "s13",
+        "s14"
+      ],
+      "Сектор Внешний-2": [
+        "s15",
+        "s16",
+        "s17",
+        "s18",
+        "s19",
+        "s20",
+        "s21"
+      ],
+      "Сектор Пояса": [
+        "s22",
+        "s23",
+        "s24",
+        "s25",
+        "s26",
+        "s27",
+        "s28"
+      ],
+      "Сектор Ядра": [
+        "s29",
+        "s30",
+        "s31",
+        "s32",
+        "s33",
+        "s34",
+        "s35"
+      ]
+    }
+  },
+  "actors": {
+    "fed": {
+      "provenance": "hypothesis",
+      "resources": {
+        "energy": 500,
+        "metal": 500,
+        "credits": 400
+      },
+      "goals": [],
+      "actions": [
+        {
+          "id": "dp_propose_fed",
+          "kind": "diplomacy",
+          "resource": "energy",
+          "amount": 150,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_counter_fed",
+          "kind": "diplomacy",
+          "resource": "energy",
+          "amount": 150,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_sign_fed",
+          "kind": "diplomacy",
+          "resource": "energy",
+          "amount": 10,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_reject_fed",
+          "kind": "diplomacy",
+          "resource": "energy",
+          "amount": 10,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "act_sabotage_store",
+          "kind": "covert",
+          "resource": "op_sab_store",
+          "target": "торговый_склад_0",
+          "amount": 1,
+          "cost": {
+            "energy": 2
+          },
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        }
+      ]
+    },
+    "corp": {
+      "provenance": "hypothesis",
+      "resources": {
+        "energy": 500,
+        "metal": 500,
+        "credits": 400
+      },
+      "goals": [],
+      "actions": [
+        {
+          "id": "dp_propose_corp",
+          "kind": "diplomacy",
+          "resource": "energy",
+          "amount": 150,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_counter_corp",
+          "kind": "diplomacy",
+          "resource": "energy",
+          "amount": 150,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_sign_corp",
+          "kind": "diplomacy",
+          "resource": "energy",
+          "amount": 10,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_reject_corp",
+          "kind": "diplomacy",
+          "resource": "energy",
+          "amount": 10,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        }
+      ]
+    },
+    "auton": {
+      "provenance": "hypothesis",
+      "resources": {
+        "energy": 500,
+        "metal": 500,
+        "credits": 400
+      },
+      "goals": [],
+      "actions": [
+        {
+          "id": "dp_propose_auton",
+          "kind": "diplomacy",
+          "resource": "energy",
+          "amount": 150,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_counter_auton",
+          "kind": "diplomacy",
+          "resource": "energy",
+          "amount": 150,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_sign_auton",
+          "kind": "diplomacy",
+          "resource": "energy",
+          "amount": 10,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_reject_auton",
+          "kind": "diplomacy",
+          "resource": "energy",
+          "amount": 10,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        }
+      ]
+    }
+  },
+  "stores": {
+    "склад_сплавов_фед": {
+      "owner": "fed",
+      "node": "s01",
+      "resource": "сплавы",
+      "grain": 2000,
+      "minimum": 2,
+      "issue_per_turn": 0
+    },
+    "торговый_склад_0": {
+      "owner": "corp",
+      "node": "s07",
+      "resource": "сплавы",
+      "grain": 400,
+      "minimum": 2,
+      "issue_per_turn": 0
+    },
+    "торговый_склад_1": {
+      "owner": "fed",
+      "node": "s15",
+      "resource": "криоген",
+      "grain": 400,
+      "minimum": 2,
+      "issue_per_turn": 0
+    },
+    "торговый_склад_2": {
+      "owner": "auton",
+      "node": "s11",
+      "resource": "сплавы",
+      "grain": 400,
+      "minimum": 2,
+      "issue_per_turn": 0
+    },
+    "торговый_склад_3": {
+      "owner": "corp",
+      "node": "s28",
+      "resource": "криоген",
+      "grain": 400,
+      "minimum": 2,
+      "issue_per_turn": 0
+    },
+    "пищевой_склад_0": {
+      "owner": "fed",
+      "node": "s08",
+      "resource": "провизия",
+      "grain": 2000,
+      "minimum": 2,
+      "issue_per_turn": 5
+    },
+    "пищевой_склад_1": {
+      "owner": "fed",
+      "node": "s22",
+      "resource": "провизия",
+      "grain": 2000,
+      "minimum": 2,
+      "issue_per_turn": 5
+    },
+    "пищевой_склад_2": {
+      "owner": "corp",
+      "node": "s14",
+      "resource": "провизия",
+      "grain": 2000,
+      "minimum": 2,
+      "issue_per_turn": 5
+    },
+    "пищевой_склад_3": {
+      "owner": "corp",
+      "node": "s35",
+      "resource": "провизия",
+      "grain": 2000,
+      "minimum": 2,
+      "issue_per_turn": 5
+    },
+    "пищевой_склад_4": {
+      "owner": "auton",
+      "node": "s04",
+      "resource": "провизия",
+      "grain": 2000,
+      "minimum": 2,
+      "issue_per_turn": 5
+    },
+    "пищевой_склад_5": {
+      "owner": "auton",
+      "node": "s32",
+      "resource": "провизия",
+      "grain": 2000,
+      "minimum": 2,
+      "issue_per_turn": 5
+    }
+  },
+  "offers": {},
+  "caravans": {},
+  "depots": {
+    "dep_fed_0": {
+      "owner": "fed",
+      "node": "s01",
+      "profile": "проф_флот_живой",
+      "stock": 3000,
+      "field_issue_per_turn": 60,
+      "authorized": [
+        "fed",
+        "corp",
+        "auton"
+      ],
+      "price": 0
+    },
+    "dep_fed_1": {
+      "owner": "fed",
+      "node": "s09",
+      "profile": "проф_флот_живой",
+      "stock": 3000,
+      "field_issue_per_turn": 60,
+      "authorized": [
+        "fed",
+        "corp",
+        "auton"
+      ],
+      "price": 0
+    },
+    "dep_fed_2": {
+      "owner": "fed",
+      "node": "s29",
+      "profile": "проф_флот_живой",
+      "stock": 3000,
+      "field_issue_per_turn": 60,
+      "authorized": [
+        "fed",
+        "corp",
+        "auton"
+      ],
+      "price": 0
+    },
+    "dep_corp_0": {
+      "owner": "corp",
+      "node": "s07",
+      "profile": "проф_флот_живой",
+      "stock": 3000,
+      "field_issue_per_turn": 60,
+      "authorized": [
+        "fed",
+        "corp",
+        "auton"
+      ],
+      "price": 0
+    },
+    "dep_corp_1": {
+      "owner": "corp",
+      "node": "s20",
+      "profile": "проф_флот_живой",
+      "stock": 3000,
+      "field_issue_per_turn": 60,
+      "authorized": [
+        "fed",
+        "corp",
+        "auton"
+      ],
+      "price": 0
+    },
+    "dep_corp_2": {
+      "owner": "corp",
+      "node": "s35",
+      "profile": "проф_флот_живой",
+      "stock": 3000,
+      "field_issue_per_turn": 60,
+      "authorized": [
+        "fed",
+        "corp",
+        "auton"
+      ],
+      "price": 0
+    },
+    "dep_auton_0": {
+      "owner": "auton",
+      "node": "s04",
+      "profile": "проф_дрон",
+      "stock": 3000,
+      "field_issue_per_turn": 60,
+      "authorized": [
+        "fed",
+        "corp",
+        "auton"
+      ],
+      "price": 0
+    },
+    "dep_auton_1": {
+      "owner": "auton",
+      "node": "s18",
+      "profile": "проф_дрон",
+      "stock": 3000,
+      "field_issue_per_turn": 60,
+      "authorized": [
+        "fed",
+        "corp",
+        "auton"
+      ],
+      "price": 0
+    },
+    "dep_auton_2": {
+      "owner": "auton",
+      "node": "s32",
+      "profile": "проф_дрон",
+      "stock": 3000,
+      "field_issue_per_turn": 60,
+      "authorized": [
+        "fed",
+        "corp",
+        "auton"
+      ],
+      "price": 0
+    },
+    "dep_drone_fed_0": {
+      "owner": "fed",
+      "node": "s01",
+      "profile": "проф_дрон",
+      "stock": 3000,
+      "field_issue_per_turn": 60,
+      "authorized": [
+        "fed",
+        "corp",
+        "auton"
+      ],
+      "price": 0
+    },
+    "dep_drone_fed_1": {
+      "owner": "fed",
+      "node": "s16",
+      "profile": "проф_дрон",
+      "stock": 3000,
+      "field_issue_per_turn": 60,
+      "authorized": [
+        "fed",
+        "corp",
+        "auton"
+      ],
+      "price": 0
+    },
+    "dep_drone_corp_0": {
+      "owner": "corp",
+      "node": "s07",
+      "profile": "проф_дрон",
+      "stock": 3000,
+      "field_issue_per_turn": 60,
+      "authorized": [
+        "fed",
+        "corp",
+        "auton"
+      ],
+      "price": 0
+    },
+    "dep_drone_corp_1": {
+      "owner": "corp",
+      "node": "s20",
+      "profile": "проф_дрон",
+      "stock": 3000,
+      "field_issue_per_turn": 60,
+      "authorized": [
+        "fed",
+        "corp",
+        "auton"
+      ],
+      "price": 0
+    }
+  },
+  "troop_types": {
+    "десантники": {
+      "branch": "десант",
+      "quality": 105,
+      "speed": 1,
+      "rations": 1,
+      "training_turns": 0
+    },
+    "экипажные": {
+      "branch": "экипаж",
+      "quality": 100,
+      "speed": 1,
+      "rations": 1,
+      "training_turns": 0
+    },
+    "дроны_штурм": {
+      "branch": "дроны",
+      "quality": 115,
+      "speed": 1,
+      "rations": 1,
+      "training_turns": 0
+    },
+    "дроны_перехват": {
+      "branch": "дроны",
+      "quality": 110,
+      "speed": 1,
+      "rations": 1,
+      "training_turns": 0
+    },
+    "автономные_ядра": {
+      "branch": "дроны",
+      "quality": 120,
+      "speed": 1,
+      "rations": 1,
+      "training_turns": 0
+    }
+  },
+  "troop_scale": 10,
+  "rations_per_supply": {
+    "проф_флот_живой": 20,
+    "проф_дрон": 20
+  },
+  "units": {
+    "fed_u00": {
+      "role": "ударный",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.2,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "fed_u01": {
+      "role": "ударный",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.2,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "fed_u02": {
+      "role": "дозор",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.2,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "fed_u03": {
+      "role": "ударный",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.2,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "fed_u04": {
+      "role": "ударный",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.2,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "fed_u05": {
+      "role": "дозор",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.2,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "fed_u06": {
+      "role": "ударный",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.2,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "fed_u07": {
+      "role": "ударный",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.2,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "fed_u08": {
+      "role": "дозор",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.6,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "fed_u09": {
+      "role": "ударный",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.6,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "fed_u10": {
+      "role": "ударный",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.6,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "fed_u11": {
+      "role": "дозор",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.6,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "fed_u12": {
+      "role": "ударный",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.6,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "corp_u00": {
+      "role": "гарнизон",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.2,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "corp_u01": {
+      "role": "гарнизон",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.2,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "corp_u02": {
+      "role": "дозор",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.2,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "corp_u03": {
+      "role": "дозор",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.2,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "corp_u04": {
+      "role": "гарнизон",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.2,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "corp_u05": {
+      "role": "дозор",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.2,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "corp_u06": {
+      "role": "дозор",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.2,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "corp_u07": {
+      "role": "дозор",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.2,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "corp_u08": {
+      "role": "дозор",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.4,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "corp_u09": {
+      "role": "дозор",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.4,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "corp_u10": {
+      "role": "дозор",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.4,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "corp_u11": {
+      "role": "дозор",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.4,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "corp_u12": {
+      "role": "дозор",
+      "profile": "проф_флот_живой",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.4,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "aut_u00": {
+      "role": "дозор",
+      "profile": "проф_дрон",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 3.6,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "aut_u01": {
+      "role": "дозор",
+      "profile": "проф_дрон",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 3.6,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "aut_u02": {
+      "role": "дозор",
+      "profile": "проф_дрон",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 3.6,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "aut_u03": {
+      "role": "дозор",
+      "profile": "проф_дрон",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 3.6,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "aut_u04": {
+      "role": "дозор",
+      "profile": "проф_дрон",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 3.6,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "aut_u05": {
+      "role": "дозор",
+      "profile": "проф_дрон",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 3.6,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "aut_u06": {
+      "role": "дозор",
+      "profile": "проф_дрон",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 3.6,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "aut_u07": {
+      "role": "дозор",
+      "profile": "проф_дрон",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 3.6,
+      "routes": [
+        "route_main"
+      ]
+    }
+  },
+  "formations": {
+    "fed_u00": {
+      "owner": "fed",
+      "node": "s03",
+      "control": 2,
+      "troops": {
+        "десантники": 30,
+        "экипажные": 10
+      },
+      "branch_limits": {
+        "десант": 30,
+        "экипаж": 10
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "fed_u01": {
+      "owner": "fed",
+      "node": "s10",
+      "control": 2,
+      "troops": {
+        "десантники": 30,
+        "экипажные": 10
+      },
+      "branch_limits": {
+        "десант": 30,
+        "экипаж": 10
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "fed_u02": {
+      "owner": "fed",
+      "node": "s08",
+      "control": 2,
+      "troops": {
+        "десантники": 30,
+        "экипажные": 10
+      },
+      "branch_limits": {
+        "десант": 30,
+        "экипаж": 10
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "fed_u03": {
+      "owner": "fed",
+      "node": "s09",
+      "control": 2,
+      "troops": {
+        "десантники": 30,
+        "экипажные": 10
+      },
+      "branch_limits": {
+        "десант": 30,
+        "экипаж": 10
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "fed_u04": {
+      "owner": "fed",
+      "node": "s15",
+      "control": 2,
+      "troops": {
+        "десантники": 30,
+        "экипажные": 10
+      },
+      "branch_limits": {
+        "десант": 30,
+        "экипаж": 10
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "fed_u05": {
+      "owner": "fed",
+      "node": "s16",
+      "control": 2,
+      "troops": {
+        "десантники": 30,
+        "экипажные": 10
+      },
+      "branch_limits": {
+        "десант": 30,
+        "экипаж": 10
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "fed_u06": {
+      "owner": "fed",
+      "node": "s22",
+      "control": 2,
+      "troops": {
+        "десантники": 30,
+        "экипажные": 10
+      },
+      "branch_limits": {
+        "десант": 30,
+        "экипаж": 10
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "fed_u07": {
+      "owner": "fed",
+      "node": "s23",
+      "control": 2,
+      "troops": {
+        "десантники": 30,
+        "экипажные": 10
+      },
+      "branch_limits": {
+        "десант": 30,
+        "экипаж": 10
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "fed_u08": {
+      "owner": "fed",
+      "node": "s29",
+      "control": 2,
+      "troops": {
+        "дроны_штурм": 40
+      },
+      "branch_limits": {
+        "дроны": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "fed_u09": {
+      "owner": "fed",
+      "node": "s30",
+      "control": 2,
+      "troops": {
+        "дроны_штурм": 40
+      },
+      "branch_limits": {
+        "дроны": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "fed_u10": {
+      "owner": "fed",
+      "node": "s01",
+      "control": 2,
+      "troops": {
+        "дроны_штурм": 40
+      },
+      "branch_limits": {
+        "дроны": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "fed_u11": {
+      "owner": "fed",
+      "node": "s02",
+      "control": 2,
+      "troops": {
+        "дроны_штурм": 40
+      },
+      "branch_limits": {
+        "дроны": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "fed_u12": {
+      "owner": "fed",
+      "node": "s08",
+      "control": 2,
+      "troops": {
+        "дроны_штурм": 40
+      },
+      "branch_limits": {
+        "дроны": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "corp_u00": {
+      "owner": "corp",
+      "node": "s05",
+      "control": 2,
+      "troops": {
+        "десантники": 30,
+        "экипажные": 10
+      },
+      "branch_limits": {
+        "десант": 30,
+        "экипаж": 10
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "corp_u01": {
+      "owner": "corp",
+      "node": "s12",
+      "control": 2,
+      "troops": {
+        "десантники": 30,
+        "экипажные": 10
+      },
+      "branch_limits": {
+        "десант": 30,
+        "экипаж": 10
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "corp_u02": {
+      "owner": "corp",
+      "node": "s13",
+      "control": 2,
+      "troops": {
+        "десантники": 30,
+        "экипажные": 10
+      },
+      "branch_limits": {
+        "десант": 30,
+        "экипаж": 10
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "corp_u03": {
+      "owner": "corp",
+      "node": "s14",
+      "control": 2,
+      "troops": {
+        "десантники": 30,
+        "экипажные": 10
+      },
+      "branch_limits": {
+        "десант": 30,
+        "экипаж": 10
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "corp_u04": {
+      "owner": "corp",
+      "node": "s20",
+      "control": 2,
+      "troops": {
+        "десантники": 30,
+        "экипажные": 10
+      },
+      "branch_limits": {
+        "десант": 30,
+        "экипаж": 10
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "corp_u05": {
+      "owner": "corp",
+      "node": "s21",
+      "control": 2,
+      "troops": {
+        "десантники": 30,
+        "экипажные": 10
+      },
+      "branch_limits": {
+        "десант": 30,
+        "экипаж": 10
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "corp_u06": {
+      "owner": "corp",
+      "node": "s27",
+      "control": 2,
+      "troops": {
+        "десантники": 30,
+        "экипажные": 10
+      },
+      "branch_limits": {
+        "десант": 30,
+        "экипаж": 10
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "corp_u07": {
+      "owner": "corp",
+      "node": "s28",
+      "control": 2,
+      "troops": {
+        "десантники": 30,
+        "экипажные": 10
+      },
+      "branch_limits": {
+        "десант": 30,
+        "экипаж": 10
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "corp_u08": {
+      "owner": "corp",
+      "node": "s34",
+      "control": 2,
+      "troops": {
+        "дроны_перехват": 40
+      },
+      "branch_limits": {
+        "дроны": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "corp_u09": {
+      "owner": "corp",
+      "node": "s35",
+      "control": 2,
+      "troops": {
+        "дроны_перехват": 40
+      },
+      "branch_limits": {
+        "дроны": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "corp_u10": {
+      "owner": "corp",
+      "node": "s06",
+      "control": 2,
+      "troops": {
+        "дроны_перехват": 40
+      },
+      "branch_limits": {
+        "дроны": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "corp_u11": {
+      "owner": "corp",
+      "node": "s07",
+      "control": 2,
+      "troops": {
+        "дроны_перехват": 40
+      },
+      "branch_limits": {
+        "дроны": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "corp_u12": {
+      "owner": "corp",
+      "node": "s13",
+      "control": 2,
+      "troops": {
+        "дроны_перехват": 40
+      },
+      "branch_limits": {
+        "дроны": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "aut_u00": {
+      "owner": "auton",
+      "node": "s04",
+      "control": 2,
+      "troops": {
+        "автономные_ядра": 30
+      },
+      "branch_limits": {
+        "дроны": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "aut_u01": {
+      "owner": "auton",
+      "node": "s11",
+      "control": 2,
+      "troops": {
+        "автономные_ядра": 30
+      },
+      "branch_limits": {
+        "дроны": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "aut_u02": {
+      "owner": "auton",
+      "node": "s18",
+      "control": 2,
+      "troops": {
+        "автономные_ядра": 30
+      },
+      "branch_limits": {
+        "дроны": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "aut_u03": {
+      "owner": "auton",
+      "node": "s25",
+      "control": 2,
+      "troops": {
+        "автономные_ядра": 30
+      },
+      "branch_limits": {
+        "дроны": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "aut_u04": {
+      "owner": "auton",
+      "node": "s32",
+      "control": 2,
+      "troops": {
+        "автономные_ядра": 30
+      },
+      "branch_limits": {
+        "дроны": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "aut_u05": {
+      "owner": "auton",
+      "node": "s04",
+      "control": 2,
+      "troops": {
+        "автономные_ядра": 30
+      },
+      "branch_limits": {
+        "дроны": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "aut_u06": {
+      "owner": "auton",
+      "node": "s11",
+      "control": 2,
+      "troops": {
+        "автономные_ядра": 30
+      },
+      "branch_limits": {
+        "дроны": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "aut_u07": {
+      "owner": "auton",
+      "node": "s18",
+      "control": 2,
+      "troops": {
+        "автономные_ядра": 30
+      },
+      "branch_limits": {
+        "дроны": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    }
+  },
+  "settlements": {
+    "s08": {
+      "store": "пищевой_склад_0",
+      "population": 20,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 85,
+        "crisis_at": 30,
+        "siege_loss": 6,
+        "isolation_loss": 3,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 6,
+        "recovery": 10
+      },
+      "aftermath": {
+        "wounded_divisor": 2,
+        "heal_per_turn": 2,
+        "refuge_nodes": [],
+        "refuge_per_turn": 0,
+        "ruin_per_battle": 1,
+        "rebuild_cost": 1,
+        "rebuild_amount": 1
+      }
+    },
+    "s22": {
+      "store": "пищевой_склад_1",
+      "population": 20,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 85,
+        "crisis_at": 30,
+        "siege_loss": 6,
+        "isolation_loss": 3,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 6,
+        "recovery": 10
+      },
+      "aftermath": {
+        "wounded_divisor": 2,
+        "heal_per_turn": 2,
+        "refuge_nodes": [],
+        "refuge_per_turn": 0,
+        "ruin_per_battle": 1,
+        "rebuild_cost": 1,
+        "rebuild_amount": 1
+      }
+    },
+    "s14": {
+      "store": "пищевой_склад_2",
+      "population": 20,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 85,
+        "crisis_at": 30,
+        "siege_loss": 6,
+        "isolation_loss": 3,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 6,
+        "recovery": 10
+      },
+      "aftermath": {
+        "wounded_divisor": 2,
+        "heal_per_turn": 2,
+        "refuge_nodes": [],
+        "refuge_per_turn": 0,
+        "ruin_per_battle": 1,
+        "rebuild_cost": 1,
+        "rebuild_amount": 1
+      }
+    },
+    "s35": {
+      "store": "пищевой_склад_3",
+      "population": 20,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 85,
+        "crisis_at": 30,
+        "siege_loss": 6,
+        "isolation_loss": 3,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 6,
+        "recovery": 10
+      },
+      "aftermath": {
+        "wounded_divisor": 2,
+        "heal_per_turn": 2,
+        "refuge_nodes": [],
+        "refuge_per_turn": 0,
+        "ruin_per_battle": 1,
+        "rebuild_cost": 1,
+        "rebuild_amount": 1
+      }
+    },
+    "s04": {
+      "store": "пищевой_склад_4",
+      "population": 20,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 85,
+        "crisis_at": 30,
+        "siege_loss": 6,
+        "isolation_loss": 3,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 6,
+        "recovery": 10
+      },
+      "aftermath": {
+        "wounded_divisor": 2,
+        "heal_per_turn": 2,
+        "refuge_nodes": [],
+        "refuge_per_turn": 0,
+        "ruin_per_battle": 1,
+        "rebuild_cost": 1,
+        "rebuild_amount": 1
+      }
+    },
+    "s32": {
+      "store": "пищевой_склад_5",
+      "population": 20,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 85,
+        "crisis_at": 30,
+        "siege_loss": 6,
+        "isolation_loss": 3,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 6,
+        "recovery": 10
+      },
+      "aftermath": {
+        "wounded_divisor": 2,
+        "heal_per_turn": 2,
+        "refuge_nodes": [],
+        "refuge_per_turn": 0,
+        "ruin_per_battle": 1,
+        "rebuild_cost": 1,
+        "rebuild_amount": 1
+      }
+    }
+  },
+  "fortifications": {
+    "s16": {
+      "level": 1,
+      "levels": [
+        {
+          "name": "Орбитальные бастионы s16",
+          "defense_bonus": 3,
+          "durability": 30,
+          "garrison_capacity": 200,
+          "garrison_minimum": 1,
+          "resistance": 10,
+          "resistance_by_park": {}
+        }
+      ]
+    },
+    "s20": {
+      "level": 1,
+      "levels": [
+        {
+          "name": "Орбитальные бастионы s20",
+          "defense_bonus": 4,
+          "durability": 30,
+          "garrison_capacity": 200,
+          "garrison_minimum": 1,
+          "resistance": 10,
+          "resistance_by_park": {}
+        }
+      ]
+    }
+  },
+  "movement_domains": {
+    "profiles": {
+      "десант_модуль": {
+        "locomotion": "ground",
+        "assault": true,
+        "garrison": true,
+        "march": true
+      }
+    },
+    "units": {
+      "fed_u00": "десант_модуль",
+      "fed_u01": "десант_модуль",
+      "fed_u02": "десант_модуль",
+      "fed_u03": "десант_модуль"
+    }
+  },
+  "warfare": {
+    "context_bytes": 2400,
+    "domains": {
+      "гиперканал": {
+        "locomotion": "ground",
+        "edges": [
+          "e_s01_s02",
+          "e_s01_s08",
+          "e_s02_s03",
+          "e_s02_s09",
+          "e_s03_s04",
+          "e_s03_s10",
+          "e_s04_s05",
+          "e_s04_s11",
+          "e_s05_s06",
+          "e_s05_s12",
+          "e_s06_s07",
+          "e_s06_s13",
+          "e_s07_s14",
+          "e_s08_s09",
+          "e_s08_s15",
+          "e_s09_s10",
+          "e_s09_s16",
+          "e_s10_s11",
+          "e_s10_s17",
+          "e_s11_s12",
+          "e_s11_s18",
+          "e_s12_s13",
+          "e_s12_s19",
+          "e_s13_s14",
+          "e_s13_s20",
+          "e_s14_s21",
+          "e_s15_s16",
+          "e_s15_s22",
+          "e_s16_s17",
+          "e_s16_s23",
+          "e_s17_s18",
+          "e_s17_s24",
+          "e_s18_s19",
+          "e_s18_s25",
+          "e_s19_s20",
+          "e_s19_s26"
+        ],
+        "intercept": true,
+        "reach": 1,
+        "intercept_chance": 0.85,
+        "blockade": true,
+        "units": [
+          "fed_u00",
+          "fed_u01",
+          "fed_u02",
+          "fed_u03",
+          "fed_u04",
+          "fed_u05",
+          "fed_u06",
+          "fed_u07",
+          "fed_u08",
+          "fed_u09",
+          "fed_u10",
+          "fed_u11",
+          "fed_u12",
+          "corp_u00",
+          "corp_u01",
+          "corp_u02",
+          "corp_u03",
+          "corp_u04",
+          "corp_u05",
+          "corp_u06",
+          "corp_u07",
+          "corp_u08",
+          "corp_u09",
+          "corp_u10"
+        ]
+      }
+    },
+    "bases": {
+      "гиперканал": {
+        "range": 2,
+        "secure_turns": 2,
+        "nodes": [
+          "s02",
+          "s06"
+        ]
+      }
+    },
+    "unit_projects": {
+      "recipes": {
+        "дрон_эскадрилья": {
+          "troops": {
+            "дроны_штурм": 25
+          },
+          "unit_profile": "проф_дрон",
+          "role": "ударный",
+          "mobility": "ground",
+          "domain": "гиперканал",
+          "inputs": [
+            {
+              "store": "склад_сплавов_фед",
+              "amount": 2
+            }
+          ],
+          "pool_cost": {
+            "energy": 10
+          },
+          "duration": 3,
+          "workers": 0,
+          "routes": [
+            "route_main"
+          ],
+          "capacity": 25,
+          "reserve": 0
+        }
+      },
+      "schedule": [
+        {
+          "turn": 6,
+          "recipe": "дрон_эскадрилья",
+          "owner": "fed",
+          "node": "s01"
+        }
+      ]
+    },
+    "unit_traits": {
+      "profiles": {
+        "проф_дрон": {
+          "food": false,
+          "disease": false,
+          "aging": false,
+          "morale": false,
+          "heal": false,
+          "desertion": false,
+          "repair": true
+        }
+      },
+      "repair": {
+        "pool": "energy",
+        "amount": 2,
+        "readiness_gain": 1.0
+      }
+    }
+  },
+  "effects": {
+    "щит_купола": {
+      "target": "unit",
+      "cost": {
+        "energy": 3
+      },
+      "cooldown": 0,
+      "primitives": [
+        {
+          "op": "unit_readiness",
+          "delta": 1.5
+        }
+      ]
+    },
+    "луч_дальнего_радиуса": {
+      "target": "unit",
+      "cost": {
+        "energy": 8
+      },
+      "cooldown": 0,
+      "primitives": [
+        {
+          "op": "unit_readiness",
+          "delta": -3
+        }
+      ]
+    },
+    "разрыв_магистрали": {
+      "cost": {
+        "energy": 5
+      },
+      "cooldown": 0,
+      "primitives": [
+        {
+          "op": "close_edge",
+          "edge": "e_s06_s07",
+          "duration": 4
+        }
+      ]
+    }
+  },
+  "covert": {
+    "agents": {
+      "агент_тень": {
+        "owner": "fed",
+        "node": "s07",
+        "skill": 85
+      }
+    },
+    "operations": {
+      "op_sab_store": {
+        "agent": "агент_тень",
+        "kind": "sabotage",
+        "target_kind": "store",
+        "target": "торговый_склад_0",
+        "amount": 8,
+        "chance": 100,
+        "cooldown": 6,
+        "cost": {
+          "energy": 2
+        }
+      }
+    }
+  },
+  "field_battle": {
+    "defend_turns": 2,
+    "defend_bonus": 1
+  },
+  "fatigue": {
+    "march_loss": 5,
+    "battle_loss": 10,
+    "shortage_loss": 12,
+    "rest_recovery": 40
+  },
+  "war_support": {
+    "initial": 80,
+    "wars": {
+      "w_main": {
+        "fed": {},
+        "corp": {}
+      }
+    },
+    "peace_support": 15,
+    "recruit_min": 10,
+    "offense_min": 5,
+    "desertion_support": 2
+  },
+  "war_cost": {
+    "mode": "incremental",
+    "peace_threshold": 45,
+    "loss_weight": 1.0,
+    "turn_weight": 0.4
+  },
+  "reconnaissance": {
+    "mode": "estimate",
+    "delivery_delay": 1,
+    "fog_roads": true,
+    "reliability": {
+      "patrol": 60,
+      "post": 70,
+      "battle": 100
+    },
+    "watch_roles": [
+      "дозор",
+      "ударный",
+      "гарнизон"
+    ],
+    "channels": {
+      "сенсорная_сеть_буев": {
+        "nodes": [
+          "s01",
+          "s15",
+          "s23",
+          "s07",
+          "s28"
+        ],
+        "radius": 1,
+        "delay": 1,
+        "reliability": 88,
+        "weatherproof": true
+      }
+    }
+  },
+  "command": {
+    "budget": {
+      "limit": 8,
+      "costs": {
+        "military": 1,
+        "diplomacy": 1,
+        "economy": 1
+      }
+    },
+    "parallel": true
+  },
+  "wars": {
+    "w_main": {
+      "parties": [
+        "fed",
+        "corp"
+      ],
+      "initial": "war",
+      "goals": {
+        "g_hub": {
+          "side": "fed",
+          "node": "s19",
+          "state": "control",
+          "hold": 4
+        },
+        "g_deep": {
+          "side": "fed",
+          "node": "s21",
+          "state": "control",
+          "hold": 5
+        }
+      }
+    }
+  },
+  "institutions": {
+    "polities": {
+      "fed": {
+        "ruler": "Верховный_комиссар_федерации",
+        "ruler_faction": "планетарные_миры",
+        "form": "федерация",
+        "policies": {},
+        "factions": {
+          "планетарные_миры": {
+            "support": 55,
+            "influence": 5
+          },
+          "флот_союза": {
+            "support": 50,
+            "influence": 5
+          },
+          "колонии": {
+            "support": 45,
+            "influence": 5
+          }
+        },
+        "organs": {
+          "сенат_федерации": {
+            "seats": 4,
+            "formation": "election",
+            "term_turns": 12,
+            "quorum": 1,
+            "majority": 1
+          }
+        },
+        "proposals": [],
+        "stability": {
+          "legitimacy": 72,
+          "obedience": 75
+        }
+      },
+      "corp": {
+        "ruler": "Председатель_совета_директоров",
+        "ruler_faction": "акционеры",
+        "form": "корпорация",
+        "policies": {},
+        "factions": {
+          "акционеры": {
+            "support": 60,
+            "influence": 5
+          },
+          "менеджеры": {
+            "support": 45,
+            "influence": 5
+          },
+          "наёмные_охраны": {
+            "support": 48,
+            "influence": 5
+          }
+        },
+        "organs": {
+          "совет_директоров": {
+            "seats": 4,
+            "formation": "election",
+            "term_turns": 12,
+            "quorum": 1,
+            "majority": 1
+          }
+        },
+        "proposals": [],
+        "stability": {
+          "legitimacy": 72,
+          "obedience": 75
+        }
+      },
+      "auton": {
+        "ruler": "Коллективное_ядро_автономов",
+        "ruler_faction": "ядра_узлов",
+        "form": "автономная_система",
+        "policies": {},
+        "factions": {
+          "ядра_узлов": {
+            "support": 60,
+            "influence": 5
+          },
+          "контуры_обслуживания": {
+            "support": 40,
+            "influence": 5
+          }
+        },
+        "organs": {
+          "консорциум_контуров": {
+            "seats": 4,
+            "formation": "election",
+            "term_turns": 12,
+            "quorum": 1,
+            "majority": 1
+          }
+        },
+        "proposals": [],
+        "stability": {
+          "legitimacy": 72,
+          "obedience": 75
+        }
+      }
+    }
+  },
+  "unions": {
+    "organizations": {
+      "sec_council": {
+        "members": [
+          "fed",
+          "corp",
+          "auton"
+        ],
+        "treasury_actor": "fed",
+        "description": "Совет секторов",
+        "charter": {
+          "join": "open",
+          "leave": "free",
+          "voting": {
+            "by": "seats",
+            "quorum": 1,
+            "threshold": 1
+          },
+          "rules": [
+            "mediation",
+            "guarantee",
+            "peacekeeping"
+          ],
+          "mediation": {
+            "enabled": true
+          }
+        }
+      }
+    }
+  },
+  "war_dynamics": {
+    "capitulation": {
+      "policies": {
+        "corp": {
+          "key_nodes": [
+            "s06",
+            "s20",
+            "s21"
+          ],
+          "key_nodes_share": 0.5,
+          "mode": "all",
+          "unlock": "full_capitulation",
+          "legitimacy_delta": -30.0,
+          "unrest_delta": 10.0,
+          "trigger_coup": false
+        }
+      }
+    }
+  },
+  "diplomatic_templates": {
+    "мир_условный": {
+      "purpose": "peace",
+      "min_parties": 2,
+      "duration_default": 60,
+      "lift_sanctions": true,
+      "fields": {
+        "duration": {
+          "type": "int",
+          "min": 10,
+          "max": 200
+        },
+        "term_kind": {
+          "type": "choice",
+          "options": [
+            "white_peace",
+            "reparations",
+            "full_capitulation"
+          ]
+        },
+        "payment_amount": {
+          "type": "int",
+          "min": 0,
+          "max": 200
+        }
+      },
+      "defaults": {
+        "duration": 60,
+        "term_kind": "white_peace",
+        "payment_amount": 0
+      }
+    },
+    "перемирие_срок": {
+      "purpose": "truce",
+      "min_parties": 2,
+      "duration_default": 45,
+      "lift_sanctions": false,
+      "fields": {
+        "duration": {
+          "type": "int",
+          "min": 5,
+          "max": 100
+        }
+      },
+      "defaults": {
+        "duration": 45
+      }
+    },
+    "торговый_пакт": {
+      "purpose": "trade",
+      "min_parties": 2,
+      "duration_default": 60,
+      "lift_sanctions": true,
+      "fields": {
+        "duration": {
+          "type": "int",
+          "min": 10,
+          "max": 150
+        }
+      },
+      "defaults": {
+        "duration": 60
+      }
+    },
+    "мир_капитуляция": {
+      "purpose": "peace",
+      "min_parties": 2,
+      "duration_default": 80,
+      "lift_sanctions": true,
+      "fields": {
+        "duration": {
+          "type": "int",
+          "min": 10,
+          "max": 200
+        },
+        "term_kind": {
+          "type": "choice",
+          "options": [
+            "full_capitulation",
+            "reparations"
+          ]
+        },
+        "owner_nodes": {
+          "type": "subset",
+          "options": [
+            "s01",
+            "s02",
+            "s03",
+            "s04",
+            "s05",
+            "s06",
+            "s07",
+            "s08",
+            "s09",
+            "s10",
+            "s11",
+            "s12",
+            "s13",
+            "s14",
+            "s15",
+            "s16",
+            "s17",
+            "s18",
+            "s19",
+            "s20",
+            "s21",
+            "s22",
+            "s23",
+            "s24",
+            "s25",
+            "s26",
+            "s27",
+            "s28",
+            "s29",
+            "s30",
+            "s31",
+            "s32",
+            "s33",
+            "s34",
+            "s35"
+          ],
+          "min_items": 0,
+          "max_items": 6
+        },
+        "owner_to": {
+          "type": "party"
+        },
+        "capitulation_by": {
+          "type": "party"
+        },
+        "payment_amount": {
+          "type": "int",
+          "min": 0,
+          "max": 300
+        }
+      },
+      "defaults": {
+        "duration": 80,
+        "term_kind": "full_capitulation",
+        "owner_nodes": [],
+        "owner_to": "fed",
+        "capitulation_by": "corp",
+        "payment_amount": 20
+      }
+    }
+  },
+  "diplomacy": {
+    "limits": {
+      "max_open_per_actor": 6,
+      "context_limit": 8,
+      "context_bytes": 1600
+    },
+    "relations": {
+      "initial_trust": 50,
+      "reliability_init": 65,
+      "prestige_init": 50
+    },
+    "sanctions": {
+      "initial": [
+        {
+          "id": "silk_alloy_tariff",
+          "by": "fed",
+          "target": "corp",
+          "kind": "export_tariff",
+          "goods": [
+            "сплавы"
+          ],
+          "rate": 0.25
+        }
+      ]
+    },
+    "action_map": {
+      "dp_propose_fed": {
+        "op": "propose",
+        "template": "мир_условный",
+        "parties": [
+          "$self",
+          "$opponent"
+        ],
+        "params": {},
+        "amount_field": "payment_amount"
+      },
+      "dp_counter_fed": {
+        "op": "counter",
+        "template": "мир_условный",
+        "from_proposer": "$opponent",
+        "params": {},
+        "amount_field": "payment_amount"
+      },
+      "dp_sign_fed": {
+        "op": "sign",
+        "template": "мир_условный",
+        "actor": "$self",
+        "from_proposer": "$opponent"
+      },
+      "dp_reject_fed": {
+        "op": "reject",
+        "template": "мир_условный",
+        "actor": "$self",
+        "from_proposer": "$opponent"
+      },
+      "dp_propose_corp": {
+        "op": "propose",
+        "template": "мир_условный",
+        "parties": [
+          "$self",
+          "$opponent"
+        ],
+        "params": {},
+        "amount_field": "payment_amount"
+      },
+      "dp_counter_corp": {
+        "op": "counter",
+        "template": "мир_условный",
+        "from_proposer": "$opponent",
+        "params": {},
+        "amount_field": "payment_amount"
+      },
+      "dp_sign_corp": {
+        "op": "sign",
+        "template": "мир_условный",
+        "actor": "$self",
+        "from_proposer": "$opponent"
+      },
+      "dp_reject_corp": {
+        "op": "reject",
+        "template": "мир_условный",
+        "actor": "$self",
+        "from_proposer": "$opponent"
+      },
+      "dp_propose_auton": {
+        "op": "propose",
+        "template": "мир_условный",
+        "parties": [
+          "$self",
+          "$opponent"
+        ],
+        "params": {},
+        "amount_field": "payment_amount"
+      },
+      "dp_counter_auton": {
+        "op": "counter",
+        "template": "мир_условный",
+        "from_proposer": "$opponent",
+        "params": {},
+        "amount_field": "payment_amount"
+      },
+      "dp_sign_auton": {
+        "op": "sign",
+        "template": "мир_условный",
+        "actor": "$self",
+        "from_proposer": "$opponent"
+      },
+      "dp_reject_auton": {
+        "op": "reject",
+        "template": "мир_условный",
+        "actor": "$self",
+        "from_proposer": "$opponent"
+      }
+    }
+  },
+  "archive": {
+    "keep_turns": 16,
+    "milestone_every": 25
+  },
+  "campaign": {
+    "assault_ratio": 1.5,
+    "bypass_ratio": 0.6,
+    "context_units": 12,
+    "context_intel": 10,
+    "context_edges": 34,
+    "covert_ops": true,
+    "rest_fatigue": 70
+  },
+  "effect_events": [
+    {
+      "turn": 4,
+      "effect": "луч_дальнего_радиуса",
+      "actor": "fed",
+      "target": "corp_u08"
+    },
+    {
+      "turn": 4,
+      "effect": "щит_купола",
+      "actor": "corp",
+      "target": "corp_u00"
+    },
+    {
+      "turn": 14,
+      "effect": "луч_дальнего_радиуса",
+      "actor": "corp",
+      "target": "fed_u08"
+    },
+    {
+      "turn": 26,
+      "effect": "разрыв_магистрали",
+      "actor": "fed"
+    }
+  ]
+}

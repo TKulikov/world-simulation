@@ -1,0 +1,7 @@
+{
+  "provider": "campaign",
+  "actors": {
+    "avatar_host": "rule"
+  },
+  "fallback": "campaign"
+}

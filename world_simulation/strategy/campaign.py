@@ -61,7 +61,7 @@ CAMPAIGN_DEFAULTS = {
     'unknown_enemy_mid': 25.0, 'unknown_enemy_high_mult': 1.8,
     'pre_supply': True, 'pre_supply_factor': 4.0, 'escort_convoys': True,
     'split_min_head': 40, 'merge_max_head': 14, 'fortify': True, 'max_steps': 6,
-    'context_units': 12, 'context_intel': 12, 'context_edges': 36, 'rest_fatigue': 60, 'return_supply_factor': 3.0,
+    'context_units': 12, 'context_intel': 12, 'context_edges': 36, 'rest_fatigue': 60, 'return_supply_factor': 3.0, 'covert_ops': False,
 }
 CAMPAIGN_KEYS = set(CAMPAIGN_DEFAULTS) | {'negotiation'}
 NEGO_KEYS = {
@@ -104,7 +104,7 @@ def validate_campaign_rules(data, scenario):
     require(all(integer(cfg[k], 1) for k in ('context_units', 'context_intel', 'context_edges')),
             'campaign.context_*: целые >= 1')
     require(integer(cfg['max_steps'], 1) and cfg['max_steps'] <= MAX_STAGES, f'campaign.max_steps: 1..{MAX_STAGES}')
-    for k in ('pre_supply', 'escort_convoys', 'fortify'):
+    for k in ('pre_supply', 'escort_convoys', 'fortify', 'covert_ops'):
         require(type(cfg[k]) is bool, f'campaign.{k}: булево')
 
     neg = cfg.get('negotiation')
@@ -460,6 +460,15 @@ class CampaignAgent:
 
         def add(op, args, reason, objective, link_done=False):
             raw.append({'op': op, 'args': args, 'reason': reason, 'objective': objective, 'link_done': link_done})
+
+        for aid, a in sorted(view.get('actions', {}).items()):
+            kind = a.get('kind')
+            if kind in ('offer_service', 'accept_service') and 'action' in operations and view.get('action_limits_now', {}).get(aid) is None:
+                add('action', {'action': aid}, f'оформление договора службы или подчинения {a.get("resource", aid)}',
+                    'заключить действующий контракт обязательств')
+            elif cfg.get('covert_ops') and kind == 'covert' and 'action' in operations and view.get('action_limits_now', {}).get(aid) is None:
+                add('action', {'action': aid}, f'тайная операция агентуры {a.get("resource", aid)}',
+                    'выполнить скрытую операцию доступного агента')
 
         prev_turn = previous.get('turn', 0) if isinstance(previous, dict) else 0
         prev_steps = proposal_prev.get('steps', [])

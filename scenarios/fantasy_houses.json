@@ -1,0 +1,3294 @@
+{
+  "version": 2,
+  "start": "1200-01-01",
+  "days_per_turn": 10,
+  "seed": 23,
+  "nodes": [
+    "f01",
+    "f02",
+    "f03",
+    "f04",
+    "f05",
+    "f06",
+    "f07",
+    "f08",
+    "f09",
+    "f10",
+    "f11",
+    "f12",
+    "f13",
+    "f14",
+    "f15",
+    "f16",
+    "f17",
+    "f18",
+    "f19",
+    "f20",
+    "f21",
+    "f22",
+    "f23",
+    "f24",
+    "f25",
+    "f26",
+    "f27",
+    "f28",
+    "f29",
+    "f30",
+    "f31",
+    "f32",
+    "f33",
+    "f34",
+    "f35",
+    "f36",
+    "f37",
+    "f38",
+    "f39",
+    "f40"
+  ],
+  "wallets": {
+    "house_a": 400,
+    "house_b": 400,
+    "vassal": 400,
+    "horde": 400,
+    "avatar_host": 400
+  },
+  "edges": {
+    "e_f01_f02": {
+      "nodes": [
+        "f01",
+        "f02"
+      ],
+      "cost": 1
+    },
+    "e_f02_f03": {
+      "nodes": [
+        "f02",
+        "f03"
+      ],
+      "cost": 1
+    },
+    "e_f03_f04": {
+      "nodes": [
+        "f03",
+        "f04"
+      ],
+      "cost": 1
+    },
+    "e_f04_f05": {
+      "nodes": [
+        "f04",
+        "f05"
+      ],
+      "cost": 1
+    },
+    "e_f05_f06": {
+      "nodes": [
+        "f05",
+        "f06"
+      ],
+      "cost": 1
+    },
+    "e_f06_f07": {
+      "nodes": [
+        "f06",
+        "f07"
+      ],
+      "cost": 1
+    },
+    "e_f07_f08": {
+      "nodes": [
+        "f07",
+        "f08"
+      ],
+      "cost": 1
+    },
+    "e_f08_f09": {
+      "nodes": [
+        "f08",
+        "f09"
+      ],
+      "cost": 1
+    },
+    "e_f09_f10": {
+      "nodes": [
+        "f09",
+        "f10"
+      ],
+      "cost": 1
+    },
+    "e_f10_f11": {
+      "nodes": [
+        "f10",
+        "f11"
+      ],
+      "cost": 1
+    },
+    "e_f11_f12": {
+      "nodes": [
+        "f11",
+        "f12"
+      ],
+      "cost": 1
+    },
+    "e_f12_f13": {
+      "nodes": [
+        "f12",
+        "f13"
+      ],
+      "cost": 1
+    },
+    "e_f13_f14": {
+      "nodes": [
+        "f13",
+        "f14"
+      ],
+      "cost": 1
+    },
+    "e_f14_f15": {
+      "nodes": [
+        "f14",
+        "f15"
+      ],
+      "cost": 1
+    },
+    "e_f15_f16": {
+      "nodes": [
+        "f15",
+        "f16"
+      ],
+      "cost": 1
+    },
+    "e_f16_f17": {
+      "nodes": [
+        "f16",
+        "f17"
+      ],
+      "cost": 1
+    },
+    "e_f17_f18": {
+      "nodes": [
+        "f17",
+        "f18"
+      ],
+      "cost": 1
+    },
+    "e_f18_f19": {
+      "nodes": [
+        "f18",
+        "f19"
+      ],
+      "cost": 1
+    },
+    "e_f19_f20": {
+      "nodes": [
+        "f19",
+        "f20"
+      ],
+      "cost": 1
+    },
+    "e_f20_f21": {
+      "nodes": [
+        "f20",
+        "f21"
+      ],
+      "cost": 1
+    },
+    "e_f21_f22": {
+      "nodes": [
+        "f21",
+        "f22"
+      ],
+      "cost": 1
+    },
+    "e_f22_f23": {
+      "nodes": [
+        "f22",
+        "f23"
+      ],
+      "cost": 1
+    },
+    "e_f23_f24": {
+      "nodes": [
+        "f23",
+        "f24"
+      ],
+      "cost": 1
+    },
+    "e_f24_f25": {
+      "nodes": [
+        "f24",
+        "f25"
+      ],
+      "cost": 1
+    },
+    "e_f25_f26": {
+      "nodes": [
+        "f25",
+        "f26"
+      ],
+      "cost": 1
+    },
+    "e_f26_f27": {
+      "nodes": [
+        "f26",
+        "f27"
+      ],
+      "cost": 1
+    },
+    "e_f27_f28": {
+      "nodes": [
+        "f27",
+        "f28"
+      ],
+      "cost": 1
+    },
+    "e_f28_f29": {
+      "nodes": [
+        "f28",
+        "f29"
+      ],
+      "cost": 1
+    },
+    "e_f29_f30": {
+      "nodes": [
+        "f29",
+        "f30"
+      ],
+      "cost": 1
+    },
+    "e_f30_f31": {
+      "nodes": [
+        "f30",
+        "f31"
+      ],
+      "cost": 1
+    },
+    "e_f31_f32": {
+      "nodes": [
+        "f31",
+        "f32"
+      ],
+      "cost": 1
+    },
+    "e_f32_f33": {
+      "nodes": [
+        "f32",
+        "f33"
+      ],
+      "cost": 1
+    },
+    "e_f33_f34": {
+      "nodes": [
+        "f33",
+        "f34"
+      ],
+      "cost": 1
+    },
+    "e_f34_f35": {
+      "nodes": [
+        "f34",
+        "f35"
+      ],
+      "cost": 1
+    },
+    "e_f35_f36": {
+      "nodes": [
+        "f35",
+        "f36"
+      ],
+      "cost": 1
+    },
+    "e_f36_f37": {
+      "nodes": [
+        "f36",
+        "f37"
+      ],
+      "cost": 1
+    },
+    "e_f37_f38": {
+      "nodes": [
+        "f37",
+        "f38"
+      ],
+      "cost": 1
+    },
+    "e_f38_f39": {
+      "nodes": [
+        "f38",
+        "f39"
+      ],
+      "cost": 1
+    },
+    "e_f39_f40": {
+      "nodes": [
+        "f39",
+        "f40"
+      ],
+      "cost": 1
+    },
+    "e_f03_f09": {
+      "nodes": [
+        "f03",
+        "f09"
+      ],
+      "cost": 1
+    },
+    "e_f10_f17": {
+      "nodes": [
+        "f10",
+        "f17"
+      ],
+      "cost": 1
+    },
+    "e_f14_f22": {
+      "nodes": [
+        "f14",
+        "f22"
+      ],
+      "cost": 1
+    },
+    "e_f20_f28": {
+      "nodes": [
+        "f20",
+        "f28"
+      ],
+      "cost": 1
+    },
+    "e_f26_f33": {
+      "nodes": [
+        "f26",
+        "f33"
+      ],
+      "cost": 1
+    },
+    "e_f31_f38": {
+      "nodes": [
+        "f31",
+        "f38"
+      ],
+      "cost": 1
+    }
+  },
+  "routes": {
+    "route_main": {
+      "edges": [
+        "e_f01_f02",
+        "e_f02_f03",
+        "e_f03_f04",
+        "e_f04_f05",
+        "e_f05_f06",
+        "e_f06_f07",
+        "e_f07_f08",
+        "e_f08_f09",
+        "e_f09_f10",
+        "e_f10_f11",
+        "e_f11_f12",
+        "e_f12_f13",
+        "e_f13_f14",
+        "e_f14_f15",
+        "e_f15_f16",
+        "e_f16_f17",
+        "e_f17_f18",
+        "e_f18_f19",
+        "e_f19_f20",
+        "e_f20_f21",
+        "e_f21_f22",
+        "e_f22_f23",
+        "e_f23_f24",
+        "e_f24_f25",
+        "e_f25_f26",
+        "e_f26_f27",
+        "e_f27_f28",
+        "e_f28_f29",
+        "e_f29_f30",
+        "e_f30_f31",
+        "e_f31_f32",
+        "e_f32_f33",
+        "e_f33_f34",
+        "e_f34_f35",
+        "e_f35_f36",
+        "e_f36_f37",
+        "e_f37_f38",
+        "e_f38_f39",
+        "e_f39_f40",
+        "e_f03_f09",
+        "e_f10_f17",
+        "e_f14_f22",
+        "e_f20_f28",
+        "e_f26_f33",
+        "e_f31_f38"
+      ],
+      "authority": "house_a"
+    }
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "f01": {
+        "label": "Крепость Альдран f01",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "house_a"
+      },
+      "f02": {
+        "label": "Город Мираз f02",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "house_a"
+      },
+      "f03": {
+        "label": "Замок Торн f03",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "house_a"
+      },
+      "f04": {
+        "label": "Селение Вельда f04",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "house_a"
+      },
+      "f05": {
+        "label": "Башня Сиана f05",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "house_a"
+      },
+      "f06": {
+        "label": "Порт Кален f06",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "house_a"
+      },
+      "f07": {
+        "label": "Долина Эрид f07",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "house_a"
+      },
+      "f08": {
+        "label": "Град Остен f08",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "house_a"
+      },
+      "f09": {
+        "label": "Храм Лурии f09",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "house_a"
+      },
+      "f10": {
+        "label": "Рудник Грим f10",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "house_a"
+      },
+      "f11": {
+        "label": "Крепость Альдран f11",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "house_a"
+      },
+      "f12": {
+        "label": "Город Мираз f12",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "vassal"
+      },
+      "f13": {
+        "label": "Замок Торн f13",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "vassal"
+      },
+      "f14": {
+        "label": "Селение Вельда f14",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "vassal"
+      },
+      "f15": {
+        "label": "Башня Сиана f15",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "house_b"
+      },
+      "f16": {
+        "label": "Порт Кален f16",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "house_b"
+      },
+      "f17": {
+        "label": "Долина Эрид f17",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "house_b"
+      },
+      "f18": {
+        "label": "Град Остен f18",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "house_b"
+      },
+      "f19": {
+        "label": "Храм Лурии f19",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "house_b"
+      },
+      "f20": {
+        "label": "Рудник Грим f20",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "house_b"
+      },
+      "f21": {
+        "label": "Крепость Альдран f21",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "house_b"
+      },
+      "f22": {
+        "label": "Город Мираз f22",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "house_b"
+      },
+      "f23": {
+        "label": "Замок Торн f23",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "house_b"
+      },
+      "f24": {
+        "label": "Селение Вельда f24",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "house_b"
+      },
+      "f25": {
+        "label": "Башня Сиана f25",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "house_b"
+      },
+      "f26": {
+        "label": "Порт Кален f26",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "house_b"
+      },
+      "f27": {
+        "label": "Долина Эрид f27",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "house_b"
+      },
+      "f28": {
+        "label": "Град Остен f28",
+        "source": "reference",
+        "provenance": "hypothesis"
+      },
+      "f29": {
+        "label": "Храм Лурии f29",
+        "source": "reference",
+        "provenance": "hypothesis"
+      },
+      "f30": {
+        "label": "Рудник Грим f30",
+        "source": "reference",
+        "provenance": "hypothesis"
+      },
+      "f31": {
+        "label": "Крепость Альдран f31",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "horde"
+      },
+      "f32": {
+        "label": "Город Мираз f32",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "horde"
+      },
+      "f33": {
+        "label": "Замок Торн f33",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "horde"
+      },
+      "f34": {
+        "label": "Селение Вельда f34",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "horde"
+      },
+      "f35": {
+        "label": "Башня Сиана f35",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "horde"
+      },
+      "f36": {
+        "label": "Порт Кален f36",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "horde"
+      },
+      "f37": {
+        "label": "Долина Эрид f37",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "horde"
+      },
+      "f38": {
+        "label": "Град Остен f38",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "horde"
+      },
+      "f39": {
+        "label": "Храм Лурии f39",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "horde"
+      },
+      "f40": {
+        "label": "Рудник Грим f40",
+        "source": "reference",
+        "provenance": "hypothesis",
+        "owner": "horde"
+      }
+    },
+    "links": {
+      "e_f01_f02": {
+        "nodes": [
+          "f01",
+          "f02"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f01_f02"
+      },
+      "e_f02_f03": {
+        "nodes": [
+          "f02",
+          "f03"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f02_f03"
+      },
+      "e_f03_f04": {
+        "nodes": [
+          "f03",
+          "f04"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f03_f04"
+      },
+      "e_f04_f05": {
+        "nodes": [
+          "f04",
+          "f05"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f04_f05"
+      },
+      "e_f05_f06": {
+        "nodes": [
+          "f05",
+          "f06"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f05_f06"
+      },
+      "e_f06_f07": {
+        "nodes": [
+          "f06",
+          "f07"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f06_f07"
+      },
+      "e_f07_f08": {
+        "nodes": [
+          "f07",
+          "f08"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f07_f08"
+      },
+      "e_f08_f09": {
+        "nodes": [
+          "f08",
+          "f09"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f08_f09"
+      },
+      "e_f09_f10": {
+        "nodes": [
+          "f09",
+          "f10"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f09_f10"
+      },
+      "e_f10_f11": {
+        "nodes": [
+          "f10",
+          "f11"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f10_f11"
+      },
+      "e_f11_f12": {
+        "nodes": [
+          "f11",
+          "f12"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f11_f12"
+      },
+      "e_f12_f13": {
+        "nodes": [
+          "f12",
+          "f13"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f12_f13"
+      },
+      "e_f13_f14": {
+        "nodes": [
+          "f13",
+          "f14"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f13_f14"
+      },
+      "e_f14_f15": {
+        "nodes": [
+          "f14",
+          "f15"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f14_f15"
+      },
+      "e_f15_f16": {
+        "nodes": [
+          "f15",
+          "f16"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f15_f16"
+      },
+      "e_f16_f17": {
+        "nodes": [
+          "f16",
+          "f17"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f16_f17"
+      },
+      "e_f17_f18": {
+        "nodes": [
+          "f17",
+          "f18"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f17_f18"
+      },
+      "e_f18_f19": {
+        "nodes": [
+          "f18",
+          "f19"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f18_f19"
+      },
+      "e_f19_f20": {
+        "nodes": [
+          "f19",
+          "f20"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f19_f20"
+      },
+      "e_f20_f21": {
+        "nodes": [
+          "f20",
+          "f21"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f20_f21"
+      },
+      "e_f21_f22": {
+        "nodes": [
+          "f21",
+          "f22"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f21_f22"
+      },
+      "e_f22_f23": {
+        "nodes": [
+          "f22",
+          "f23"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f22_f23"
+      },
+      "e_f23_f24": {
+        "nodes": [
+          "f23",
+          "f24"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f23_f24"
+      },
+      "e_f24_f25": {
+        "nodes": [
+          "f24",
+          "f25"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f24_f25"
+      },
+      "e_f25_f26": {
+        "nodes": [
+          "f25",
+          "f26"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f25_f26"
+      },
+      "e_f26_f27": {
+        "nodes": [
+          "f26",
+          "f27"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f26_f27"
+      },
+      "e_f27_f28": {
+        "nodes": [
+          "f27",
+          "f28"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f27_f28"
+      },
+      "e_f28_f29": {
+        "nodes": [
+          "f28",
+          "f29"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f28_f29"
+      },
+      "e_f29_f30": {
+        "nodes": [
+          "f29",
+          "f30"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f29_f30"
+      },
+      "e_f30_f31": {
+        "nodes": [
+          "f30",
+          "f31"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f30_f31"
+      },
+      "e_f31_f32": {
+        "nodes": [
+          "f31",
+          "f32"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f31_f32"
+      },
+      "e_f32_f33": {
+        "nodes": [
+          "f32",
+          "f33"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f32_f33"
+      },
+      "e_f33_f34": {
+        "nodes": [
+          "f33",
+          "f34"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f33_f34"
+      },
+      "e_f34_f35": {
+        "nodes": [
+          "f34",
+          "f35"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f34_f35"
+      },
+      "e_f35_f36": {
+        "nodes": [
+          "f35",
+          "f36"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f35_f36"
+      },
+      "e_f36_f37": {
+        "nodes": [
+          "f36",
+          "f37"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f36_f37"
+      },
+      "e_f37_f38": {
+        "nodes": [
+          "f37",
+          "f38"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f37_f38"
+      },
+      "e_f38_f39": {
+        "nodes": [
+          "f38",
+          "f39"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f38_f39"
+      },
+      "e_f39_f40": {
+        "nodes": [
+          "f39",
+          "f40"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f39_f40"
+      },
+      "e_f03_f09": {
+        "nodes": [
+          "f03",
+          "f09"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f03_f09"
+      },
+      "e_f10_f17": {
+        "nodes": [
+          "f10",
+          "f17"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f10_f17"
+      },
+      "e_f14_f22": {
+        "nodes": [
+          "f14",
+          "f22"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f14_f22"
+      },
+      "e_f20_f28": {
+        "nodes": [
+          "f20",
+          "f28"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f20_f28"
+      },
+      "e_f26_f33": {
+        "nodes": [
+          "f26",
+          "f33"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f26_f33"
+      },
+      "e_f31_f38": {
+        "nodes": [
+          "f31",
+          "f38"
+        ],
+        "source": "reference",
+        "provenance": "hypothesis",
+        "edge": "e_f31_f38"
+      }
+    }
+  },
+  "actors": {
+    "house_a": {
+      "provenance": "hypothesis",
+      "resources": {
+        "мана": 80,
+        "серебро": 500,
+        "зерно": 300
+      },
+      "goals": [],
+      "actions": [
+        {
+          "id": "dp_propose_house_a",
+          "kind": "diplomacy",
+          "resource": "серебро",
+          "amount": 120,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_counter_house_a",
+          "kind": "diplomacy",
+          "resource": "серебро",
+          "amount": 120,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_sign_house_a",
+          "kind": "diplomacy",
+          "resource": "серебро",
+          "amount": 10,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_reject_house_a",
+          "kind": "diplomacy",
+          "resource": "серебро",
+          "amount": 10,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "offer_vassal_oath",
+          "kind": "offer_service",
+          "resource": "храмовая_присяга",
+          "amount": 1,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        }
+      ]
+    },
+    "house_b": {
+      "provenance": "hypothesis",
+      "resources": {
+        "мана": 80,
+        "серебро": 500,
+        "зерно": 300
+      },
+      "goals": [],
+      "actions": [
+        {
+          "id": "dp_propose_house_b",
+          "kind": "diplomacy",
+          "resource": "серебро",
+          "amount": 120,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_counter_house_b",
+          "kind": "diplomacy",
+          "resource": "серебро",
+          "amount": 120,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_sign_house_b",
+          "kind": "diplomacy",
+          "resource": "серебро",
+          "amount": 10,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_reject_house_b",
+          "kind": "diplomacy",
+          "resource": "серебро",
+          "amount": 10,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        }
+      ]
+    },
+    "vassal": {
+      "provenance": "hypothesis",
+      "resources": {
+        "мана": 80,
+        "серебро": 500,
+        "зерно": 300
+      },
+      "goals": [],
+      "actions": [
+        {
+          "id": "dp_propose_vassal",
+          "kind": "diplomacy",
+          "resource": "серебро",
+          "amount": 120,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_counter_vassal",
+          "kind": "diplomacy",
+          "resource": "серебро",
+          "amount": 120,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_sign_vassal",
+          "kind": "diplomacy",
+          "resource": "серебро",
+          "amount": 10,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_reject_vassal",
+          "kind": "diplomacy",
+          "resource": "серебро",
+          "amount": 10,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "accept_vassal_oath",
+          "kind": "accept_service",
+          "resource": "храмовая_присяга",
+          "amount": 1,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        }
+      ]
+    },
+    "horde": {
+      "provenance": "hypothesis",
+      "resources": {
+        "мана": 80,
+        "серебро": 500,
+        "зерно": 300
+      },
+      "goals": [],
+      "actions": [
+        {
+          "id": "dp_propose_horde",
+          "kind": "diplomacy",
+          "resource": "серебро",
+          "amount": 120,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_counter_horde",
+          "kind": "diplomacy",
+          "resource": "серебро",
+          "amount": 120,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_sign_horde",
+          "kind": "diplomacy",
+          "resource": "серебро",
+          "amount": 10,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_reject_horde",
+          "kind": "diplomacy",
+          "resource": "серебро",
+          "amount": 10,
+          "cost": {},
+          "duration": 1,
+          "deliveries": 1,
+          "period": 0,
+          "starts": 1
+        }
+      ]
+    },
+    "avatar_host": {
+      "provenance": "hypothesis",
+      "resources": {
+        "мана": 50,
+        "серебро": 50,
+        "зерно": 50
+      },
+      "goals": [],
+      "actions": []
+    }
+  },
+  "stores": {
+    "амбар_f02": {
+      "owner": "house_a",
+      "node": "f02",
+      "resource": "зерно",
+      "grain": 3000,
+      "minimum": 2,
+      "issue_per_turn": 5
+    },
+    "амбар_f06": {
+      "owner": "house_a",
+      "node": "f06",
+      "resource": "зерно",
+      "grain": 3000,
+      "minimum": 2,
+      "issue_per_turn": 5
+    },
+    "амбар_f12": {
+      "owner": "vassal",
+      "node": "f12",
+      "resource": "зерно",
+      "grain": 3000,
+      "minimum": 2,
+      "issue_per_turn": 5
+    },
+    "амбар_f16": {
+      "owner": "house_b",
+      "node": "f16",
+      "resource": "зерно",
+      "grain": 3000,
+      "minimum": 2,
+      "issue_per_turn": 5
+    },
+    "амбар_f21": {
+      "owner": "house_b",
+      "node": "f21",
+      "resource": "зерно",
+      "grain": 3000,
+      "minimum": 2,
+      "issue_per_turn": 5
+    },
+    "амбар_f32": {
+      "owner": "horde",
+      "node": "f32",
+      "resource": "зерно",
+      "grain": 3000,
+      "minimum": 2,
+      "issue_per_turn": 5
+    },
+    "амбар_f37": {
+      "owner": "horde",
+      "node": "f37",
+      "resource": "зерно",
+      "grain": 3000,
+      "minimum": 2,
+      "issue_per_turn": 5
+    },
+    "хранилище_рес_0": {
+      "owner": "house_a",
+      "node": "f08",
+      "resource": "мана",
+      "grain": 200,
+      "minimum": 2,
+      "issue_per_turn": 0
+    },
+    "хранилище_рес_1": {
+      "owner": "vassal",
+      "node": "f13",
+      "resource": "кристаллы",
+      "grain": 200,
+      "minimum": 2,
+      "issue_per_turn": 0
+    },
+    "хранилище_рес_2": {
+      "owner": "house_b",
+      "node": "f20",
+      "resource": "мана",
+      "grain": 200,
+      "minimum": 2,
+      "issue_per_turn": 0
+    },
+    "хранилище_рес_3": {
+      "owner": "horde",
+      "node": "f33",
+      "resource": "кристаллы",
+      "grain": 200,
+      "minimum": 2,
+      "issue_per_turn": 0
+    },
+    "хранилище_рес_4": {
+      "owner": "house_a",
+      "node": "f06",
+      "resource": "серебро",
+      "grain": 200,
+      "minimum": 2,
+      "issue_per_turn": 0
+    }
+  },
+  "offers": {},
+  "caravans": {},
+  "depots": {
+    "dep_house_a_0": {
+      "owner": "house_a",
+      "node": "f08",
+      "profile": "проф_люди",
+      "stock": 3000,
+      "field_issue_per_turn": 50,
+      "authorized": [
+        "house_a",
+        "house_b",
+        "vassal",
+        "horde"
+      ],
+      "price": 0
+    },
+    "dep_house_a_1": {
+      "owner": "house_a",
+      "node": "f05",
+      "profile": "проф_люди",
+      "stock": 3000,
+      "field_issue_per_turn": 50,
+      "authorized": [
+        "house_a",
+        "house_b",
+        "vassal",
+        "horde"
+      ],
+      "price": 0
+    },
+    "dep_house_a_2": {
+      "owner": "house_a",
+      "node": "f02",
+      "profile": "проф_люди",
+      "stock": 3000,
+      "field_issue_per_turn": 50,
+      "authorized": [
+        "house_a",
+        "house_b",
+        "vassal",
+        "horde"
+      ],
+      "price": 0
+    },
+    "dep_house_b_0": {
+      "owner": "house_b",
+      "node": "f15",
+      "profile": "проф_люди_b",
+      "stock": 3000,
+      "field_issue_per_turn": 50,
+      "authorized": [
+        "house_a",
+        "house_b",
+        "vassal",
+        "horde"
+      ],
+      "price": 0
+    },
+    "dep_house_b_1": {
+      "owner": "house_b",
+      "node": "f19",
+      "profile": "проф_люди_b",
+      "stock": 3000,
+      "field_issue_per_turn": 50,
+      "authorized": [
+        "house_a",
+        "house_b",
+        "vassal",
+        "horde"
+      ],
+      "price": 0
+    },
+    "dep_house_b_2": {
+      "owner": "house_b",
+      "node": "f23",
+      "profile": "проф_люди_b",
+      "stock": 3000,
+      "field_issue_per_turn": 50,
+      "authorized": [
+        "house_a",
+        "house_b",
+        "vassal",
+        "horde"
+      ],
+      "price": 0
+    },
+    "dep_vassal_0": {
+      "owner": "vassal",
+      "node": "f12",
+      "profile": "проф_вассал",
+      "stock": 3000,
+      "field_issue_per_turn": 50,
+      "authorized": [
+        "house_a",
+        "house_b",
+        "vassal",
+        "horde"
+      ],
+      "price": 0
+    },
+    "dep_horde_0": {
+      "owner": "horde",
+      "node": "f31",
+      "profile": "проф_орда",
+      "stock": 3000,
+      "field_issue_per_turn": 50,
+      "authorized": [
+        "house_a",
+        "house_b",
+        "vassal",
+        "horde"
+      ],
+      "price": 0
+    },
+    "dep_horde_1": {
+      "owner": "horde",
+      "node": "f36",
+      "profile": "проф_орда",
+      "stock": 3000,
+      "field_issue_per_turn": 50,
+      "authorized": [
+        "house_a",
+        "house_b",
+        "vassal",
+        "horde"
+      ],
+      "price": 0
+    }
+  },
+  "troop_types": {
+    "копейщики": {
+      "branch": "пехота",
+      "quality": 100,
+      "speed": 1,
+      "rations": 1,
+      "training_turns": 0
+    },
+    "арбалетчики": {
+      "branch": "стрелки",
+      "quality": 95,
+      "speed": 1,
+      "rations": 1,
+      "training_turns": 0
+    },
+    "рыцари_печати": {
+      "branch": "конница",
+      "quality": 120,
+      "speed": 1,
+      "rations": 2,
+      "training_turns": 0
+    },
+    "коготь_клана": {
+      "branch": "звери",
+      "quality": 125,
+      "speed": 1,
+      "rations": 1,
+      "training_turns": 0
+    },
+    "жнецы_пепла": {
+      "branch": "пехота",
+      "quality": 105,
+      "speed": 1,
+      "rations": 1,
+      "training_turns": 0
+    },
+    "часовой_голем": {
+      "branch": "конструкт",
+      "quality": 130,
+      "speed": 1,
+      "rations": 1,
+      "training_turns": 0
+    }
+  },
+  "troop_scale": 10,
+  "rations_per_supply": {
+    "проф_люди": 20,
+    "проф_люди_b": 20,
+    "проф_вассал": 20,
+    "проф_орда": 20,
+    "проф_существо": 30,
+    "проф_голем": 30
+  },
+  "units": {
+    "ha_u00": {
+      "role": "ударный",
+      "profile": "проф_люди",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 3.6,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "ha_u01": {
+      "role": "ударный",
+      "profile": "проф_люди",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 5.9,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "ha_u02": {
+      "role": "дозор",
+      "profile": "проф_люди",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 5.9,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "ha_u03": {
+      "role": "ударный",
+      "profile": "проф_люди",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 3.6,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "ha_u04": {
+      "role": "ударный",
+      "profile": "проф_люди",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 5.9,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "ha_u05": {
+      "role": "ударный",
+      "profile": "проф_люди",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 5.9,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "ha_u06": {
+      "role": "дозор",
+      "profile": "проф_люди",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 3.6,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "ha_u07": {
+      "role": "ударный",
+      "profile": "проф_люди",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 5.9,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "ha_u08": {
+      "role": "ударный",
+      "profile": "проф_люди",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 5.9,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "ha_u09": {
+      "role": "ударный",
+      "profile": "проф_люди",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 3.6,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "ha_u10": {
+      "role": "дозор",
+      "profile": "проф_люди",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 5.9,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "hb_u00": {
+      "role": "гарнизон",
+      "profile": "проф_люди_b",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 3.4,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "hb_u01": {
+      "role": "гарнизон",
+      "profile": "проф_люди_b",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 5.4,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "hb_u02": {
+      "role": "дозор",
+      "profile": "проф_люди_b",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 5.4,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "hb_u03": {
+      "role": "дозор",
+      "profile": "проф_люди_b",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 3.4,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "hb_u04": {
+      "role": "дозор",
+      "profile": "проф_люди_b",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 5.4,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "hb_u05": {
+      "role": "дозор",
+      "profile": "проф_люди_b",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 5.4,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "hb_u06": {
+      "role": "дозор",
+      "profile": "проф_люди_b",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 3.4,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "hb_u07": {
+      "role": "дозор",
+      "profile": "проф_люди_b",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 5.4,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "hb_u08": {
+      "role": "дозор",
+      "profile": "проф_люди_b",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 5.4,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "hb_u09": {
+      "role": "дозор",
+      "profile": "проф_люди_b",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 3.4,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "hb_u10": {
+      "role": "дозор",
+      "profile": "проф_люди_b",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 5.4,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "va_u00": {
+      "role": "гарнизон",
+      "profile": "проф_вассал",
+      "speed": 1,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 3,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "va_u01": {
+      "role": "гарнизон",
+      "profile": "проф_вассал",
+      "speed": 1,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 3,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "hr_u00": {
+      "role": "ударный",
+      "profile": "проф_орда",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.7,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "hr_u01": {
+      "role": "ударный",
+      "profile": "проф_орда",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 5,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "hr_u02": {
+      "role": "ударный",
+      "profile": "проф_орда",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 5,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "hr_u03": {
+      "role": "дозор",
+      "profile": "проф_орда",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.7,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "hr_u04": {
+      "role": "дозор",
+      "profile": "проф_орда",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 5,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "hr_u05": {
+      "role": "дозор",
+      "profile": "проф_орда",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 5,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "hr_u06": {
+      "role": "дозор",
+      "profile": "проф_орда",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 4.7,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "hr_u07": {
+      "role": "дозор",
+      "profile": "проф_орда",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 5,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "dragon_beast": {
+      "role": "аватар",
+      "profile": "проф_существо",
+      "speed": 2,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 6.2,
+      "routes": [
+        "route_main"
+      ]
+    },
+    "house_golem": {
+      "role": "голем",
+      "profile": "проф_голем",
+      "speed": 1,
+      "reserve": 40,
+      "capacity": 60,
+      "readiness": 3.9,
+      "routes": [
+        "route_main"
+      ]
+    }
+  },
+  "formations": {
+    "ha_u00": {
+      "owner": "house_a",
+      "node": "f08",
+      "control": 2,
+      "troops": {
+        "рыцари_печати": 30
+      },
+      "branch_limits": {
+        "конница": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "ha_u01": {
+      "owner": "house_a",
+      "node": "f09",
+      "control": 2,
+      "troops": {
+        "копейщики": 45,
+        "арбалетчики": 15
+      },
+      "branch_limits": {
+        "пехота": 45,
+        "стрелки": 15
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "ha_u02": {
+      "owner": "house_a",
+      "node": "f10",
+      "control": 2,
+      "troops": {
+        "копейщики": 45,
+        "арбалетчики": 15
+      },
+      "branch_limits": {
+        "пехота": 45,
+        "стрелки": 15
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "ha_u03": {
+      "owner": "house_a",
+      "node": "f07",
+      "control": 2,
+      "troops": {
+        "рыцари_печати": 30
+      },
+      "branch_limits": {
+        "конница": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "ha_u04": {
+      "owner": "house_a",
+      "node": "f06",
+      "control": 2,
+      "troops": {
+        "копейщики": 45,
+        "арбалетчики": 15
+      },
+      "branch_limits": {
+        "пехота": 45,
+        "стрелки": 15
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "ha_u05": {
+      "owner": "house_a",
+      "node": "f05",
+      "control": 2,
+      "troops": {
+        "копейщики": 45,
+        "арбалетчики": 15
+      },
+      "branch_limits": {
+        "пехота": 45,
+        "стрелки": 15
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "ha_u06": {
+      "owner": "house_a",
+      "node": "f04",
+      "control": 2,
+      "troops": {
+        "рыцари_печати": 30
+      },
+      "branch_limits": {
+        "конница": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "ha_u07": {
+      "owner": "house_a",
+      "node": "f03",
+      "control": 2,
+      "troops": {
+        "копейщики": 45,
+        "арбалетчики": 15
+      },
+      "branch_limits": {
+        "пехота": 45,
+        "стрелки": 15
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "ha_u08": {
+      "owner": "house_a",
+      "node": "f02",
+      "control": 2,
+      "troops": {
+        "копейщики": 45,
+        "арбалетчики": 15
+      },
+      "branch_limits": {
+        "пехота": 45,
+        "стрелки": 15
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "ha_u09": {
+      "owner": "house_a",
+      "node": "f01",
+      "control": 2,
+      "troops": {
+        "рыцари_печати": 30
+      },
+      "branch_limits": {
+        "конница": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "ha_u10": {
+      "owner": "house_a",
+      "node": "f11",
+      "control": 2,
+      "troops": {
+        "копейщики": 45,
+        "арбалетчики": 15
+      },
+      "branch_limits": {
+        "пехота": 45,
+        "стрелки": 15
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "hb_u00": {
+      "owner": "house_b",
+      "node": "f15",
+      "control": 2,
+      "troops": {
+        "рыцари_печати": 28
+      },
+      "branch_limits": {
+        "конница": 28
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "hb_u01": {
+      "owner": "house_b",
+      "node": "f16",
+      "control": 2,
+      "troops": {
+        "копейщики": 40,
+        "арбалетчики": 15
+      },
+      "branch_limits": {
+        "пехота": 40,
+        "стрелки": 15
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "hb_u02": {
+      "owner": "house_b",
+      "node": "f17",
+      "control": 2,
+      "troops": {
+        "копейщики": 40,
+        "арбалетчики": 15
+      },
+      "branch_limits": {
+        "пехота": 40,
+        "стрелки": 15
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "hb_u03": {
+      "owner": "house_b",
+      "node": "f18",
+      "control": 2,
+      "troops": {
+        "рыцари_печати": 28
+      },
+      "branch_limits": {
+        "конница": 28
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "hb_u04": {
+      "owner": "house_b",
+      "node": "f19",
+      "control": 2,
+      "troops": {
+        "копейщики": 40,
+        "арбалетчики": 15
+      },
+      "branch_limits": {
+        "пехота": 40,
+        "стрелки": 15
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "hb_u05": {
+      "owner": "house_b",
+      "node": "f20",
+      "control": 2,
+      "troops": {
+        "копейщики": 40,
+        "арбалетчики": 15
+      },
+      "branch_limits": {
+        "пехота": 40,
+        "стрелки": 15
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "hb_u06": {
+      "owner": "house_b",
+      "node": "f21",
+      "control": 2,
+      "troops": {
+        "рыцари_печати": 28
+      },
+      "branch_limits": {
+        "конница": 28
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "hb_u07": {
+      "owner": "house_b",
+      "node": "f22",
+      "control": 2,
+      "troops": {
+        "копейщики": 40,
+        "арбалетчики": 15
+      },
+      "branch_limits": {
+        "пехота": 40,
+        "стрелки": 15
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "hb_u08": {
+      "owner": "house_b",
+      "node": "f23",
+      "control": 2,
+      "troops": {
+        "копейщики": 40,
+        "арбалетчики": 15
+      },
+      "branch_limits": {
+        "пехота": 40,
+        "стрелки": 15
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "hb_u09": {
+      "owner": "house_b",
+      "node": "f24",
+      "control": 2,
+      "troops": {
+        "рыцари_печати": 28
+      },
+      "branch_limits": {
+        "конница": 28
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "hb_u10": {
+      "owner": "house_b",
+      "node": "f25",
+      "control": 2,
+      "troops": {
+        "копейщики": 40,
+        "арбалетчики": 15
+      },
+      "branch_limits": {
+        "пехота": 40,
+        "стрелки": 15
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "va_u00": {
+      "owner": "vassal",
+      "node": "f12",
+      "control": 2,
+      "troops": {
+        "копейщики": 30
+      },
+      "branch_limits": {
+        "пехота": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "va_u01": {
+      "owner": "vassal",
+      "node": "f13",
+      "control": 2,
+      "troops": {
+        "копейщики": 30
+      },
+      "branch_limits": {
+        "пехота": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "hr_u00": {
+      "owner": "horde",
+      "node": "f31",
+      "control": 2,
+      "troops": {
+        "жнецы_пепла": 45
+      },
+      "branch_limits": {
+        "пехота": 45
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "hr_u01": {
+      "owner": "horde",
+      "node": "f32",
+      "control": 2,
+      "troops": {
+        "коготь_клана": 40
+      },
+      "branch_limits": {
+        "звери": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "hr_u02": {
+      "owner": "horde",
+      "node": "f34",
+      "control": 2,
+      "troops": {
+        "коготь_клана": 40
+      },
+      "branch_limits": {
+        "звери": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "hr_u03": {
+      "owner": "horde",
+      "node": "f35",
+      "control": 2,
+      "troops": {
+        "жнецы_пепла": 45
+      },
+      "branch_limits": {
+        "пехота": 45
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "hr_u04": {
+      "owner": "horde",
+      "node": "f36",
+      "control": 2,
+      "troops": {
+        "коготь_клана": 40
+      },
+      "branch_limits": {
+        "звери": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "hr_u05": {
+      "owner": "horde",
+      "node": "f37",
+      "control": 2,
+      "troops": {
+        "коготь_клана": 40
+      },
+      "branch_limits": {
+        "звери": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "hr_u06": {
+      "owner": "horde",
+      "node": "f38",
+      "control": 2,
+      "troops": {
+        "жнецы_пепла": 45
+      },
+      "branch_limits": {
+        "пехота": 45
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "hr_u07": {
+      "owner": "horde",
+      "node": "f39",
+      "control": 2,
+      "troops": {
+        "коготь_клана": 40
+      },
+      "branch_limits": {
+        "звери": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "dragon_beast": {
+      "owner": "horde",
+      "node": "f33",
+      "control": 2,
+      "troops": {
+        "коготь_клана": 50
+      },
+      "branch_limits": {
+        "звери": 50
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "house_golem": {
+      "owner": "house_a",
+      "node": "f02",
+      "control": 2,
+      "troops": {
+        "часовой_голем": 30
+      },
+      "branch_limits": {
+        "конструкт": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    }
+  },
+  "settlements": {
+    "f02": {
+      "store": "амбар_f02",
+      "population": 20,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 85,
+        "crisis_at": 30,
+        "siege_loss": 8,
+        "isolation_loss": 3,
+        "civilian_shortage_loss": 12,
+        "garrison_shortage_loss": 8,
+        "recovery": 12
+      },
+      "aftermath": {
+        "wounded_divisor": 2,
+        "heal_per_turn": 2,
+        "refuge_nodes": [],
+        "refuge_per_turn": 0,
+        "ruin_per_battle": 1,
+        "rebuild_cost": 1,
+        "rebuild_amount": 1
+      }
+    },
+    "f06": {
+      "store": "амбар_f06",
+      "population": 20,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 85,
+        "crisis_at": 30,
+        "siege_loss": 8,
+        "isolation_loss": 3,
+        "civilian_shortage_loss": 12,
+        "garrison_shortage_loss": 8,
+        "recovery": 12
+      },
+      "aftermath": {
+        "wounded_divisor": 2,
+        "heal_per_turn": 2,
+        "refuge_nodes": [],
+        "refuge_per_turn": 0,
+        "ruin_per_battle": 1,
+        "rebuild_cost": 1,
+        "rebuild_amount": 1
+      }
+    },
+    "f12": {
+      "store": "амбар_f12",
+      "population": 20,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 85,
+        "crisis_at": 30,
+        "siege_loss": 8,
+        "isolation_loss": 3,
+        "civilian_shortage_loss": 12,
+        "garrison_shortage_loss": 8,
+        "recovery": 12
+      },
+      "aftermath": {
+        "wounded_divisor": 2,
+        "heal_per_turn": 2,
+        "refuge_nodes": [],
+        "refuge_per_turn": 0,
+        "ruin_per_battle": 1,
+        "rebuild_cost": 1,
+        "rebuild_amount": 1
+      }
+    },
+    "f16": {
+      "store": "амбар_f16",
+      "population": 20,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 85,
+        "crisis_at": 30,
+        "siege_loss": 8,
+        "isolation_loss": 3,
+        "civilian_shortage_loss": 12,
+        "garrison_shortage_loss": 8,
+        "recovery": 12
+      },
+      "aftermath": {
+        "wounded_divisor": 2,
+        "heal_per_turn": 2,
+        "refuge_nodes": [],
+        "refuge_per_turn": 0,
+        "ruin_per_battle": 1,
+        "rebuild_cost": 1,
+        "rebuild_amount": 1
+      }
+    },
+    "f21": {
+      "store": "амбар_f21",
+      "population": 20,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 85,
+        "crisis_at": 30,
+        "siege_loss": 8,
+        "isolation_loss": 3,
+        "civilian_shortage_loss": 12,
+        "garrison_shortage_loss": 8,
+        "recovery": 12
+      },
+      "aftermath": {
+        "wounded_divisor": 2,
+        "heal_per_turn": 2,
+        "refuge_nodes": [],
+        "refuge_per_turn": 0,
+        "ruin_per_battle": 1,
+        "rebuild_cost": 1,
+        "rebuild_amount": 1
+      }
+    },
+    "f32": {
+      "store": "амбар_f32",
+      "population": 20,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 85,
+        "crisis_at": 30,
+        "siege_loss": 8,
+        "isolation_loss": 3,
+        "civilian_shortage_loss": 12,
+        "garrison_shortage_loss": 8,
+        "recovery": 12
+      },
+      "aftermath": {
+        "wounded_divisor": 2,
+        "heal_per_turn": 2,
+        "refuge_nodes": [],
+        "refuge_per_turn": 0,
+        "ruin_per_battle": 1,
+        "rebuild_cost": 1,
+        "rebuild_amount": 1
+      }
+    },
+    "f37": {
+      "store": "амбар_f37",
+      "population": 20,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 85,
+        "crisis_at": 30,
+        "siege_loss": 8,
+        "isolation_loss": 3,
+        "civilian_shortage_loss": 12,
+        "garrison_shortage_loss": 8,
+        "recovery": 12
+      },
+      "aftermath": {
+        "wounded_divisor": 2,
+        "heal_per_turn": 2,
+        "refuge_nodes": [],
+        "refuge_per_turn": 0,
+        "ruin_per_battle": 1,
+        "rebuild_cost": 1,
+        "rebuild_amount": 1
+      }
+    }
+  },
+  "movement_domains": {
+    "profiles": {
+      "профиль_наземный_полёт": {
+        "locomotion": "ground",
+        "assault": true,
+        "garrison": false,
+        "march": true
+      },
+      "профиль_пехоты": {
+        "locomotion": "ground",
+        "assault": true,
+        "garrison": true,
+        "march": true
+      }
+    },
+    "units": {
+      "dragon_beast": "профиль_наземный_полёт"
+    }
+  },
+  "effects": {
+    "пламя_небес": {
+      "target": "unit",
+      "cost": {
+        "мана": 4
+      },
+      "cooldown": 0,
+      "primitives": [
+        {
+          "op": "unit_readiness",
+          "delta": -2
+        }
+      ]
+    },
+    "стяг_бастиона": {
+      "target": "unit",
+      "cost": {
+        "мана": 2
+      },
+      "cooldown": 0,
+      "primitives": [
+        {
+          "op": "unit_readiness",
+          "delta": 1.2
+        }
+      ]
+    },
+    "испить_магическое_поле": {
+      "cost": {},
+      "cooldown": 0,
+      "primitives": [
+        {
+          "op": "actor_resource",
+          "resource": "мана",
+          "delta": -3,
+          "who": "caster"
+        }
+      ]
+    }
+  },
+  "warfare": {
+    "combat": {
+      "enabled": false
+    },
+    "unit_traits": {
+      "units": {
+        "dragon_beast": {
+          "food": false,
+          "disease": false,
+          "morale": false,
+          "desertion": false
+        },
+        "house_golem": {
+          "food": false,
+          "disease": false,
+          "desertion": false,
+          "morale": false
+        }
+      }
+    }
+  },
+  "crises": {
+    "пробуждение_аватара": {
+      "subject": "horde",
+      "node": "f34",
+      "source": "reference",
+      "mode": "prepared",
+      "earliest": 1,
+      "interval": 2,
+      "effects": {},
+      "witnesses": {
+        "horde": 1
+      },
+      "domain": {
+        "kind": "древний_крылатый_аватар",
+        "avatar": "avatar_host",
+        "origin": "d0",
+        "flight": false,
+        "behavior": {
+          "spread": false,
+          "contained_start": false,
+          "track_location": true,
+          "affected_mode": "position",
+          "report_kind": "avatar_domain_report",
+          "drain_sources": true
+        },
+        "sites": {
+          "d0": {
+            "node": "f34",
+            "label": "Логово крыла",
+            "witness": "horde",
+            "loss": "мана"
+          },
+          "d1": {
+            "node": "f35",
+            "label": "Пик существа",
+            "witness": "horde",
+            "loss": "мана",
+            "source": "источник_силы_аватара"
+          },
+          "d2": {
+            "node": "f36",
+            "label": "Пепельный перевал",
+            "witness": "horde",
+            "loss": "мана"
+          }
+        }
+      }
+    }
+  },
+  "resource_sources": {
+    "источник_силы_аватара": {
+      "node": "f35",
+      "owner": "horde",
+      "capacity": 40,
+      "available": 30,
+      "recovery": 1,
+      "resource": "мана"
+    }
+  },
+  "crisis_orders": [
+    {
+      "turn": 1,
+      "crisis": "пробуждение_аватара",
+      "decision": "activate"
+    }
+  ],
+  "society": {
+    "groups": [
+      "орден_рассвета",
+      "старый_круг",
+      "вольные_мастера"
+    ],
+    "relations": {
+      "орден_рассвета": {
+        "house_a": 40,
+        "*": 0
+      },
+      "старый_круг": {
+        "house_b": 30,
+        "*": 5
+      },
+      "вольные_мастера": {
+        "*": 10
+      }
+    },
+    "nodes": {
+      "f03": {
+        "shares": {
+          "орден_рассвета": 0.4,
+          "старый_круг": 0.35,
+          "вольные_мастера": 0.25
+        }
+      },
+      "f05": {
+        "shares": {
+          "орден_рассвета": 0.4,
+          "старый_круг": 0.35,
+          "вольные_мастера": 0.25
+        }
+      },
+      "f12": {
+        "shares": {
+          "орден_рассвета": 0.4,
+          "старый_круг": 0.35,
+          "вольные_мастера": 0.25
+        }
+      },
+      "f15": {
+        "shares": {
+          "орден_рассвета": 0.4,
+          "старый_круг": 0.35,
+          "вольные_мастера": 0.25
+        }
+      },
+      "f20": {
+        "shares": {
+          "орден_рассвета": 0.4,
+          "старый_круг": 0.35,
+          "вольные_мастера": 0.25
+        }
+      },
+      "f24": {
+        "shares": {
+          "орден_рассвета": 0.4,
+          "старый_круг": 0.35,
+          "вольные_мастера": 0.25
+        }
+      }
+    },
+    "channels": {
+      "проповедь_ордена": {
+        "mechanic": "attitude",
+        "target_group": "орден_рассвета",
+        "rate": 2.0,
+        "range": 1,
+        "holder": "house_a",
+        "cost": {
+          "серебро": 1
+        },
+        "payer": "house_a"
+      },
+      "слияние_кругов": {
+        "mechanic": "diffusion",
+        "source_group": "старый_круг",
+        "rate": 0.02,
+        "range": 1,
+        "nodes": [
+          "f03",
+          "f05",
+          "f12",
+          "f15"
+        ]
+      }
+    }
+  },
+  "irregular": {
+    "units": {
+      "hb_u10": {
+        "hidden": true,
+        "concealment": 90,
+        "support": 50,
+        "hide_after": 4
+      }
+    }
+  },
+  "war_support": {
+    "initial": 80,
+    "wars": {
+      "w_houses": {
+        "house_a": {},
+        "house_b": {}
+      },
+      "w_threat_a": {
+        "horde": {},
+        "house_a": {}
+      },
+      "w_threat_b": {
+        "horde": {},
+        "house_b": {}
+      }
+    },
+    "peace_support": 15,
+    "recruit_min": 10,
+    "offense_min": 5,
+    "desertion_support": 3
+  },
+  "war_cost": {
+    "mode": "incremental",
+    "peace_threshold": 45,
+    "loss_weight": 1.0,
+    "turn_weight": 0.4
+  },
+  "reconnaissance": {
+    "mode": "estimate",
+    "delivery_delay": 1,
+    "fog_roads": true,
+    "reliability": {
+      "patrol": 58,
+      "post": 68,
+      "battle": 100
+    },
+    "watch_roles": [
+      "дозор",
+      "ударный",
+      "гарнизон",
+      "аватар",
+      "голем"
+    ]
+  },
+  "command": {
+    "budget": {
+      "limit": 8,
+      "costs": {
+        "military": 1,
+        "diplomacy": 1,
+        "economy": 1
+      }
+    },
+    "parallel": true
+  },
+  "wars": {
+    "w_houses": {
+      "parties": [
+        "house_a",
+        "house_b"
+      ],
+      "initial": "war",
+      "goals": {
+        "g1": {
+          "side": "house_a",
+          "node": "f18",
+          "state": "control",
+          "hold": 4
+        },
+        "g2": {
+          "side": "house_b",
+          "node": "f09",
+          "state": "control",
+          "hold": 4
+        }
+      }
+    },
+    "w_threat_a": {
+      "parties": [
+        "horde",
+        "house_a"
+      ],
+      "initial": "war"
+    },
+    "w_threat_b": {
+      "parties": [
+        "horde",
+        "house_b"
+      ],
+      "initial": "war"
+    }
+  },
+  "allegiance_contracts": {
+    "храмовая_присяга": {
+      "proposer": "house_a",
+      "patron": "house_a",
+      "vassal": "vassal",
+      "unit": "va_u00",
+      "duration": 220,
+      "price": {},
+      "cross_region": true,
+      "tribute": {
+        "серебро": 2,
+        "мана": 1
+      },
+      "exit_penalty": 15
+    }
+  },
+  "unions": {
+    "organizations": {
+      "pact": {
+        "members": [
+          "house_a",
+          "house_b",
+          "vassal"
+        ],
+        "treasury_actor": "house_a",
+        "description": "Пакт владетельных домов",
+        "charter": {
+          "join": "open",
+          "leave": "free",
+          "voting": {
+            "by": "seats",
+            "quorum": 1,
+            "threshold": 1
+          },
+          "rules": [
+            "mediation",
+            "guarantee",
+            "peacekeeping"
+          ],
+          "mediation": {
+            "enabled": true
+          }
+        }
+      }
+    }
+  },
+  "diplomatic_templates": {
+    "мир_условный": {
+      "purpose": "peace",
+      "min_parties": 2,
+      "duration_default": 60,
+      "lift_sanctions": true,
+      "fields": {
+        "duration": {
+          "type": "int",
+          "min": 10,
+          "max": 200
+        },
+        "term_kind": {
+          "type": "choice",
+          "options": [
+            "white_peace",
+            "reparations",
+            "full_capitulation"
+          ]
+        },
+        "payment_amount": {
+          "type": "int",
+          "min": 0,
+          "max": 200
+        }
+      },
+      "defaults": {
+        "duration": 60,
+        "term_kind": "white_peace",
+        "payment_amount": 0
+      }
+    },
+    "перемирие_срок": {
+      "purpose": "truce",
+      "min_parties": 2,
+      "duration_default": 45,
+      "lift_sanctions": false,
+      "fields": {
+        "duration": {
+          "type": "int",
+          "min": 5,
+          "max": 100
+        }
+      },
+      "defaults": {
+        "duration": 45
+      }
+    },
+    "торговый_пакт": {
+      "purpose": "trade",
+      "min_parties": 2,
+      "duration_default": 60,
+      "lift_sanctions": true,
+      "fields": {
+        "duration": {
+          "type": "int",
+          "min": 10,
+          "max": 150
+        }
+      },
+      "defaults": {
+        "duration": 60
+      }
+    },
+    "мир_капитуляция": {
+      "purpose": "peace",
+      "min_parties": 2,
+      "duration_default": 80,
+      "lift_sanctions": true,
+      "fields": {
+        "duration": {
+          "type": "int",
+          "min": 10,
+          "max": 200
+        },
+        "term_kind": {
+          "type": "choice",
+          "options": [
+            "full_capitulation",
+            "reparations"
+          ]
+        },
+        "owner_nodes": {
+          "type": "subset",
+          "options": [
+            "f01",
+            "f02",
+            "f03",
+            "f04",
+            "f05",
+            "f06",
+            "f07",
+            "f08",
+            "f09",
+            "f10",
+            "f11",
+            "f12",
+            "f13",
+            "f14",
+            "f15",
+            "f16",
+            "f17",
+            "f18",
+            "f19",
+            "f20",
+            "f21",
+            "f22",
+            "f23",
+            "f24",
+            "f25",
+            "f26",
+            "f27",
+            "f28",
+            "f29",
+            "f30",
+            "f31",
+            "f32",
+            "f33",
+            "f34",
+            "f35",
+            "f36",
+            "f37",
+            "f38",
+            "f39",
+            "f40"
+          ],
+          "min_items": 0,
+          "max_items": 6
+        },
+        "owner_to": {
+          "type": "party"
+        },
+        "capitulation_by": {
+          "type": "party"
+        },
+        "payment_amount": {
+          "type": "int",
+          "min": 0,
+          "max": 300
+        }
+      },
+      "defaults": {
+        "duration": 80,
+        "term_kind": "full_capitulation",
+        "owner_nodes": [],
+        "owner_to": "house_a",
+        "capitulation_by": "house_b",
+        "payment_amount": 20
+      }
+    }
+  },
+  "diplomacy": {
+    "limits": {
+      "max_open_per_actor": 6,
+      "context_limit": 8,
+      "context_bytes": 1600
+    },
+    "relations": {
+      "initial_trust": 50,
+      "reliability_init": 65,
+      "prestige_init": 50
+    },
+    "action_map": {
+      "dp_propose_house_a": {
+        "op": "propose",
+        "template": "мир_условный",
+        "parties": [
+          "$self",
+          "$opponent"
+        ],
+        "params": {},
+        "amount_field": "payment_amount"
+      },
+      "dp_counter_house_a": {
+        "op": "counter",
+        "template": "мир_условный",
+        "from_proposer": "$opponent",
+        "params": {},
+        "amount_field": "payment_amount"
+      },
+      "dp_sign_house_a": {
+        "op": "sign",
+        "template": "мир_условный",
+        "actor": "$self",
+        "from_proposer": "$opponent"
+      },
+      "dp_reject_house_a": {
+        "op": "reject",
+        "template": "мир_условный",
+        "actor": "$self",
+        "from_proposer": "$opponent"
+      },
+      "dp_propose_house_b": {
+        "op": "propose",
+        "template": "мир_условный",
+        "parties": [
+          "$self",
+          "$opponent"
+        ],
+        "params": {},
+        "amount_field": "payment_amount"
+      },
+      "dp_counter_house_b": {
+        "op": "counter",
+        "template": "мир_условный",
+        "from_proposer": "$opponent",
+        "params": {},
+        "amount_field": "payment_amount"
+      },
+      "dp_sign_house_b": {
+        "op": "sign",
+        "template": "мир_условный",
+        "actor": "$self",
+        "from_proposer": "$opponent"
+      },
+      "dp_reject_house_b": {
+        "op": "reject",
+        "template": "мир_условный",
+        "actor": "$self",
+        "from_proposer": "$opponent"
+      },
+      "dp_propose_vassal": {
+        "op": "propose",
+        "template": "мир_условный",
+        "parties": [
+          "$self",
+          "$opponent"
+        ],
+        "params": {},
+        "amount_field": "payment_amount"
+      },
+      "dp_counter_vassal": {
+        "op": "counter",
+        "template": "мир_условный",
+        "from_proposer": "$opponent",
+        "params": {},
+        "amount_field": "payment_amount"
+      },
+      "dp_sign_vassal": {
+        "op": "sign",
+        "template": "мир_условный",
+        "actor": "$self",
+        "from_proposer": "$opponent"
+      },
+      "dp_reject_vassal": {
+        "op": "reject",
+        "template": "мир_условный",
+        "actor": "$self",
+        "from_proposer": "$opponent"
+      },
+      "dp_propose_horde": {
+        "op": "propose",
+        "template": "мир_условный",
+        "parties": [
+          "$self",
+          "$opponent"
+        ],
+        "params": {},
+        "amount_field": "payment_amount"
+      },
+      "dp_counter_horde": {
+        "op": "counter",
+        "template": "мир_условный",
+        "from_proposer": "$opponent",
+        "params": {},
+        "amount_field": "payment_amount"
+      },
+      "dp_sign_horde": {
+        "op": "sign",
+        "template": "мир_условный",
+        "actor": "$self",
+        "from_proposer": "$opponent"
+      },
+      "dp_reject_horde": {
+        "op": "reject",
+        "template": "мир_условный",
+        "actor": "$self",
+        "from_proposer": "$opponent"
+      }
+    }
+  },
+  "archive": {
+    "keep_turns": 16,
+    "milestone_every": 25
+  },
+  "campaign": {
+    "assault_ratio": 1.5,
+    "bypass_ratio": 0.6,
+    "context_units": 12,
+    "context_intel": 10,
+    "context_edges": 34
+  }
+}

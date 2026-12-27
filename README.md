@@ -2566,6 +2566,7 @@ rm -f /tmp/warf_full.json /tmp/warf_part.json /tmp/warf_res.json /tmp/warf_rep.j
 | `escort_convoys` | `True` | Назначать свободные незанятые боем отряды на сопровождение ещё не охраняемых обозов (`escort`). |
 | `split_min_head`, `merge_max_head` | `40`, `14` | Пределы численности для `split` (только отряды вне контакта с врагом и с запасом не меньше `3 * upkeep`, с паузой 6 ходов после последнего деления по предыдущему плану) и `merge`. |
 | `fortify` | `True` | Использовать доступные `build_fort`/`repair_fort` в текущем подконтрольном узле укреплений и `restore_settlement` в доступном поселении. |
+| `covert_ops` | `False` | При `true` добавлять в кандидаты плана доступные действия `kind: "covert"` (тайные операции 14.5). Действия `offer_service`/`accept_service` (договоры 6.5) добавляются в кандидаты независимо от этого флага. |
 | `max_steps` | `6` | Максимальное число этапов одного плана (`1..MAX_STAGES`). |
 | `negotiation` | необязательно | Правила переговоров (ниже). |
 
@@ -2755,6 +2756,142 @@ cmp /tmp/s18_full.canon /tmp/s18_res.canon
 cmp /tmp/s18_full.canon /tmp/s18_rep.canon
 python -B -m unittest tests.test_scale_history tests.test_campaign_ops
 rm -f /tmp/s18_full.json /tmp/s18_part.json /tmp/s18_res.json /tmp/s18_rep.json /tmp/s18_full.canon /tmp/s18_res.canon /tmp/s18_rep.canon /tmp/s18_inspect.json
+```
+
+## Три эталонных мира на одном движке (этап 19)
+
+Три эталонных сценария — `scenarios/rome_han.json` (исторический контрфакт Рим–Хань без магии), `scenarios/fantasy_houses.json` (средневековое фэнтези) и `scenarios/scifi_sectors.json` (научная фантастика) — собраны исключительно как JSON-данные поверх общих правил. В `world_simulation/` не добавлено ни одной ветки под названия миров, ресурсов, магии, институтов, существ или технологий: статический тест `tests/test_universal_core.py` проверяет AST строковых литералов кода правил. Каждый мир имеет `version: 2`, фиксированный `seed` (`11`, `23`, `31`), ровно **40 узлов**, **34 стартовых формирования**, профили войск и шкалу `troop_scale`, `rations_per_supply`, разведку `mode: "estimate"` с `fog_roads: true`, бюджет командования (`command.budget.limit: 8`, `parallel: true`), `war_cost.mode: "incremental"`, `war_support` и окно архива `archive` (`keep_turns: 16`, `milestone_every: 25`). Для проверки ветвей используются расписания уже существующих механизмов (`unions.commands`, `diplomacy.commands`, `effect_events`, `war_events`, `unit_orders`) — ветки не требуют правки кода движка.
+
+Два небольших универсальных дополнения кода, потребовавшихся при сборке миров (оба относятся к контроллеру и сжатию контекста, а не к правилам миров, и не меняют 38 прежних сценариев без соответствующих полей/действий):
+
+- В блоке `campaign` добавлен булев параметр `covert_ops` (умолчание `False`, проверяется в `validate_campaign_rules`). При `True` `CampaignAgent` включает в кандидаты доступные действия `kind == "covert"` из `view['actions']` (если операция `action` разрешена и `action_limits_now[aid] is None`). Независимо от флага контроллер теперь предлагает доступные контрактные действия `offer_service` и `accept_service` (6.5) — без них автоматический контроллер заключал договоры только при явном расписании `action`.
+- Последние ступени `_trim_history` в `world_simulation/strategy/context.py` (после обнуления `campaign.intel`): удаление информационных секций (`road_knowledge`, `institutions`, `demography`, `service_terms`, `society` и др.), сокращение `units` до 8 и затем до 5 строк, сокращение `map_edges` до 16 и удаление `links`. Все промежуточные флаги `_trim_*` удаляются перед сериализацией, ключи строк отрядов, необходимые `parse_plan`, сохраняются. Лимит `MAX_CONTEXT_BYTES = 7800` удерживается на всех мирах и ветвях.
+
+### 19.1. Исторический контрфакт Рим–Хань (`rome_han.json`)
+
+Все названия и значения задаёт только JSON сценария:
+
+- **Карта слоёв и ресурсы.** `space_layers` объявляет уровни `['экспансия_слой', 'провинция_слой']` и 7 родительских областей: `Средиземноморье`, `Балканы и Левант`, `Месопотамия`, `Иранское нагорье`, `Центральная Азия`, `Китай`, `Степь` (листовые узлы `p01`–`p33` плюс 7 родительских). Владение: `alpha` (`p01`–`p10`), `beta` (`p11`–`p28`), независимая степь `steppe` (`p29`–`p33`). Пять сценарных ресурсов в складах (`зерно`, `железо`, `соль`, `шёлк`, `лошади`), пулы акторов в `зерно`/`серебро`/`шёлк`, `rations_per_supply` на четыре профиля снабжения и 6 профилей войск в `troop_types` (`легионеры`, `вспомогательные`, `хань_пехота`, `хань_кавалерия`, `кочевая_конница`, `клиентская_дружина`). Проверка ресурсов — штатной загрузкой `Resources`/`Council` и балансами `balance_ok()`/`council.balance_ok()`.
+- **Дань, договоры, пошлина, органы, эпидемии и форты.** `allegiance_contracts` содержит два трансрегиональных договора (`cross_region: true`, `duration: 220`): `клиентский_договор` (`alpha` → `client`, дань `{'серебро': 2}`) и `степная_дань_договор` (`alpha` → `steppe`, дань `{'шёлк': 1, 'серебро': 1}`). Валидация — `Feudal` (6.5), применение — `advance` в стадии обязательств хода, события `political_tribute`, поля договора видны в `inspect` → `service_terms` (включая `cross_region` и `answer: "accepted"`). Действия `offer_client_pact`/`accept_client_pact` и `offer_steppe_pact`/`accept_steppe_pact` объявлены в `actors`. `diplomacy.sanctions.initial` задаёт экспортную пошлину `silk_road_tariff` (`шёлк`, ставка `0.3`, события `dip_sanction_*`, снятие через `lift_sanctions` в шаблоне мира). Органы 10.1 в `institutions.polities`: `alpha` — правитель `Ферзь_западной_империи`, органы `сенат` и `народный_совет` (форма `сенатская_республика`); `beta` — правитель `Сын_неба_двора`, органы `верхний_двор` и `палата_советников` (форма `империя_двора`); проверка схемы и смены в `institutions.advance`, журнал `institutions_*`/`political_*`. `demography` с `epidemics` (`initial: ['p25']`) применяется в `demography.advance` и пишет эпидемические события в журнал; `fortifications` на `p10`, `p11`, `p14` проверяются при загрузке укреплений. `unions` объявляет форум `silk_forum` из трёх сторон для посредничества 12.5, `diplomatic_templates` — шаблоны `мир_условный` (`lift_sanctions: true`), `перемирие_срок`, `торговый_пакт` (`lift_sanctions: true`) и `мир_капитуляция` (12.2).
+- **Туман и видимость.** На старте `alpha` не получает данных по китайским узлам `p19`–`p28` за пустыней: проверяется отсутствием этих узлов в `recon.visible('alpha')` на ходу 1. Донесения `sim.recon.known` содержат интервалы оценки `low <= headcount <= high` с `reliability` и отложенной доставкой (`delivery_delay: 1`, поле `due`). Скрытый `irregular` отряд `s_horse04` (`concealment: 90`) невидим `alpha` в `visible_to`, `inspect --actor`, контексте контроллера и `actor_summary`. Дальнее закрытие ребра в глубине Китая (проверено сценарным эффектом на примитиве `close_edge` на ребре между `p26` и `p27`) попадает в `sim.closed`, но не входит в `known_closed_edges('alpha')`, `closed_edges` контекста и `inspect --actor alpha`. `inspect` → `war_support` всегда равен `war_support.visible(actor)` и не раскрывает поддержку войн, где актор не участвует (`steppe` получает `{}`).
+- **Три ветви на `seed = 11` (44 хода, проверено под `CampaignAgent` и под `MockAgent`):**
+
+| Ветвь | Расписание (JSON) | Исход в обоих контроллерах |
+| --- | --- | --- |
+| `trade_peace` (дипломатия и торговый компромисс) | Медиация `silk_forum` на ходах 3–4 (шаблон `мир_условный`) и `торговый_пакт` на ходу 6 | `w_rome_han = peace`, история статусов `['peace']`, 1 активный торговый договор (`trade_talks = 1`), пошлина `silk_road_tariff` → `lifted`, 1 событие `union_mediation`, **0 изменений `map.places.owner`** (война не перекраивает суверенитет и ограничивается пограничными контактами) |
+| `long_clash` (длительное столкновение) | Усиленные легионы `a_leg02`/`a_leg03` атакуют `p11` на ходу 2 | `w_rome_han = war` весь прогон, история `war_status` пуста, `p11` переходит под военный контроль `alpha` (`node_holder('p11') == 'alpha'`), война **не завершается** от захвата одной провинции, пошлина остаётся `active` |
+| `border_truce` (перемирие и новое обострение) | `перемирие_срок` на 20 ходов (ход 4) и `war_events` возврата к `war` на ход 28 | История статусов начинается с `truce` и возвращается к `war`, финальный статус `war` |
+
+Во всех трёх ветвях: `balance_ok()` и `council.balance_ok()` истинны на каждом из 44 ходов, остатки зерна на складах и ресурсов в пулах неотрицательны, дань идёт (126 событий `political_tribute` за 44 хода), максимальный контекст `<= 7750` байт. Побайтовые `run`/`resume` (с хода 22) и `ReplayAgent` совпадают в обоих контроллерах.
+
+### 19.2. Средневековое фэнтези (`fantasy_houses.json`)
+
+- **Дома, ресурсы и обязательства.** 40 узлов `f01`–`f40` и 34 формирования четырёх сторон (`house_a`, `house_b`, вассал `vassal`, угроза `horde`) и технического хоста аватара `avatar_host`. Мана — обычный ресурс пула (`'мана': 80` у основных сторон, `'мана': 50` у хоста) и одновременно ресурс склада; наряду с ней `'кристаллы'`, `'серебро'`, `'зерно'` в `stores.resource`. Феодально-храмовое обязательство задано контрактом 6.5 `храмовая_присяга` (`house_a` → `vassal`, дань `{'серебро': 2, 'мана': 1}`) и действиями `offer_vassal_oath`/`accept_vassal_oath` — дань проходит в обоих контроллерах (`political_tribute`).
+- **Заклинания, существа, аватар, флаги и группы.** Заклинания объявлены в `effects`: `пламя_небес` (урон готовности целевого отряда через примитив `unit_readiness`), `стяг_бастиона` (защитный эффект) и `испить_магическое_поле` (прямой расход ресурса пула `мана` через примитив `actor_resource` с отказом при нехватке пула без ухода в минус). Особые существа `dragon_beast` и `house_golem` заданы отрядами в `formations`/`units` и `warfare.unit_traits.units` с флагами 17.6 `food/disease/morale/desertion = False` (`sim.warfare.unit_trait` возвращает `False` для всех четырёх; `unit_shortage` по ним отсутствует); `dragon_beast` дополнительно связан с `movement_domains` и профилем наземного полёта. Пробуждение аватара — домен 6.4 в `crises` (`пробуждение_аватара`, `kind: 'древний_крылатый_аватар'`, `avatar: 'avatar_host'`, сайты на смежных узлах `f34`–`f36`, `source: 'источник_силы_аватара'`): аватар ходит под правилом `rule` (`avatar_host` исключён из агентов стратегии в профиле `profiles/fantasy_houses.json`), исполняя действия домена и публикуя события `avatar_domain_report` и `crisis_effect`. Религиозные группы и проповедь заданы через `society` (11.2) — журнал содержит сотни событий `society_channel` и `society_state`. Скрытая сила `irregular.hb_u10` невидима `house_a` в `visible_to`, `inspect` и контексте. Поддержка войн видна только по своим войнам (`house_b` не видит ключей `w_threat_a`).
+- **Три ветви на `seed = 23` (44 хода, исходы совпадают в `CampaignAgent` и `MockAgent`):**
+
+| Ветвь | Расписание | Исход |
+| --- | --- | --- |
+| `early_coalition` (ранний мир и коалиция) | Медиация `pact` `мир_условный` (ходы 3–4) и две гарантии `guarantee` на `house_a` и `house_b` (ходы 8 и 10) | `w_houses = peace`, общая угроза продолжается (`w_threat_a = war`, `w_threat_b = war`), `union_mediation = 1`, `union_guarantee = 2`, гарантий в реестре 2, мана сторон не истощена (80 и 122 ед.) |
+| `mana_war` (затяжная магическая война) | `испить_магическое_поле` у обеих сторон на ходах 2–41 и `пламя_небес` на ходах 3, 7, 11, 15 | `w_houses = war` без мира, пулы `мана` обеих сторон падают с 80 до `4` и `1` (неотрицательны, баланс сходится), `effect_applied = 63`, последующие попытки при пустом пуле отклоняются без побочных списаний (`effect_blocked = 25`) |
+| `truce_mandate` (перемирие под мандатом) | Резолюция `peacekeeping` органа `pact` по войне `w_houses` (ходы 4–5) | `w_houses = truce` (`union_mandate = 1`, мандат в реестре), войны против общей угрозы остаются `war` |
+
+Три ветви попарно различны по статусам войн и истощению маны, `balance_ok()` верен на каждом ходу, контекст `<= 7334` байт, побайтовые `run`/`resume`/`ReplayAgent` совпадают.
+
+### 19.3. Научная фантастика (`scifi_sectors.json`)
+
+- **Слои и среды.** `space_layers` объявляет уровни `['сектор', 'система']` и 5 секторов-родителей, листовые узлы — 35 систем сетки `7×5` (`s01`–`s35`); стороны `fed` (федерация), `corp` (корпорация), `auton` (автономные системы) и нейтральные системы. Рёбра в среде заданы доменом `гиперканал` в `warfare.domains` (`edges`, `locomotion: 'ground'`, `intercept: true`, `intercept_chance: 0.85`, `blockade: true`, 24 доменных отряда) и `movement_domains` (профиль десантного модуля на четырёх отрядах). Перехваты в домене пишут `bf_intercept` (проверено в CampaignAgent-прогонах), блокадные рёбра возвращает `warfare.blockade_edges_against(node, 'corp')` (> 0 при блокаде во всех ветвях войны). Валидация доменов и баз — `warfare` при загрузке, применение — стадии `warfare` в ходе.
+- **Базы, дроны, производство и флаги.** Динамические базы 17.3 `warfare.bases['гиперканал']` на узлах `s02` и `s06` (`base_ctrl` с начальным `controller` и закреплённым `since`). Военный захват базы `s06` проверен отдельным вариантом (три усиленных отряда `fed` с десантниками штурмуют `s06` с хода 2 при выключенной доменной блокаде): и под `CampaignAgent`, и под `MockAgent` `base_ctrl['s06']['controller']` становится `'fed'`, `node_holder('s06') == 'fed'`, пишется `bf_bases`, снимок побайтово ресторится; передача узлов при капитуляции проверена в ветви `blockade_capitulation` (смена `map.places.owner`). Машинные дроны (профиль `проф_дрон`, 8 стартовых отрядов `aut_u00`–`aut_u07` плюс новые производственные) имеют `warfare.unit_traits.profiles` с `food/disease/aging/morale/heal/desertion = False` и `repair: true` (ремонт за пул `energy` — флаг `repair` и события `bf_repair`); `unit_shortage` у дронов равен нулю. Производство формирований `warfare.unit_projects` (рецепт дронов из сплава и энергии пула) и расписание дают события `unit_produced` и переживают `restore`. Корпоративная, федеративная и автономная власть заданы тремя разными формами `institutions.polity_cfg` (`федерация`/`корпорация`/`автономная_система`, органы `сенат_федерации`, `совет_директоров`, `консорциум_контуров`). Шаблоны 12.2 — `перемирие_срок`, `торговый_пакт`, `мир_капитуляция` (с полями `owner_nodes`/`owner_to`/`capitulation_by`/`lift_sanctions`).
+- **Сенсоры, саботаж и энергетические эффекты.** Канал 14.4 `reconnaissance.channels['сенсорная_сеть_буев']` (5 станций, радиус 1, задержка 1, надёжность 88) даёт разведдонесения с `kind == 'сенсорная_сеть_буев'` в `sim.recon.known`. Агент 14.5 `агент_тень` (владелец `fed`) и операция `op_sab_store` (`sabotage` склада `торговый_склад_0`, принадлежащего `corp`) через действие `act_sabotage_store` дают `covert_applied` (в Campaign при `campaign.covert_ops: true`, в Mock при подаче действия в фикстуре) и списание товара склада (`sabotage_store`); агент не виден жертве в `inspect --actor corp` (`covert`) и контексте `corp`. Эффекты 6.3 `щит_купола`, `луч_дальнего_радиуса`, `разрыв_магистрали` срабатывают из базового `effect_events` (`effect_applied = 4` за 44 хода). `war_dynamics` содержит политики капитуляции `corp` и ведёт своё состояние через снимок и `restore`.
+- **Три ветви на `seed = 31` (44 хода, `CampaignAgent` и `MockAgent`):**
+
+| Ветвь | Расписание | Исход |
+| --- | --- | --- |
+| `truce_trade` (перемирие и торговля) | `перемирие_срок` на ходу 5 (60 ходов) и `торговый_пакт` на ходу 8 | `w_main = truce`, история `['truce']`, `trade_talks = 1`, тариф `silk_alloy_tariff` → `lifted` |
+| `long_blockade` (длительная война и блокада) | Без дипломатического расписания, оборона блокадного отряда | `w_main = war` весь прогон, история пуста, блокадные рёбра > 0 во время войны, перехваты домена идут, дроны без голода, производство и эффекты работают |
+| `blockade_capitulation` (блокада и капитуляция) | До хода 22 идёт война с блокадой; на ходу 22 `мир_капитуляция` с передачей 3 узлов `corp` (`owner_nodes`/`owner_to: 'fed'`, `full_capitulation`) | До хода 22 война и блокада (`max blockade > 0`), затем мир `w_main = peace` не ранее хода 22, история `['peace']`, все 3 переданных узла имеют `owner == 'fed'`, санкции сняты |
+
+`balance_ok()` и `council.balance_ok()` истинны на каждом ходу во всех ветвях обоих контроллеров, у дронов нет событий недовыдачи, контекст `<= 7627` байт, побайтовые `run`/`resume`/`ReplayAgent` совпадают.
+
+### 19.4. Общие проверки трёх миров и прежних сценариев
+
+Модуль `tests/test_reference_worlds.py` проверяет все три эталона вместе:
+
+- **Прямой прогон, `resume`, `ReplayAgent` и различие ветвей.** Для всех `3 мира × 3 ветви × 2 контроллера` (`CampaignAgent` и `MockAgent`, 44 хода при одном `seed` мира) прямой прогон сравнивается побайтово (`save()`) с `resume` со снимка после 22 ходов и со свежим прогоном под `ReplayAgent(records)` (подменяются только `agents` уже настроенной стратегии, поэтому `avatar_host` остаётся на `rule`). Три ветви каждого мира дают три разных кортежа исходов в каждом контроллере. `balance_ok()` и `council.balance_ok()` проверяются **на каждом ходу**, контексты `<= 7800` байт, `invalid` и `error` записей в стратегии нет. CLI-команды `run`, `resume` и `resume --replay` проверяются ниже блоком команд с `cmp` канонических файлов под профилями Campaign и Mock.
+- **Ручная пауза и `submit`.** В каждом мире после 5 ходов Campaign стратегия переводится на `HumanAgent` с `fallback: 'pause'`; первый `step()` бросает `Paused`, сохранение паузы побайтово проходит `Simulation.restore`. Один прогон продолжается в памяти через `strategy.submit(proposal)` ответов `CampaignAgent`, второй — после `Simulation.restore` в состоянии паузы с тем же составом акторов `HumanAgent`; оба доходят до хода 18 с одинаковым `save()`, а повторный `restore` после продолжения и ещё 4 хода также совпадают побайтово.
+- **Туман и сокрытие чужих данных.** Проверены `inspect(actor, False)` (CLI `inspect --actor`), JSON контекста контроллера и `actor_summary(actor)`: скрытые `irregular` отряды (`s_horse04`, `hb_u10`) и чужой тайный агент (`агент_тень` для `corp`) отсутствуют; `war_support` строго равен `war_support.visible(actor)` и не содержит чужих войн; дальнее закрытое ребро в Китае присутствует в `sim.closed`, но не раскрывается в `closed_edges`, `inspect` и контексте `alpha`. На ходу 1 узлы глубокого Китая отсутствуют в разведке `alpha`, оценки сил доставляются интервалами `low <= high` с задержкой доставки.
+- **Длинные ветви 18.3 (205 ходов, архив).** Для каждого мира прогон первой ветви на 205 ходов с `archive` даёт баланс на каждом ходу и контекст в пределах бюджета (`<= 7800` байт) без линейного роста: средний размер контекста на ходах `180..205` не превышает средний на ходах `15..35` (в замерах `6650` против `6794` байт у Рим–Хань, `5910` против `6028` у фэнтези, `7161` против `7172` у sci-fi). Среднее время хода на ходах `171..205` сопоставимо с ходами `11..35` (отношение около `0.8–1.3`, квадратичного роста нет). `cutoff_turn = 189`, сводные строки журнала и рубежные снимки проверяются хешами при `Simulation.restore(doc)` с побайтовым `r.save() == doc`, а `resume` на 6 ходов из архивного снимка побайтово совпадает с прямым продолжением.
+- **Совместимость прежних сценариев.** В тесте проверяются все сценарии корня `scenarios/` (включая 38 базовых сценариев коммита `919446a` и сценарии этапов 7–18: 50 прежних файлов корня) на 3 хода с `balance_ok()` и побайтовым `restore`, а все 8 вложенных JSON-пакетов событий из подкаталогов (`field_war`, `fort_siege_park`, `human_factor`, `long_war_campaign`, `river_sea_ops`) загружаются штатным `Simulation.add_events` на свои базовые сценарии и проходят по 2 хода с балансом. Вне тестовой сетки (при наличии снимков базового коммита) все 38 исходных сценариев без новых блоков дополнительно сверены побайтово с базовыми `save()` после 6 ходов и продолжениями `.t4` снимков — расхождений `[]`. Статический тест `test_no_setting_literals_outside_compat_module` подтверждает отсутствие сеттинговых литералов в коде правил.
+
+Команды проверки из корня репозитория:
+
+```sh
+set -euo pipefail
+python -B turns.py validate scenarios/river_crossing.json
+python -B turns.py validate scenarios/rome_han.json
+python -B turns.py validate scenarios/fantasy_houses.json
+python -B turns.py validate scenarios/scifi_sectors.json
+python -B - <<'PYMOCK'
+import json
+from pathlib import Path
+Path('/tmp/s19_mock_default.json').write_text(
+    json.dumps({'provider': 'mock', 'fallback': 'rule'}), encoding='utf-8')
+Path('/tmp/s19_mock_fantasy.json').write_text(
+    json.dumps({'provider': 'mock', 'actors': {'avatar_host': 'rule'}, 'fallback': 'rule'}),
+    encoding='utf-8')
+PYMOCK
+for world in rome_han fantasy_houses scifi_sectors; do
+    actor=alpha
+    prof=profiles/campaign.json
+    if [ "$world" = fantasy_houses ]; then actor=house_a; prof=profiles/fantasy_houses.json; fi
+    if [ "$world" = scifi_sectors ]; then actor=fed; fi
+    for tag in camp mock; do
+        p="$prof"
+        if [ "$tag" = mock ]; then p=/tmp/s19_mock_default.json; fi
+        if [ "$tag" = mock ] && [ "$world" = fantasy_houses ]; then p=/tmp/s19_mock_fantasy.json; fi
+        python -B turns.py run "scenarios/$world.json" --strategy "$p" --turns 44 --save "/tmp/s19_${world}_${tag}_full.json" > /dev/null
+        python -B turns.py run "scenarios/$world.json" --strategy "$p" --turns 22 --save "/tmp/s19_${world}_${tag}_part.json" > /dev/null
+        python -B turns.py resume "/tmp/s19_${world}_${tag}_part.json" --strategy "$p" --turns 22 --save "/tmp/s19_${world}_${tag}_res.json" > /dev/null
+        python -B turns.py resume "/tmp/s19_${world}_${tag}_part.json" --turns 22 --replay "/tmp/s19_${world}_${tag}_full.json" --save "/tmp/s19_${world}_${tag}_rep.json" > /dev/null
+        python -B turns.py inspect "/tmp/s19_${world}_${tag}_full.json" --actor "$actor" > "/tmp/s19_${world}_${tag}_inspect.json"
+    done
+done
+python -B - <<'PYINNER'
+import json
+from pathlib import Path
+from world_simulation.core.simulation import Simulation
+
+def canon(path):
+    doc = json.loads(Path(path).read_text(encoding='utf-8'))
+    return json.dumps(doc, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+
+for world in ('rome_han', 'fantasy_houses', 'scifi_sectors'):
+    for tag in ('camp', 'mock'):
+        stem = f'/tmp/s19_{world}_{tag}'
+        full_b = canon(stem + '_full.json')
+        res_b = canon(stem + '_res.json')
+        rep_b = canon(stem + '_rep.json')
+        assert full_b == res_b, f'run != resume: {world} {tag}'
+        assert full_b == rep_b, f'run != --replay: {world} {tag}'
+        Path(stem + '_full.canon').write_bytes(full_b)
+        Path(stem + '_res.canon').write_bytes(res_b)
+        Path(stem + '_rep.canon').write_bytes(rep_b)
+        sim = Simulation.restore(json.loads(Path(stem + '_full.json').read_text(encoding='utf-8')))
+        assert sim.balance_ok() and sim.council.balance_ok()
+        assert len(sim.nodes) == 40 and len(sim.units.forms) >= 34
+        insp = json.loads(Path(stem + '_inspect.json').read_text(encoding='utf-8'))
+        assert insp.get('war_support', {}) == sim.war_support.visible(insp['actor'])
+        print(world, tag, 'CLI run/resume/--replay canonical bytes identical; max archive flag:', 'archive' in sim.save())
+PYINNER
+for world in rome_han fantasy_houses scifi_sectors; do
+    for tag in camp mock; do
+        cmp "/tmp/s19_${world}_${tag}_full.canon" "/tmp/s19_${world}_${tag}_res.canon"
+        cmp "/tmp/s19_${world}_${tag}_full.canon" "/tmp/s19_${world}_${tag}_rep.canon"
+    done
+done
+python -B -m unittest tests.test_universal_core
+python -B -m unittest tests.test_reference_worlds
+rm -f /tmp/s19_*
 ```
 
 ## Структура проекта
