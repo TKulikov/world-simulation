@@ -91,6 +91,10 @@ class Recipes:
         fiscal = getattr(self.sim, 'fiscal', None)
         return fiscal.output_factor(node) if fiscal is not None else 1.0
 
+    def _inst_factor(self, node):
+        inst = getattr(self.sim, 'institutions', None)
+        return inst.output_factor(node) if inst is not None else 1.0
+
     def _active_for(self, rid):
         return sum(1 for b in self.batches if b['recipe'] == rid)
 
@@ -106,7 +110,8 @@ class Recipes:
         for b in done:
             cfg = self.recipes[b['recipe']]
             factor = ((b['scale_ppm'] / 1_000_000) * cfg['efficiency'] * b['cond_factor']
-                      * self._season_mult(cfg) * b['labor_factor'] * self._fiscal_factor(b['node']))
+                      * self._season_mult(cfg) * b['labor_factor'] * self._fiscal_factor(b['node'])
+                      * self._inst_factor(b['node']))
             delivered = {}
             for out in cfg['outputs']:
                 amt = max(0, int(out['amount'] * factor + 1e-9))

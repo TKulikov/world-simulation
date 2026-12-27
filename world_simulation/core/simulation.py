@@ -109,6 +109,8 @@ class Simulation:
         self.production.advance(self.turn)
         if self.labor is not None:
             self.labor.begin_turn(self.turn, self.note)
+        if self.institutions is not None:
+            self.institutions.advance(self.turn, self.note)
         if self.recipes is not None:
             self.recipes.advance(self.turn, self.note)
         if self.finance is not None:

@@ -509,6 +509,8 @@ class ContextBuilder:
             body['fiscal'] = sim.fiscal.visible(actor)
         if sim.finance is not None:
             body['finance'] = sim.finance.visible(actor)
+        if sim.institutions is not None:
+            body['institutions'] = sim.institutions.visible(actor)
         if sim.obligations is not None:
             body['obligations'] = sim.obligations.summary(actor)
         if sim.occupation_policy is not None:

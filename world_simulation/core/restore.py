@@ -80,6 +80,8 @@ class CheckpointReader:
                     and data['legacy_contacts_through'] <= completed, 'Некорректная граница старых столкновений')
             simulation.contacts.legacy_through = data['legacy_contacts_through']
         self._forces(simulation, data)
+        if simulation.institutions is not None:
+            simulation.institutions.restore_map(data['journal'], data.get('planning', ()), state.get('institutions'))
         dem_series, dem_final = (simulation.demography.restore_prepare(data['journal'], data.get('planning', ()))
                                  if simulation.demography is not None else (None, None))
         if simulation.settlements.sites:
@@ -107,6 +109,8 @@ class CheckpointReader:
         ext_out += sum(e['amount'] for e in data.get('planning', ()) if e['kind'] == 'fiscal_external')
         require(state.get('money_external', 0) == ext_in - ext_out, 'Баланс внешней эмиссии денег расходится с журналом')
         simulation.money_external = ext_in - ext_out
+        if simulation.institutions is not None:
+            simulation.institutions.restore(state.get('institutions'), data['journal'], data.get('planning', ()))
         require(simulation.balance_ok(), 'Контрольная точка нарушает баланс ресурсов')
         simulation.journal = data['journal']
         if 'strategy' in data:

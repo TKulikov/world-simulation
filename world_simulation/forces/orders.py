@@ -174,6 +174,9 @@ class UnitCommands:
         elif order.authority != commander or commander != form.owner and order.action in (
                 'split', 'merge', 'surrender', 'surrender_unit'):
             return False
+        inst = getattr(roster.simulation, 'institutions', None)
+        if inst is not None and not continuing and inst.unit_refuses_order(key, order, note):
+            return False
         if (roster.simulation.convoys is not None and key in roster.simulation.convoys.escorts
                 and order.action != 'escort'):
             reason = 'order' if order.action != 'retreat' else 'retreat'

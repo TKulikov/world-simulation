@@ -1,0 +1,583 @@
+{
+  "version": 2,
+  "start": "0100-01-01",
+  "days_per_turn": 1,
+  "seed": 31,
+  "nodes": [
+    "центр",
+    "округ",
+    "форт",
+    "порт"
+  ],
+  "edges": {
+    "дорога_а": {
+      "nodes": [
+        "центр",
+        "округ"
+      ],
+      "cost": 1
+    },
+    "дорога_б": {
+      "nodes": [
+        "округ",
+        "порт"
+      ],
+      "cost": 1
+    },
+    "дорога_в": {
+      "nodes": [
+        "центр",
+        "форт"
+      ],
+      "cost": 1
+    }
+  },
+  "routes": {
+    "тракт": {
+      "edges": [
+        "дорога_а",
+        "дорога_б",
+        "дорога_в"
+      ],
+      "authority": "alpha"
+    }
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "центр": {
+        "label": "центр",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "округ": {
+        "label": "округ",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "форт": {
+        "label": "форт",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "порт": {
+        "label": "порт",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      }
+    },
+    "links": {
+      "дорога_а": {
+        "nodes": [
+          "центр",
+          "округ"
+        ],
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "edge": "дорога_а"
+      },
+      "дорога_б": {
+        "nodes": [
+          "округ",
+          "порт"
+        ],
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "edge": "дорога_б"
+      },
+      "дорога_в": {
+        "nodes": [
+          "центр",
+          "форт"
+        ],
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "edge": "дорога_в"
+      }
+    }
+  },
+  "wallets": {
+    "alpha": 200,
+    "beta": 200,
+    "local": 50,
+    "казна_alpha": 50
+  },
+  "stores": {
+    "амбар_центра": {
+      "owner": "alpha",
+      "node": "центр",
+      "grain": 300,
+      "resource": "grain"
+    },
+    "амбар_округа": {
+      "owner": "alpha",
+      "node": "округ",
+      "grain": 300,
+      "resource": "grain"
+    },
+    "склад_изделия": {
+      "owner": "alpha",
+      "node": "округ",
+      "grain": 20,
+      "resource": "изделие"
+    },
+    "амбар_форта": {
+      "owner": "alpha",
+      "node": "форт",
+      "grain": 200,
+      "resource": "grain"
+    },
+    "амбар_порта": {
+      "owner": "beta",
+      "node": "порт",
+      "grain": 300,
+      "resource": "grain"
+    }
+  },
+  "production_sites": {
+    "амбар_центра": {
+      "amount": 25,
+      "starts": 1
+    },
+    "амбар_округа": {
+      "amount": 20,
+      "starts": 1
+    },
+    "амбар_форта": {
+      "amount": 20,
+      "starts": 1
+    },
+    "амбар_порта": {
+      "amount": 25,
+      "starts": 1
+    }
+  },
+  "offers": {},
+  "caravans": {},
+  "depots": {},
+  "actors": {
+    "alpha": {
+      "provenance": "example",
+      "resources": {
+        "запас": 50,
+        "серебро": 100
+      },
+      "goals": [
+        {
+          "id": "g_res",
+          "resource": "запас",
+          "minimum": 10,
+          "priority": 1,
+          "deadline": 500,
+          "review_every": 5
+        }
+      ],
+      "actions": []
+    },
+    "beta": {
+      "provenance": "example",
+      "resources": {
+        "запас": 50
+      },
+      "goals": [],
+      "actions": []
+    },
+    "local": {
+      "provenance": "example",
+      "resources": {
+        "запас": 10
+      },
+      "goals": [],
+      "actions": []
+    }
+  },
+  "troop_types": {
+    "страж": {
+      "branch": "стража",
+      "quality": 100
+    }
+  },
+  "formations": {
+    "гарнизон_0": {
+      "owner": "alpha",
+      "node": "центр",
+      "control": 1,
+      "troops": {
+        "страж": 8
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "гарнизон_1": {
+      "owner": "alpha",
+      "node": "округ",
+      "control": 1,
+      "troops": {
+        "страж": 8
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "гарнизон_2": {
+      "owner": "alpha",
+      "node": "форт",
+      "control": 1,
+      "troops": {
+        "страж": 8
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "гарнизон_3": {
+      "owner": "beta",
+      "node": "порт",
+      "control": 1,
+      "troops": {
+        "страж": 8
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    }
+  },
+  "units": {
+    "гарнизон_0": {
+      "role": "стража",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "routes": [
+        "тракт"
+      ]
+    },
+    "гарнизон_1": {
+      "role": "стража",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "routes": [
+        "тракт"
+      ]
+    },
+    "гарнизон_2": {
+      "role": "стража",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "routes": [
+        "тракт"
+      ]
+    },
+    "гарнизон_3": {
+      "role": "стража",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "routes": [
+        "тракт"
+      ]
+    }
+  },
+  "settlements": {
+    "центр": {
+      "store": "амбар_центра",
+      "population": 60,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 12,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    },
+    "округ": {
+      "store": "амбар_округа",
+      "population": 50,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 12,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    },
+    "форт": {
+      "store": "амбар_форта",
+      "population": 40,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 12,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    },
+    "порт": {
+      "store": "амбар_порта",
+      "population": 50,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 12,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    }
+  },
+  "unit_orders": [],
+  "fiscal": {
+    "polities": {
+      "alpha": {
+        "treasury": "казна_alpha",
+        "production_tax": {
+          "rate": 0.1,
+          "unit_value": {
+            "изделие": 2,
+            "grain": 1
+          }
+        },
+        "efficiency": 0.9,
+        "expenses": {
+          "court_cost": 1
+        }
+      }
+    }
+  },
+  "recipes": {
+    "цех": {
+      "inputs": [],
+      "outputs": [
+        {
+          "store": "склад_изделия",
+          "amount": 8
+        }
+      ],
+      "duration": 1,
+      "workers": 0,
+      "node": "округ",
+      "interval": 1
+    }
+  },
+  "institutions": {
+    "polities": {
+      "alpha": {
+        "ruler": "Первый_консул",
+        "ruler_faction": "аристократия",
+        "form": "республика",
+        "policies": {
+          "tax_level": 0.2,
+          "corruption": 0.1
+        },
+        "factions": {
+          "аристократия": {
+            "support": 55,
+            "influence": 12,
+            "weights": {
+              "tax": 10,
+              "order": 8
+            },
+            "policy_weights": {
+              "tax_level": -3
+            },
+            "requirements": [
+              {
+                "dim": "tax_level",
+                "op": "<=",
+                "value": 0.5,
+                "bonus": 1,
+                "penalty": -4
+              }
+            ]
+          },
+          "купцы": {
+            "support": 50,
+            "influence": 8,
+            "weights": {
+              "tax": -25,
+              "trade": 12
+            },
+            "policy_weights": {
+              "tax_level": -12
+            },
+            "requirements": [
+              {
+                "dim": "tax_level",
+                "op": "<=",
+                "value": 0.35,
+                "bonus": 3,
+                "penalty": -6
+              }
+            ]
+          },
+          "армия": {
+            "support": 45,
+            "influence": 15,
+            "weights": {
+              "tax": 5,
+              "order": 20
+            },
+            "policy_weights": {
+              "repression": 5
+            },
+            "requirements": [
+              {
+                "dim": "repression",
+                "op": ">=",
+                "value": 0,
+                "bonus": 1,
+                "penalty": -1
+              }
+            ]
+          }
+        },
+        "organs": {
+          "senate": {
+            "seats": 6,
+            "formation": "election",
+            "term_turns": 6,
+            "quorum": 4,
+            "majority": 4,
+            "vote_every": 1
+          },
+          "assembly": {
+            "seats": 9,
+            "formation": "election",
+            "term_turns": 4,
+            "quorum": 5,
+            "majority": 5,
+            "vote_every": 1
+          }
+        },
+        "enact": {
+          "mode": "all",
+          "ruler_veto": false
+        },
+        "vote_threshold": 0.0,
+        "proposals": [
+          {
+            "id": "снижение_подати",
+            "vector": {
+              "tax": -1
+            },
+            "policy_delta": {
+              "tax_level": -0.05
+            },
+            "propose_on": [
+              1
+            ],
+            "legitimacy_delta": 3,
+            "influence_delta": {
+              "купцы": 2
+            }
+          },
+          {
+            "id": "тяжёлая_дань",
+            "vector": {
+              "tax": 2,
+              "order": 1
+            },
+            "policy_delta": {
+              "tax_level": 0.25
+            },
+            "propose_on": [
+              2
+            ],
+            "law_turns": 30,
+            "goal_minimum": {
+              "запас": 60
+            }
+          }
+        ],
+        "stability": {
+          "legitimacy": 70,
+          "obedience": 75,
+          "legitimacy_policy_weights": {
+            "tax_level": -12
+          },
+          "unrest_policy_weights": {
+            "tax_level": 10
+          },
+          "unrest_hunger_gain": 5,
+          "unrest_decay": 0.5
+        },
+        "regimes": {
+          "республика": {
+            "policies": {}
+          },
+          "директорат": {
+            "policies": {
+              "tax_level": 0.3,
+              "corruption": 0.2
+            }
+          }
+        },
+        "coup": {
+          "at_legitimacy": 20,
+          "cooldown_turns": 6,
+          "new_legitimacy": 42,
+          "form": "директорат"
+        },
+        "disorders": {
+          "strike_at": 40,
+          "tax_refusal_at": 55,
+          "disobey_at": 65,
+          "rebellion_at": 85,
+          "clear_at": 25,
+          "strike_output_factor": 0.3,
+          "tax_refusal_factor": 0.2,
+          "rebellion": "autonomy"
+        },
+        "regions": {
+          "центр": {
+            "autonomy": 10,
+            "local_actor": "alpha",
+            "rights": {
+              "tax": true,
+              "justice": true
+            }
+          },
+          "округ": {
+            "autonomy": 50,
+            "local_actor": "local",
+            "faction": "купцы",
+            "rights": {
+              "tax": true,
+              "justice": true,
+              "levy": true,
+              "foreign": false
+            }
+          },
+          "форт": {
+            "autonomy": 20,
+            "local_actor": "alpha"
+          }
+        },
+        "admin": {
+          "center": "центр",
+          "max_distance": 3,
+          "reform_min_legitimacy": 30,
+          "reform_power": 60
+        }
+      }
+    }
+  }
+}

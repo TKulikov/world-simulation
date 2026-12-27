@@ -388,23 +388,23 @@ class Demography:
                 if node in hospitals:
                     hospitals[node] = max(1, self._base_hospitals[node] + levels[tname]['hospital_add'])
             sim.care.hospitals = hospitals
-        if sim.council is not None and self._base_goals:
-            new_goals = {actor: list(goals) for actor, goals in self._base_goals.items()}
-            for node, tname in sorted(self.tiers_state.items()):
-                goal_min = levels[tname]['goal_minimum']
-                if not goal_min:
-                    continue
-                holder = sim.settlements.states[node].holder
-                if holder not in new_goals:
-                    continue
-                updated = []
-                for g in new_goals[holder]:
-                    if g.resource in goal_min and goal_min[g.resource] != g.minimum:
-                        g = replace(g, minimum=max(g.minimum, goal_min[g.resource]))
-                    updated.append(g)
-                new_goals[holder] = updated
-            for actor, goals in new_goals.items():
-                sim.council.goals[actor] = tuple(goals)
+        from world_simulation.core.goal_overlays import reapply_goal_minima
+        reapply_goal_minima(sim)
+
+    def goal_minima_by_actor(self):
+        if self.tiers_cfg is None:
+            return {}
+        levels = self.tiers_cfg['levels']
+        result = {}
+        for node, tname in sorted(self.tiers_state.items()):
+            goal_min = levels[tname]['goal_minimum']
+            if not goal_min:
+                continue
+            holder = self.sim.settlements.states[node].holder
+            dst = result.setdefault(holder, {})
+            for resource, value in goal_min.items():
+                dst[resource] = max(dst.get(resource, value), value)
+        return result
 
     def _enforce_store_caps(self):
         if self.tiers_cfg is None:

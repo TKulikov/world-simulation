@@ -172,6 +172,7 @@ class Fiscal:
                 prod_by_store.setdefault(e['subject'], {})
                 prod_by_store[e['subject']][res] = prod_by_store[e['subject']].get(res, 0) + e['amount']
 
+        inst = getattr(sim, 'institutions', None)
         for actor, cfg in sorted(self.polities.items()):
             held = self._held_nodes(actor)
             # 1. Налог с выпуска
@@ -189,6 +190,8 @@ class Fiscal:
                         continue
                     val = sum(amount * ptax['unit_value'].get(res, 1) for res, amount in amounts.items())
                     assessed = (val * ptax['rate_ppm']) // 1_000_000
+                    if inst is not None:
+                        assessed = int(assessed * inst.tax_factor(store.node))
                     if assessed > 0:
                         assessed_by_payer[payer] = assessed_by_payer.get(payer, 0) + assessed
                         gross_assessed += assessed
@@ -221,8 +224,9 @@ class Fiscal:
                     payer = sim.stores[sim.settlements.sites[node].store].owner
                     if payer not in sim.wallets or payer == treasury_w:
                         continue
-                    assessed_total += ml['amount']
-                    pay = min(ml['amount'], max(0, sim.wallets[payer]))
+                    amount_node = ml['amount'] if inst is None else int(ml['amount'] * inst.tax_factor(node))
+                    assessed_total += amount_node
+                    pay = min(amount_node, max(0, sim.wallets[payer]))
                     if pay > 0:
                         sim.wallets[payer] -= pay
                         sim.wallets[treasury_w] += pay
