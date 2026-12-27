@@ -1,0 +1,733 @@
+{
+  "version": 2,
+  "start": "0100-01-01",
+  "days_per_turn": 1,
+  "seed": 101,
+  "nodes": [
+    "столица",
+    "спорный",
+    "бухта",
+    "остров"
+  ],
+  "edges": {
+    "е1": {
+      "nodes": [
+        "столица",
+        "спорный"
+      ],
+      "cost": 1
+    },
+    "е2": {
+      "nodes": [
+        "спорный",
+        "бухта"
+      ],
+      "cost": 1
+    },
+    "е3": {
+      "nodes": [
+        "бухта",
+        "остров"
+      ],
+      "cost": 1
+    }
+  },
+  "routes": {
+    "тракт": {
+      "edges": [
+        "е1",
+        "е2",
+        "е3"
+      ],
+      "authority": "alpha"
+    }
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "столица": {
+        "label": "столица",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "спорный": {
+        "label": "спорный",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "бухта": {
+        "label": "бухта",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "остров": {
+        "label": "остров",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "gamma"
+      }
+    },
+    "links": {
+      "е1": {
+        "nodes": [
+          "столица",
+          "спорный"
+        ],
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "edge": "е1"
+      },
+      "е2": {
+        "nodes": [
+          "спорный",
+          "бухта"
+        ],
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "edge": "е2"
+      },
+      "е3": {
+        "nodes": [
+          "бухта",
+          "остров"
+        ],
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "edge": "е3"
+      }
+    }
+  },
+  "wallets": {
+    "alpha": 300,
+    "beta": 300,
+    "gamma": 300
+  },
+  "credit_limits": {
+    "alpha": 100,
+    "beta": 100,
+    "gamma": 100
+  },
+  "stores": {
+    "амбар_a": {
+      "owner": "alpha",
+      "node": "столица",
+      "grain": 300,
+      "resource": "grain"
+    },
+    "товар_a": {
+      "owner": "alpha",
+      "node": "столица",
+      "grain": 40,
+      "resource": "товар"
+    },
+    "амбар_б": {
+      "owner": "beta",
+      "node": "спорный",
+      "grain": 300,
+      "resource": "grain"
+    },
+    "товар_б": {
+      "owner": "beta",
+      "node": "спорный",
+      "grain": 40,
+      "resource": "товар"
+    },
+    "амбар_бухта": {
+      "owner": "beta",
+      "node": "бухта",
+      "grain": 300,
+      "resource": "grain"
+    },
+    "амбар_g": {
+      "owner": "gamma",
+      "node": "остров",
+      "grain": 300,
+      "resource": "grain"
+    }
+  },
+  "production_sites": {
+    "амбар_a": {
+      "amount": 25,
+      "starts": 1
+    },
+    "амбар_б": {
+      "amount": 25,
+      "starts": 1
+    },
+    "амбар_бухта": {
+      "amount": 25,
+      "starts": 1
+    },
+    "амбар_g": {
+      "amount": 25,
+      "starts": 1
+    }
+  },
+  "offers": {
+    "торговля_товаром": {
+      "source": "товар_б",
+      "amount": 4,
+      "price": 10
+    },
+    "торговля_из_a": {
+      "source": "товар_a",
+      "amount": 4,
+      "price": 10
+    }
+  },
+  "caravans": {},
+  "depots": {},
+  "wars": {
+    "война_берегов": {
+      "parties": [
+        "alpha",
+        "beta"
+      ],
+      "initial": "war",
+      "goals": {
+        "спор": {
+          "side": "alpha",
+          "node": "спорный",
+          "state": "control",
+          "hold": 2
+        }
+      }
+    }
+  },
+  "war_support": {
+    "wars": {
+      "война_берегов": {
+        "alpha": {},
+        "beta": {}
+      }
+    },
+    "nodes": {
+      "спорный": {},
+      "столица": {},
+      "бухта": {}
+    }
+  },
+  "troop_types": {
+    "дружина": {
+      "branch": "пехота",
+      "quality": 100
+    }
+  },
+  "formations": {
+    "стража_0": {
+      "owner": "alpha",
+      "node": "столица",
+      "control": 1,
+      "troops": {
+        "дружина": 10
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "стража_1": {
+      "owner": "beta",
+      "node": "спорный",
+      "control": 1,
+      "troops": {
+        "дружина": 10
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "стража_2": {
+      "owner": "beta",
+      "node": "бухта",
+      "control": 1,
+      "troops": {
+        "дружина": 10
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "стража_3": {
+      "owner": "gamma",
+      "node": "остров",
+      "control": 1,
+      "troops": {
+        "дружина": 10
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    }
+  },
+  "units": {
+    "стража_0": {
+      "role": "стража",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "routes": [
+        "тракт"
+      ]
+    },
+    "стража_1": {
+      "role": "стража",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "routes": [
+        "тракт"
+      ]
+    },
+    "стража_2": {
+      "role": "стража",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "routes": [
+        "тракт"
+      ]
+    },
+    "стража_3": {
+      "role": "стража",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "routes": [
+        "тракт"
+      ]
+    }
+  },
+  "settlements": {
+    "столица": {
+      "store": "амбар_a",
+      "population": 40,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 12,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    },
+    "спорный": {
+      "store": "амбар_б",
+      "population": 40,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 12,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    },
+    "бухта": {
+      "store": "амбар_бухта",
+      "population": 40,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 12,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    },
+    "остров": {
+      "store": "амбар_g",
+      "population": 40,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 12,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    }
+  },
+  "unit_orders": [],
+  "actors": {
+    "alpha": {
+      "provenance": "example",
+      "resources": {
+        "серебро": 100,
+        "взносы": 100
+      },
+      "goals": [],
+      "actions": []
+    },
+    "beta": {
+      "provenance": "example",
+      "resources": {
+        "серебро": 100,
+        "взносы": 100
+      },
+      "goals": [],
+      "actions": []
+    },
+    "gamma": {
+      "provenance": "example",
+      "resources": {
+        "серебро": 100,
+        "взносы": 100
+      },
+      "goals": [],
+      "actions": []
+    }
+  },
+  "diplomatic_templates": {
+    "мирный_договор": {
+      "purpose": "peace",
+      "min_parties": 2,
+      "duration_default": 10,
+      "fields": {
+        "duration": {
+          "type": "int",
+          "min": 4,
+          "max": 30
+        },
+        "owner_nodes": {
+          "type": "subset",
+          "options": [
+            "спорный",
+            "бухта"
+          ],
+          "min_items": 0,
+          "max_items": 2
+        },
+        "owner_to": {
+          "type": "party"
+        },
+        "restraint": {
+          "type": "bool"
+        }
+      },
+      "defaults": {
+        "owner_nodes": [],
+        "owner_to": "alpha",
+        "restraint": true
+      },
+      "lift_sanctions": true
+    },
+    "трудовой_пакт": {
+      "purpose": "general",
+      "fields": {
+        "payment_amount": {
+          "type": "int",
+          "min": 1,
+          "max": 20
+        },
+        "duration": {
+          "type": "int",
+          "min": 2,
+          "max": 10
+        },
+        "payment_to": {
+          "type": "party"
+        }
+      },
+      "defaults": {
+        "payment_to": "beta"
+      }
+    },
+    "снятие_санкций": {
+      "purpose": "lift_sanctions",
+      "duration_default": 8,
+      "fields": {
+        "duration": {
+          "type": "int",
+          "min": 4,
+          "max": 20
+        }
+      },
+      "defaults": {}
+    },
+    "таможенный_союз": {
+      "purpose": "trade",
+      "duration_default": 12,
+      "fields": {
+        "goods": {
+          "type": "subset",
+          "options": [
+            "товар"
+          ],
+          "min_items": 0,
+          "max_items": 1
+        },
+        "duration": {
+          "type": "int",
+          "min": 3,
+          "max": 20
+        }
+      },
+      "defaults": {
+        "goods": [
+          "товар"
+        ]
+      }
+    }
+  },
+  "diplomacy": {
+    "limits": {
+      "max_open_per_actor": 3,
+      "context_limit": 8,
+      "context_bytes": 1600
+    },
+    "relations": {
+      "initial_trust": 50,
+      "reliability": {
+        "alpha": 70,
+        "beta": 50,
+        "gamma": 75
+      },
+      "prestige": {
+        "alpha": 60,
+        "beta": 50,
+        "gamma": 65
+      },
+      "memory": {
+        "decay_turns": 6,
+        "permanent_tags": [
+          "guarantee_break"
+        ]
+      }
+    },
+    "claims": [
+      {
+        "id": "прет_1",
+        "claimant": "alpha",
+        "node": "спорный",
+        "since": 1,
+        "basis": "договор",
+        "weight": 1.0
+      },
+      {
+        "id": "прет_бухта",
+        "claimant": "alpha",
+        "node": "бухта",
+        "since": 1,
+        "basis": "история",
+        "weight": 2.0
+      }
+    ],
+    "basis_weights": {
+      "договор": 2.5,
+      "история": 1.5
+    },
+    "recognized": {
+      "спорный": {
+        "gamma": true
+      },
+      "бухта": {
+        "alpha": false,
+        "gamma": false
+      }
+    },
+    "sanctions": {
+      "enforcement": {
+        "спорный": 0.9,
+        "бухта": 0.2
+      },
+      "enforcement_threshold": 0.5,
+      "smuggling": {
+        "allowed": true,
+        "intercept_chance": 0.5
+      },
+      "mandates": {
+        "beta": [
+          "trade_ban_goods"
+        ]
+      },
+      "initial": [
+        {
+          "id": "embargo_товар",
+          "by": "alpha",
+          "target": "beta",
+          "kind": "trade_ban_goods",
+          "goods": [
+            "товар"
+          ],
+          "rate": 0,
+          "duration": 40
+        }
+      ]
+    },
+    "commands": [
+      {
+        "turn": 2,
+        "op": "propose",
+        "template": "мирный_договор",
+        "proposer": "alpha",
+        "parties": [
+          "alpha",
+          "beta"
+        ],
+        "params": {
+          "duration": 12,
+          "owner_nodes": [
+            "бухта"
+          ],
+          "owner_to": "alpha",
+          "restraint": true
+        }
+      },
+      {
+        "turn": 2,
+        "op": "propose",
+        "template": "мирный_договор",
+        "proposer": "gamma",
+        "parties": [
+          "gamma",
+          "beta"
+        ],
+        "params": {
+          "duration": 2,
+          "owner_nodes": [],
+          "owner_to": "gamma",
+          "restraint": true
+        }
+      },
+      {
+        "turn": 3,
+        "op": "counter",
+        "template": "мирный_договор",
+        "proposer": "beta",
+        "params": {
+          "duration": 14,
+          "owner_nodes": [
+            "бухта"
+          ],
+          "owner_to": "alpha",
+          "restraint": true
+        }
+      },
+      {
+        "turn": 4,
+        "op": "force_sign",
+        "template": "мирный_договор",
+        "actor": "beta"
+      },
+      {
+        "turn": 4,
+        "op": "force_sign",
+        "template": "мирный_договор",
+        "actor": "alpha"
+      },
+      {
+        "turn": 5,
+        "op": "propose",
+        "template": "трудовой_пакт",
+        "proposer": "alpha",
+        "parties": [
+          "alpha",
+          "beta"
+        ],
+        "params": {
+          "payment_amount": 4,
+          "duration": 6,
+          "payment_to": "beta"
+        }
+      },
+      {
+        "turn": 6,
+        "op": "sign",
+        "template": "трудовой_пакт",
+        "actor": "beta"
+      }
+    ]
+  },
+  "unions": {
+    "organizations": {
+      "союз_берегов": {
+        "members": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "treasury_actor": "gamma",
+        "charter": {
+          "join": "open",
+          "leave": "notice",
+          "notice_turns": 2,
+          "voting": {
+            "by": "weights",
+            "weights": {
+              "alpha": 2,
+              "beta": 1,
+              "gamma": 2
+            },
+            "quorum": 3,
+            "threshold": 3,
+            "veto_members": [
+              "gamma"
+            ]
+          }
+        },
+        "budget": {
+          "resource": "взносы",
+          "amount": 3,
+          "interval": 2,
+          "starts": 1
+        }
+      }
+    },
+    "commands": [
+      {
+        "turn": 5,
+        "org": "союз_берегов",
+        "op": "propose_res",
+        "ref": "fund_a",
+        "proposer": "alpha",
+        "kind": "fund",
+        "params": {
+          "amount": 5,
+          "recipient": "beta",
+          "resource": "взносы"
+        }
+      },
+      {
+        "turn": 5,
+        "org": "союз_берегов",
+        "op": "vote",
+        "ref": "fund_a",
+        "member": "alpha",
+        "choice": "yes"
+      },
+      {
+        "turn": 5,
+        "org": "союз_берегов",
+        "op": "vote",
+        "ref": "fund_a",
+        "member": "beta",
+        "choice": "yes"
+      },
+      {
+        "turn": 5,
+        "org": "союз_берегов",
+        "op": "vote",
+        "ref": "fund_a",
+        "member": "gamma",
+        "choice": "abstain"
+      },
+      {
+        "turn": 6,
+        "org": "союз_берегов",
+        "op": "resolve",
+        "ref": "fund_a"
+      }
+    ]
+  }
+}

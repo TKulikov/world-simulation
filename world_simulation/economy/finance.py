@@ -195,6 +195,9 @@ class Finance:
             overdue_turns = turn - debt.due
             is_overdue = turn > debt.due
             ppm = self.rates.get(key, self.interest_ppm)
+            dip = getattr(sim, 'diplomacy', None)
+            if dip is not None:
+                ppm = int(round(ppm * dip.credit_cost_factor(debt.debtor)))
             if is_overdue:
                 ppm += self.penalty_ppm
             if is_overdue and overdue_turns >= self.default_after:

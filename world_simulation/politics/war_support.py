@@ -162,7 +162,10 @@ class WarSupport:
             base = min(self.value(wk, side, node) for wk in use)
         soc = getattr(self.sim, 'society', None)
         if soc is not None:
-            return soc.war_support_value(side, node, base)
+            base = soc.war_support_value(side, node, base)
+        dip = getattr(self.sim, 'diplomacy', None)
+        if dip is not None and node is not None:
+            return dip.local_support_adjust(side, node, base)
         return base
 
     def _metrics(self, *, war_key, side, scope, status, character, claims, other_side, entries, settlements):

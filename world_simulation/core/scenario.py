@@ -62,6 +62,8 @@ from world_simulation.economy.finance import Finance
 from world_simulation.politics.institutions import Institutions
 from world_simulation.world.society import Society
 from world_simulation.world.knowledge import Knowledge
+from world_simulation.politics.diplomacy import Diplomacy
+from world_simulation.politics.unions import Unions
 from world_simulation.world.infrastructure import Infrastructure
 from world_simulation.world.spaces import SpaceHierarchy, parse_space_layers
 from world_simulation.world.geography import Scales, regional_map
@@ -114,7 +116,7 @@ class ScenarioLoader:
                     'losable_resources', 'movement_domains', 'effects', 'effect_events', 'allegiance_contracts',
                     'command', 'group_order_templates', 'covert', 'space_layers', 'climate', 'infrastructure',
                     'demography', 'labor', 'recipes', 'market_pricing', 'fiscal', 'finance', 'institutions',
-                    'society', 'knowledge'}
+                    'society', 'knowledge', 'diplomacy', 'diplomatic_templates', 'unions'}
         require(isinstance(scenario, dict), 'Сценарий должен быть объектом JSON')
         require(required <= scenario.keys(), f'В сценарии отсутствуют поля: {sorted(required - scenario.keys())}')
         require(scenario.keys() <= required | optional,
@@ -354,3 +356,10 @@ class ScenarioLoader:
         if sim.covert is not None and sim.council is not None:
             sim.council.attach_covert(sim.covert)
         sim.knowledge = Knowledge(sim, scenario['knowledge']) if 'knowledge' in scenario else None
+        sim.diplomacy = (Diplomacy(sim, scenario['diplomacy'], scenario.get('diplomatic_templates'))
+                         if ('diplomacy' in scenario or 'diplomatic_templates' in scenario) else None)
+        if sim.diplomacy is not None and sim.council is not None:
+            sim.council.handlers['diplomacy'] = sim.diplomacy.apply_action
+        sim.unions = Unions(sim, scenario['unions']) if 'unions' in scenario else None
+        if sim.unions is not None and sim.council is not None:
+            sim.council.handlers['union'] = sim.unions.apply_action

@@ -56,6 +56,15 @@ class Simulation:
         self.initial_supply = self.fleet.supply.supply_totals()
         self.initial_inventory = self.inventory.inventory_totals()
 
+    def _extra_wars_protections(self, turn: int) -> dict:
+        result = {}
+        for mod_name in ('diplomacy', 'unions'):
+            mod = getattr(self, mod_name, None)
+            if mod is not None:
+                for war_key, rows in mod.protections(turn).items():
+                    result.setdefault(war_key, {}).update(rows)
+        return result
+
     def note(self, kind: str, subject: str, text: str, **data: Any) -> None:
         if self.version == 2 and self.executing_order is not None:
             data.setdefault('order_id', self.executing_order)
@@ -90,7 +99,15 @@ class Simulation:
         if self.seasons is not None:
             self.seasons.begin_turn(self.note)
         if self.wars.enabled:
-            self.wars.advance(self.turn, self.allegiances.accords.protections(self.turn), self.note)
+            extra_prot = self._extra_wars_protections(self.turn)
+            protections = self.allegiances.accords.protections(self.turn)
+            for war_key, rows in extra_prot.items():
+                protections.setdefault(war_key, {}).update(rows)
+            self.wars.advance(self.turn, protections, self.note)
+            if extra_prot:
+                extra_rows = {w: {k: [p, e] for k, (p, e) in rows.items()} for w, rows in extra_prot.items()}
+                self.note('war_protections', 'wars', 'Дополнительные соглашения о мире или перемирии на этот ход',
+                          protections=extra_rows)
             self.allegiances.devastation.prune()
             if self.units is not None:
                 self.units.retreats.prisoners.release(self.note)
@@ -115,6 +132,10 @@ class Simulation:
             self.institutions.advance(self.turn, self.note)
         if self.knowledge is not None:
             self.knowledge.begin_turn(self.turn, self.note)
+        if self.diplomacy is not None:
+            self.diplomacy.begin_turn(self.turn, self.note)
+        if self.unions is not None:
+            self.unions.begin_turn(self.turn, self.note)
         if self.recipes is not None:
             self.recipes.advance(self.turn, self.note)
         if self.finance is not None:
@@ -234,6 +255,8 @@ class Simulation:
             self.fiscal.advance(self.note)
         if self.finance is not None:
             self.finance.advance(self.turn, self.note)
+        if self.diplomacy is not None:
+            self.diplomacy.end_turn(self.note)
         if self.council is not None and not self.council.balance_ok():
             raise RuntimeError('Нарушен баланс ресурсов акторов')
         if not self.inventory.balance_ok():

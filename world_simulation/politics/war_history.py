@@ -120,7 +120,12 @@ def restore_wars(sim, data):
 
         require(row['turn'] == turn, 'Нарушен календарь войны')
         planning = turn > len(data['journal'])
-        wars.advance(turn, accords.protections(turn), collect)
+        protections = accords.protections(turn)
+        for entry in row['entries']:
+            if entry['kind'] == 'war_protections':
+                for wk, rows in entry.get('protections', {}).items():
+                    protections.setdefault(wk, {}).update(rows)
+        wars.advance(turn, protections, collect)
         recorded = []
         for entry in row['entries']:
             kind = entry['kind']

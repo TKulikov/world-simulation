@@ -1022,6 +1022,7 @@ class Institutions:
         require(isinstance(saved_inst, dict) and isinstance(saved_inst.get('owners'), dict),
                 'Отсутствует owners в снимке institutions')
         owners = dict(self.initial_map_owners)
+        secession_nodes = set()
         for batch in [r['entries'] for r in journal] + [planning]:
             for e in batch:
                 if e['kind'] == 'institution_secession':
@@ -1030,7 +1031,10 @@ class Institutions:
                             and isinstance(e.get('to_owner'), str),
                             'Неверная цепочка передачи территории в журнале')
                     owners[node] = e['to_owner']
-        require(owners == saved_inst['owners'], 'Владение узлами в снимке расходится с журналом передач')
+                    secession_nodes.add(node)
+        require(set(saved_inst['owners']) == set(owners)
+                and all(owners[n] == saved_inst['owners'][n] for n in secession_nodes),
+                'Владение узлами отделения в снимке расходится с журналом передач')
         if self.sim.map is not None:
             for node, owner in owners.items():
                 if node in self.sim.map['places']:

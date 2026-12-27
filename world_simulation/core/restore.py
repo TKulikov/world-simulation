@@ -82,6 +82,8 @@ class CheckpointReader:
         if simulation.knowledge is not None:
             simulation.knowledge.restore(state.get('knowledge'), data['journal'], data.get('planning', ()))
         self._forces(simulation, data)
+        if simulation.diplomacy is not None:
+            simulation.diplomacy.restore_map(data['journal'], data.get('planning', ()))
         if simulation.institutions is not None:
             simulation.institutions.restore_map(data['journal'], data.get('planning', ()), state.get('institutions'))
         dem_series, dem_final = (simulation.demography.restore_prepare(data['journal'], data.get('planning', ()))
@@ -115,6 +117,10 @@ class CheckpointReader:
             simulation.society.restore(state.get('society'), data['journal'], data.get('planning', ()))
         if simulation.institutions is not None:
             simulation.institutions.restore(state.get('institutions'), data['journal'], data.get('planning', ()))
+        if simulation.diplomacy is not None:
+            simulation.diplomacy.restore(state.get('diplomacy'), data['journal'], data.get('planning', ()))
+        if simulation.unions is not None:
+            simulation.unions.restore(state.get('unions'), data['journal'], data.get('planning', ()))
         require(simulation.balance_ok(), 'Контрольная точка нарушает баланс ресурсов')
         simulation.journal = data['journal']
         if 'strategy' in data:

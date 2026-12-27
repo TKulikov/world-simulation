@@ -54,12 +54,18 @@ class Trade:
         fin = getattr(sim, 'finance', None)
         if fin is not None and fin.credit_banned(owner):
             return 0
+        dip = getattr(sim, 'diplomacy', None)
+        if dip is not None and dip.credit_frozen(owner):
+            return 0
         committed = sum(self.reservation_price(key) for key, booking in sim.reservations.items()
                         if key != except_key and sim.caravans[key].owner == owner
                         and sim.offers[booking.offer].payment_delay)
         outstanding = sum(debt.principal + (fin.interest_of(key) if fin is not None else 0)
                           for key, debt in sim.debts.items() if debt.debtor == owner)
-        return sim.credit_limits.get(owner, 0) - outstanding - committed
+        base_limit = sim.credit_limits.get(owner, 0)
+        if dip is not None:
+            base_limit = int(round(base_limit * dip.credit_limit_factor(owner)))
+        return base_limit - outstanding - committed
 
     def can_buy(self, owner: str, offer: Offer, *, toll: int = 0, except_key: str | None = None,
                 offer_key: str | None = None) -> bool:
@@ -69,12 +75,16 @@ class Trade:
             return False
         if offer_key is None:
             offer_key = next((k for k, o in sim.offers.items() if o is offer), None)
+        dip = getattr(sim, 'diplomacy', None)
+        if dip is not None and offer_key is not None and not dip.can_trade(owner, offer_key, offer):
+            return False
         price = self.price_of(offer_key) if offer_key is not None else offer.price
         duty = sim.fiscal.duty_for(offer_key) if sim.fiscal is not None and offer_key is not None else 0
+        extra = dip.trade_extra_cost(offer_key, owner, price) if dip is not None and offer_key is not None else 0
         cash = self.available_funds(owner, except_key)
         if offer.payment_delay:
-            return cash >= toll + duty and self.available_credit(owner, except_key) >= price
-        return cash >= toll + duty + price
+            return cash >= toll + duty + extra and self.available_credit(owner, except_key) >= price
+        return cash >= toll + duty + extra + price
 
     def settle(self) -> None:
         self.service_debts()
@@ -143,6 +153,11 @@ class Trade:
 
     def purchase(self, key: str, caravan: Caravan, offer_key: str) -> bool:
         sim = self.sim
+        dip = getattr(sim, 'diplomacy', None)
+        if dip is not None and dip.smuggling_intercepted(key, offer_key, caravan.owner):
+            sim.note('sanction_intercept', key, 'Контрабандная партия перехвачена правоприменением эмбарго',
+                     offer=offer_key, offer_kind='goods', reason='sanctions')
+            return False
         offer = sim.offers[offer_key]
         source = sim.stores[offer.source]
         booking = sim.reservations.get(key)
@@ -183,4 +198,7 @@ class Trade:
                       amount=offer.amount, price=price, **details)
         if getattr(sim, 'fiscal', None) is not None:
             sim.fiscal.collect_trade_duty(offer_key, caravan.owner)
+        if dip is not None:
+            extra = dip.trade_extra_cost(offer_key, caravan.owner, price)
+            dip.settle_trade_extra(offer_key, caravan.owner, extra)
         return True

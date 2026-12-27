@@ -515,6 +515,10 @@ class ContextBuilder:
             body['society'] = sim.society.visible(actor)
         if sim.knowledge is not None:
             body['knowledge'] = sim.knowledge.visible(actor)
+        if sim.diplomacy is not None:
+            body['diplomacy'] = sim.diplomacy.visible(actor)
+        if sim.unions is not None:
+            body['unions'] = sim.unions.visible(actor)
         if sim.obligations is not None:
             body['obligations'] = sim.obligations.summary(actor)
         if sim.occupation_policy is not None:
