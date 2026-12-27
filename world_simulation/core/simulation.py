@@ -73,7 +73,9 @@ class Simulation:
             self.executing_order = None
 
     def defer_actor_order(self, draft) -> None:
-        self.note('actor_blocked', draft.subject, 'Новое дело уже занято', order_id=draft.id)
+        text = ('Превышен бюджет командования на ход'
+                if self.order_budget is not None and self.order_budget.rules else 'Новое дело уже занято')
+        self.note('actor_blocked', draft.subject, text, order_id=draft.id)
 
     def begin_turn(self) -> None:
         self.turn += 1
@@ -146,7 +148,8 @@ class Simulation:
             actor_orders = self.strategy.plan_turn()
         orders, caravan_orders = self.fleet.plan()
 
-        budget = OrderBudget()
+        cmd = getattr(self, 'command', None)
+        budget = OrderBudget(cmd.budget if cmd is not None else None)
         self.order_budget = budget
         for draft in actor_orders:
             budget.dispatch(draft, self.apply_actor_order, self.defer_actor_order)

@@ -7,6 +7,7 @@ from datetime import date
 from typing import TYPE_CHECKING
 
 from world_simulation.actors.council import Council
+from world_simulation.core.command import CommandPolicy
 from world_simulation.core.compat import has_resource_blocks, legacy_sources_field
 from world_simulation.core.dispatcher import MessageQueue
 from world_simulation.core.model import integer, named_records, require
@@ -91,7 +92,8 @@ class ScenarioLoader:
                     'wounded', 'mobilization', 'occupation_policy', 'war_cost',
                     'seasons', 'naval', 'irregular', 'morale', 'disease', 'service', 'war_support',
                     'tactical_profile', 'allowed_scales', 'resource_sources', 'extractable_resources',
-                    'losable_resources', 'movement_domains', 'effects', 'effect_events', 'allegiance_contracts'}
+                    'losable_resources', 'movement_domains', 'effects', 'effect_events', 'allegiance_contracts',
+                    'command', 'group_order_templates'}
         require(isinstance(scenario, dict), 'Сценарий должен быть объектом JSON')
         require(required <= scenario.keys(), f'В сценарии отсутствуют поля: {sorted(required - scenario.keys())}')
         require(scenario.keys() <= required | optional,
@@ -99,6 +101,10 @@ class ScenarioLoader:
         require('house_governance' not in scenario
                 and (scenario.get('politics') is not True or 'government_profiles' in scenario),
                 'Для старого сценария нужны явные government_profiles и правила власти')
+        require('command' not in scenario or isinstance(scenario['command'], dict),
+                'command: ожидается объект')
+        require('group_order_templates' not in scenario or isinstance(scenario['group_order_templates'], dict),
+                'group_order_templates: ожидается объект')
         require(isinstance(scenario['wallets'], dict)
                 and all(isinstance(key, str) and key for key in scenario['wallets']),
                 'wallets: требуется объект с идентификаторами владельцев')
@@ -185,6 +191,20 @@ class ScenarioLoader:
         sim.mobility = MobilityProfiles(sim, scenario.get('movement_domains', {}))
         if sim.units is not None:
             sim.units.mobility = sim.mobility
+        sim.command = CommandPolicy(sim, scenario['command']) if 'command' in scenario else None
+        require(sim.command is not None or not scenario.get('group_order_templates'),
+                'group_order_templates требуют блока command')
+        if sim.units is not None:
+            templates = sim.units.coordination.templates
+            for actor, actions in (sim.council.actions.items() if sim.council is not None else ()):
+                for action in actions:
+                    if action.kind == 'group_order':
+                        require(action.resource in templates, f'{action.id}: неизвестный шаблон группового приказа')
+        if sim.council is not None and sim.units is not None:
+            sim.council.handlers['group_order'] = (
+                lambda actor, action: sim.units.coordination.issue_template(actor, action.resource, sim.note))
+            sim.council.handlers['group_order_cancel'] = (
+                lambda actor, action: sim.units.coordination.cancel(actor, action.resource, sim.note))
         sim.gear = (Gear(sim, scenario['gear']) if 'gear' in scenario else None)
         sim.convoys = (Convoys(sim, scenario['convoys']) if 'convoys' in scenario else None)
         care_outcomes = ('wounded' in scenario and isinstance(scenario['wounded'], dict)

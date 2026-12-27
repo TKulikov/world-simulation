@@ -131,6 +131,8 @@ class PlanExecution:
             elif not sim.units.issue(unit, UnitOrder(sim.turn, actor, unit, op, target,
                                                      opponent=args.get('opponent')), sim.note):
                 status = 'failed'
+            elif sim.units.has_pending_delayed(unit, destination):
+                status = 'delayed'
             elif destination is not None:
                 status = 'moving'
             elif op == 'rest':
@@ -197,7 +199,7 @@ class PlanExecution:
                                   and event['action'] == stage['op'] and event['target'] == args['node']
                                   and event['applied'] for event in sim.current)
                     self.finish_stage(actor, plan, stage, 'done' if applied else 'failed')
-                if status not in ('moving', 'assaulting'):
+                if status not in ('moving', 'assaulting', 'delayed'):
                     continue
                 if stage['op'] == 'action':
                     action = next(action for action in sim.council.actions[actor] if action.id == args['action'])
@@ -205,6 +207,8 @@ class PlanExecution:
                 else:
                     key, destination = args['unit'], args['node']
                 unit = strategy.briefing.commanded_units(actor).get(key)
+                if status == 'delayed' and sim.units.has_pending_delayed(key, destination):
+                    continue
                 march = sim.units.marches.get(key)
                 if unit is not None and march is not None and march.path[-1] == destination:
                     continue

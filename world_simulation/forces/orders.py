@@ -129,8 +129,21 @@ class UnitCommands:
                         'Объединение требует совместимых полномочий')
         return profiles
 
-    def issue(self, key, order, note, *, continuing=False):
+    def issue(self, key, order, note, *, continuing=False, from_schedule=False, bypass_delay=False):
         roster = self.roster
+        cmd = getattr(roster.simulation, 'command', None)
+        if (not bypass_delay and cmd is not None
+                and cmd.should_delay(key, order, continuing=continuing, from_schedule=from_schedule)):
+            delay = cmd.staff_delay(key, order.authority)
+            if delay > 0:
+                roster.command_serial += 1
+                token = roster.command_serial
+                due = roster.simulation.turn + delay
+                record = order.record()
+                roster.command_pending.append({'token': token, 'due': due, 'order': record})
+                note('unit_order_delayed', key, 'Приказ задержан при передаче от штаба', unit=key,
+                     due=due, delay=delay, token=token, order=record)
+                return True
         applied = self.apply_order(key, order, note, continuing=continuing)
         if applied and order.action not in ('besiege', 'prepare_siege', 'cancel_reinforcement',
                                             'surrender_unit', *PARK_ORDERS):
@@ -154,7 +167,11 @@ class UnitCommands:
             return False
         form, unit = roster.forms[key], roster.units[key]
         commander = roster.simulation.allegiances.commander(key, form.owner)
-        if order.authority != commander or commander != form.owner and order.action in (
+        cmd = getattr(roster.simulation, 'command', None)
+        if cmd is not None:
+            if not cmd.order_permitted(key, commander, order.authority, order.action):
+                return False
+        elif order.authority != commander or commander != form.owner and order.action in (
                 'split', 'merge', 'surrender', 'surrender_unit'):
             return False
         if (roster.simulation.convoys is not None and key in roster.simulation.convoys.escorts
@@ -405,7 +422,7 @@ class UnitCommands:
             condition_met = roster.retreats.encircled(order.unit)
         # При отдыхе содержание уже выдано. После слияния его списали бы второй раз.
         already_fed = order.action == 'merge' and order.target in rested
-        applied = condition_met and not already_fed and self.issue(order.unit, order, note)
+        applied = condition_met and not already_fed and self.issue(order.unit, order, note, from_schedule=True)
         if already_fed:
             message = 'Присоединяемый отряд уже получил снабжение на отдыхе'
         elif not condition_met:

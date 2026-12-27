@@ -1,0 +1,104 @@
+{
+  "provider": "mock",
+  "fallback": "wait",
+  "mock": {
+    "west": {
+      "1": {
+        "reason": "Параллельные приказы в пределах бюджета командования.",
+        "objective": "Двигать передний отряд, поднять группу и предложить мир одновременно",
+        "review_turn": 2,
+        "steps": [
+          {
+            "id": "m1",
+            "op": "move",
+            "args": {
+              "unit": "west_forward",
+              "node": "западный стан"
+            },
+            "earliest": 1,
+            "after": []
+          },
+          {
+            "id": "m2",
+            "op": "action",
+            "args": {
+              "action": "приказ группе"
+            },
+            "earliest": 1,
+            "after": []
+          },
+          {
+            "id": "m3",
+            "op": "move",
+            "args": {
+              "unit": "west_reserve",
+              "node": "обход"
+            },
+            "earliest": 1,
+            "after": []
+          },
+          {
+            "id": "d1",
+            "op": "action",
+            "args": {
+              "action": "предложить мир"
+            },
+            "earliest": 1,
+            "after": []
+          }
+        ]
+      }
+    },
+    "commander": {
+      "1": {
+        "reason": "Делегированный командир ведёт свой отряд.",
+        "objective": "Оборона делегированного отряда",
+        "review_turn": 6,
+        "steps": [
+          {
+            "id": "def",
+            "op": "defend",
+            "args": {
+              "unit": "west_third",
+              "node": "западный стан"
+            },
+            "earliest": 1,
+            "after": []
+          }
+        ]
+      }
+    },
+    "east": {
+      "1": {
+        "reason": "Ответ на мирное предложение.",
+        "objective": "Рассмотреть мир",
+        "review_turn": 3,
+        "steps": [
+          {
+            "id": "ew",
+            "op": "wait",
+            "args": {},
+            "earliest": 1,
+            "after": []
+          }
+        ]
+      },
+      "2": {
+        "reason": "Подписание мира после получения предложения.",
+        "objective": "Подписать мир перевала",
+        "review_turn": 8,
+        "steps": [
+          {
+            "id": "sign",
+            "op": "action",
+            "args": {
+              "action": "подписать мир"
+            },
+            "earliest": 3,
+            "after": []
+          }
+        ]
+      }
+    }
+  }
+}

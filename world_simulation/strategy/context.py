@@ -135,8 +135,18 @@ class ContextBuilder:
         sim = strategy.simulation
         if sim.units is None:
             return {}
-        return {key: unit for key, unit in sim.units.units.items()
-                if sim.allegiances.commander(key, sim.units.forms[key].owner) == actor}
+        result = {key: unit for key, unit in sim.units.units.items()
+                  if sim.allegiances.commander(key, sim.units.forms[key].owner) == actor}
+        cmd = getattr(sim, 'command', None)
+        if cmd is not None:
+            delegated = cmd.delegated_units_for(actor)
+            for key in delegated:
+                if key in sim.units.units:
+                    result[key] = sim.units.units[key]
+            for key in list(result):
+                if cmd.is_exclusive(key) and key not in delegated:
+                    del result[key]
+        return result
 
     def _units(self, actor):
         sim = self.strategy.simulation

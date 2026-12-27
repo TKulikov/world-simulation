@@ -10,7 +10,7 @@ from world_simulation.core.model import integer, named_records, require
 from world_simulation.core.persistence import read_checkpoint
 from world_simulation.economy.records import Debt, Depot, Reservation, Store
 from world_simulation.forces.legacy import upgrade_formations
-from world_simulation.forces.coordination import check_group_orders
+from world_simulation.forces.coordination import check_delayed_orders, check_group_orders
 from world_simulation.forces.retreat_history import restore_retreats
 from world_simulation.forces.sieges import check_surrender_depots
 from world_simulation.politics.splits import parse_split
@@ -262,6 +262,7 @@ class CheckpointReader:
         if simulation.units is not None:
             check_surrender_depots(simulation, data)
             check_group_orders(simulation.units, data['journal'], state['units'])
+            check_delayed_orders(simulation.units, data['journal'], state['units'])
             if simulation.units.fatigue is not None:
                 simulation.units.fatigue.restore(state['units'].get('fatigue', {}), data['journal'])
             if simulation.morale is not None:

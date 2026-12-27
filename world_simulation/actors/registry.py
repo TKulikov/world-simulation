@@ -90,7 +90,8 @@ class ActorRegistry:
         for action in actions:
             require(isinstance(action.id, str) and action.id
                     and (action.resource in pool
-                         or action.kind in ('observe', 'rotate', 'deploy', 'survey', 'raid', 'terminate', 'effect')
+                         or action.kind in ('observe', 'rotate', 'deploy', 'survey', 'raid', 'terminate', 'effect',
+                                            'group_order', 'group_order_cancel')
                          or action.kind in POLITICAL_ACTIONS)
                     and integer(action.amount, 1) and isinstance(action.cost, dict)
                     and integer(action.starts, 1) and integer(action.duration, 1)
@@ -118,6 +119,11 @@ class ActorRegistry:
                 action.kind == 'terminate' and action.target in council.resources and action.target != actor
                 and (action.resource in pool or action.resource in council.resources[action.target])
                 and action.duration == 1 and not action.period and action.deliveries == action.amount == 1
+            )
+            valid = valid or (
+                action.kind in ('group_order', 'group_order_cancel') and action.target is None
+                and action.duration == action.deliveries == action.amount == 1
+                and action.station is None
             )
             valid = valid or (
                 action.kind == 'effect' and (action.target is None or isinstance(action.target, str))

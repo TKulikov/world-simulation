@@ -1,6 +1,6 @@
 """Движение и учёт обычных формирований на общей карте."""
 
-from dataclasses import asdict
+from dataclasses import asdict, replace
 
 from world_simulation.core.graph import distance_graph
 from world_simulation.core.model import combat_rating, integer, named_records, require
@@ -61,7 +61,9 @@ class Units:
                     and card['id'] == key and isinstance(card['source'], str) and card['source']
                     and card['movement'] == [unit.speed, self.forms[key].control, unit.capacity],
                     f'{key}: профиль не совпадает с исходной карточкой')
-        self.coordination = Coordination(self, data.get('group_orders', []))
+        self.coordination = Coordination(self, data.get('group_orders', []), data.get('group_order_templates', {}))
+        self.command_serial = 0
+        self.command_pending: list[dict] = []
         self.field_battle = FieldBattle(self, data['field_battle']) if 'field_battle' in data else None
         self.fatigue = Fatigue(self, data['fatigue']) if 'fatigue' in data else None
         self.declared_profiles = self.commands.validate_orders(self.orders)
@@ -73,6 +75,11 @@ class Units:
     @property
     def reinforcement_sites(self):
         return self.reinforcements.sites
+
+    def has_pending_delayed(self, key, target=None):
+        return any(row['order'].get('unit') == key
+                   and (target is None or row['order'].get('target') == target)
+                   for row in self.command_pending)
 
     def set_composition(self, key, form):
         """Обновляем зависимые показатели до следующей проверки приказа или снабжения."""
@@ -181,7 +188,25 @@ class Units:
         rested = set(rested)
         orders = [order for order in self.orders if order.turn == turn]
         orders.extend(self.planned_orders)
+        scheduled_now = {order.unit for order in orders}
         self.planned_orders.clear()
+        cmd = getattr(self.simulation, 'command', None)
+        if self.command_pending:
+            due_now = [row for row in self.command_pending if row['due'] <= turn]
+            if due_now:
+                self.command_pending = [row for row in self.command_pending if row['due'] > turn]
+                for row in sorted(due_now, key=lambda r: r['token']):
+                    order = replace(UnitOrder(**row['order']), turn=turn)
+                    applied = self.issue(order.unit, order, note, bypass_delay=True)
+                    note('unit_order', order.unit, 'Исполнен приказ, полученный с задержкой', action=order.action,
+                         applied=applied, target=order.target, token=row['token'], delivered=True,
+                         **({'opponent': order.opponent} if order.opponent is not None else {}))
+                    if applied:
+                        scheduled_now.add(order.unit)
+        if cmd is not None and cmd.delegates:
+            for order in cmd.auto_orders(turn, scheduled_now):
+                orders.append(order)
+                scheduled_now.add(order.unit)
         forts = self.simulation.fortifications
         previous_damage = forts.damage_taken.copy() if forts is not None and forts.sites else {}
         arrivals = (self.movement.recent_arrivals() if (
@@ -302,6 +327,9 @@ class Units:
                 **({'marches': {key: asdict(march) for key, march in self.marches.items()}}
                    if self.marches else {}),
                 **({'group_orders': self.coordination.snapshot()} if self.coordination.active else {}),
+                **({'command_orders': {'serial': self.command_serial,
+                                      'pending': [dict(row) for row in self.command_pending]}}
+                   if getattr(self.simulation, 'command', None) is not None else {}),
                 **({'defend_state': self.field_battle.snapshot()}
                    if self.field_battle is not None and self.field_battle.defend else {}),
                 **({'fatigue': self.fatigue.snapshot()}
@@ -366,6 +394,13 @@ class Units:
         if 'disputes' in state:
             self.battles.restore_disputes(state['disputes'])
         self.coordination.restore(state.get('group_orders', {}))
+        if getattr(self.simulation, 'command', None) is not None:
+            saved_cmd = state.get('command_orders')
+            require(isinstance(saved_cmd, dict) and set(saved_cmd) == {'serial', 'pending'}
+                    and integer(saved_cmd['serial']) and isinstance(saved_cmd['pending'], list),
+                    'Некорректное состояние задержанных приказов')
+            self.command_serial = saved_cmd['serial']
+            self.command_pending = [dict(row) for row in saved_cmd['pending']]
         if self.field_battle is not None:
             self.field_battle.restore(state.get('defend_state', {}))
 
@@ -390,8 +425,9 @@ class Units:
     def stop(self, unit):
         return self.movement.stop(unit)
 
-    def issue(self, key, order, note, *, continuing=False):
-        return self.commands.issue(key, order, note, continuing=continuing)
+    def issue(self, key, order, note, *, continuing=False, from_schedule=False, bypass_delay=False):
+        return self.commands.issue(key, order, note, continuing=continuing, from_schedule=from_schedule,
+                                   bypass_delay=bypass_delay)
 
     def validate_orders(self, orders):
         return self.commands.validate_orders(orders)

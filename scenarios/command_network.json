@@ -1,0 +1,417 @@
+{
+  "version": 2,
+  "start": "0101-04-01",
+  "seed": 7,
+  "nodes": [
+    "западный стан",
+    "передний пост",
+    "обход",
+    "перевал",
+    "восточный лагерь"
+  ],
+  "edges": {
+    "путь помощи": {
+      "nodes": [
+        "западный стан",
+        "перевал"
+      ],
+      "cost": 1
+    },
+    "дорога на обход": {
+      "nodes": [
+        "западный стан",
+        "обход"
+      ],
+      "cost": 1
+    },
+    "обходная дорога": {
+      "nodes": [
+        "обход",
+        "перевал"
+      ],
+      "cost": 1
+    },
+    "передний путь": {
+      "nodes": [
+        "западный стан",
+        "передний пост"
+      ],
+      "cost": 1
+    },
+    "подход к перевалу": {
+      "nodes": [
+        "передний пост",
+        "перевал"
+      ],
+      "cost": 1
+    },
+    "восточная дорога": {
+      "nodes": [
+        "перевал",
+        "восточный лагерь"
+      ],
+      "cost": 1
+    }
+  },
+  "routes": {
+    "долина перевала": {
+      "edges": [
+        "путь помощи",
+        "дорога на обход",
+        "обходная дорога",
+        "передний путь",
+        "подход к перевалу",
+        "восточная дорога"
+      ],
+      "authority": "west"
+    }
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "западный стан": {
+        "label": "Западный стан",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "west"
+      },
+      "передний пост": {
+        "label": "Передний пост",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "west"
+      },
+      "обход": {
+        "label": "Обход",
+        "source": "Учебная карта",
+        "provenance": "hypothesis"
+      },
+      "перевал": {
+        "label": "Перевал",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "east",
+        "defense_bonus": 1
+      },
+      "восточный лагерь": {
+        "label": "Восточный лагерь",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "east"
+      }
+    },
+    "links": {
+      "путь помощи": {
+        "nodes": [
+          "западный стан",
+          "перевал"
+        ],
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "edge": "путь помощи"
+      },
+      "дорога на обход": {
+        "nodes": [
+          "западный стан",
+          "обход"
+        ],
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "edge": "дорога на обход"
+      },
+      "обходная дорога": {
+        "nodes": [
+          "обход",
+          "перевал"
+        ],
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "edge": "обходная дорога"
+      },
+      "передний путь": {
+        "nodes": [
+          "западный стан",
+          "передний пост"
+        ],
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "edge": "передний путь"
+      },
+      "подход к перевалу": {
+        "nodes": [
+          "передний пост",
+          "перевал"
+        ],
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "edge": "подход к перевалу"
+      },
+      "восточная дорога": {
+        "nodes": [
+          "перевал",
+          "восточный лагерь"
+        ],
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "edge": "восточная дорога"
+      }
+    }
+  },
+  "wallets": {
+    "west": 0,
+    "east": 0
+  },
+  "stores": {},
+  "offers": {},
+  "caravans": {},
+  "depots": {
+    "запас переднего поста": {
+      "owner": "west",
+      "node": "передний пост",
+      "profile": "пехота",
+      "stock": 20,
+      "field_issue_per_turn": 4
+    },
+    "запас перевала": {
+      "owner": "east",
+      "node": "перевал",
+      "profile": "пехота",
+      "stock": 20,
+      "field_issue_per_turn": 4
+    }
+  },
+  "actors": {
+    "west": {
+      "provenance": "example",
+      "resources": {},
+      "goals": [],
+      "actions": [
+        {
+          "id": "предложить мир",
+          "kind": "propose_accord",
+          "resource": "мир перевала",
+          "amount": 1,
+          "cost": {}
+        },
+        {
+          "id": "приказ группе",
+          "kind": "group_order",
+          "resource": "совместная оборона",
+          "amount": 1,
+          "cost": {}
+        },
+        {
+          "id": "отзыв группы",
+          "kind": "group_order_cancel",
+          "resource": "совместная оборона@2",
+          "amount": 1,
+          "cost": {}
+        }
+      ]
+    },
+    "east": {
+      "provenance": "example",
+      "resources": {},
+      "goals": [],
+      "actions": [
+        {
+          "id": "подписать мир",
+          "kind": "sign_accord",
+          "resource": "мир перевала",
+          "amount": 1,
+          "cost": {}
+        }
+      ]
+    },
+    "commander": {
+      "provenance": "example",
+      "resources": {},
+      "goals": [],
+      "actions": []
+    }
+  },
+  "formations": {
+    "west_forward": {
+      "owner": "west",
+      "node": "передний пост",
+      "control": 2,
+      "combat": 2,
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "west_reserve": {
+      "owner": "west",
+      "node": "западный стан",
+      "control": 2,
+      "combat": 2,
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "east_guard": {
+      "owner": "east",
+      "node": "перевал",
+      "control": 2,
+      "combat": 2,
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "west_second": {
+      "owner": "west",
+      "node": "западный стан",
+      "control": 2,
+      "combat": 2,
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "west_third": {
+      "owner": "west",
+      "node": "западный стан",
+      "control": 2,
+      "combat": 2,
+      "scale": "ordinary",
+      "provenance": "example"
+    }
+  },
+  "units": {
+    "west_forward": {
+      "role": "дозор",
+      "profile": "пехота",
+      "speed": 1,
+      "reserve": 16,
+      "capacity": 16,
+      "readiness": 2,
+      "upkeep": 1,
+      "routes": [
+        "долина перевала"
+      ]
+    },
+    "west_reserve": {
+      "role": "резерв",
+      "profile": "пехота",
+      "speed": 1,
+      "reserve": 16,
+      "capacity": 16,
+      "readiness": 2,
+      "upkeep": 1,
+      "routes": [
+        "долина перевала"
+      ]
+    },
+    "east_guard": {
+      "role": "гарнизон",
+      "profile": "пехота",
+      "speed": 1,
+      "reserve": 16,
+      "capacity": 16,
+      "readiness": 2,
+      "upkeep": 1,
+      "routes": [
+        "долина перевала"
+      ]
+    },
+    "west_second": {
+      "role": "резерв",
+      "profile": "пехота",
+      "speed": 1,
+      "reserve": 16,
+      "capacity": 16,
+      "readiness": 2,
+      "upkeep": 1,
+      "routes": [
+        "долина перевала"
+      ]
+    },
+    "west_third": {
+      "role": "резерв",
+      "profile": "пехота",
+      "speed": 1,
+      "reserve": 16,
+      "capacity": 16,
+      "readiness": 2,
+      "upkeep": 1,
+      "routes": [
+        "долина перевала"
+      ]
+    }
+  },
+  "wars": {
+    "перевал": {
+      "parties": [
+        "west",
+        "east"
+      ],
+      "initial": "war",
+      "goals": {
+        "запад держит перевал": {
+          "side": "west",
+          "node": "перевал",
+          "state": "control",
+          "hold": 2
+        },
+        "восток держит перевал": {
+          "side": "east",
+          "node": "перевал",
+          "state": "control",
+          "hold": 3
+        }
+      }
+    }
+  },
+  "reconnaissance": {
+    "delivery_delay": 1
+  },
+  "diplomatic_accords": {
+    "мир перевала": {
+      "proposer": "west",
+      "parties": [
+        "west",
+        "east"
+      ],
+      "purpose": "Мир после достижения цели",
+      "duration": 4,
+      "peace": "перевал"
+    }
+  },
+  "command": {
+    "budget": {
+      "limit": 3,
+      "categories": {
+        "military": 2,
+        "diplomacy": 1
+      }
+    },
+    "staffs": {
+      "west": [
+        "обход"
+      ]
+    },
+    "comms": {
+      "hop_delay": 1,
+      "free_hops": 1
+    },
+    "delegates": [
+      {
+        "authority": "west",
+        "delegate": "commander",
+        "units": [
+          "west_third"
+        ],
+        "actions": [
+          "move",
+          "defend"
+        ],
+        "exclusive": true
+      }
+    ]
+  },
+  "group_order_templates": {
+    "совместная оборона": {
+      "units": [
+        "west_reserve",
+        "west_second"
+      ],
+      "action": "defend",
+      "duration": 3
+    }
+  }
+}

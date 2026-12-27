@@ -2,7 +2,8 @@
 
 import json
 
-from world_simulation.core.dispatcher import PlannedOrder, order_id
+from world_simulation.core.command import stage_category
+from world_simulation.core.dispatcher import PlannedOrder, order_id, record_id
 from world_simulation.core.model import integer, require
 from world_simulation.core.persistence import fingerprint
 from world_simulation.strategy.context import ContextBuilder
@@ -110,7 +111,7 @@ class Strategy:
             if row['accepted']:
                 plan = parse_plan(record['proposal'], Context(actor, turn, digest, body))
                 require(set(row['status']) == {stage.id for stage in plan.steps}
-                        and all(status in ('ready', 'done', 'moving', 'assaulting', 'project', 'survey', 'recruiting', 'failed')
+                        and all(status in ('ready', 'done', 'moving', 'assaulting', 'project', 'survey', 'recruiting', 'failed', 'delayed')
                                 for status in row['status'].values()), 'Некорректное состояние этапов')
                 for stage in plan.steps:
                     if row['status'][stage.id] == 'assaulting':
@@ -216,6 +217,27 @@ class Strategy:
             if rejected_now or active is None or not active['accepted']:
                 continue
             proposal = self.records[active['record']]['proposal']
+            cmd = getattr(sim, 'command', None)
+            if cmd is not None and cmd.parallel:
+                used_units = set()
+                unit_ids = set(sim.units.units) if sim.units is not None else set()
+                for row in proposal['steps']:
+                    if not (active['status'][row['id']] == 'ready' and sim.turn >= row['earliest']
+                            and all(active['status'][key] == 'done' for key in row['after'])):
+                        continue
+                    unit_args = {row['args'].get('unit')} - {None}
+                    target_arg = row['args'].get('target')
+                    if target_arg in unit_ids:
+                        unit_args.add(target_arg)
+                    if unit_args & used_units:
+                        continue
+                    used_units.update(unit_args)
+                    stage = Stage(**row)
+                    orders.append(PlannedOrder(
+                        record_id(sim.turn, 'actor', actor, row['id']), actor, actor,
+                        StrategicOrder(actor, stage), stage.op != 'wait',
+                        category=stage_category(sim, actor, stage)))
+                continue
             for row in proposal['steps']:
                 if (active['status'][row['id']] == 'ready' and sim.turn >= row['earliest']
                         and all(active['status'][key] == 'done' for key in row['after'])):
