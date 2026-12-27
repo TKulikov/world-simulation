@@ -356,6 +356,174 @@ class ContextBuilder:
             ]
             body['history_window'] = {'reports_recent': 40, 'own_decisions': 4, 'own_order_turns': 6}
 
+    def _add_campaign_context(self, body, actor, units):
+        from copy import deepcopy
+        from world_simulation.strategy.campaign import CAMPAIGN_DEFAULTS
+        from collections import Counter
+
+        sim = self.strategy.simulation
+        roster = sim.units
+        goal_nodes = []
+        for w in sim.wars.rules.values():
+            for g in (w.goals or {}).values():
+                if g.get('side') == actor:
+                    if g.get('node'):
+                        goal_nodes.append(g['node'])
+                    elif g.get('settlement'):
+                        goal_nodes.append(g['settlement'])
+                    else:
+                        goal_nodes.extend(g.get('nodes', []))
+        relevant_nodes = {row['node'] for row in units.values()} | set(goal_nodes)
+        for row in units.values():
+            relevant_nodes.update(row.get('conflict_targets', {}).keys())
+
+        intel = {}
+        if sim.recon is not None:
+            for (own, node), report in sorted(sim.recon.known.items()):
+                if own != actor or node not in relevant_nodes:
+                    continue
+                by_side = {}
+                for uinfo in report.get('units', {}).values():
+                    s = uinfo['owner']
+                    row = by_side.setdefault(s, {'mid': 0, 'low': 0, 'high': 0, 'units': 0})
+                    hc = uinfo.get('headcount', 0)
+                    row['mid'] += hc
+                    row['low'] += uinfo.get('low', hc)
+                    row['high'] += uinfo.get('high', hc)
+                    row['units'] += 1
+                intel[node] = {
+                    'holder': report.get('holder'), 'observed': report.get('observed'),
+                    'reliability': report.get('reliability'), 'sides': by_side,
+                    'width': (sim.units.field_battle.width(node) if sim.units.field_battle is not None else None),
+                    'defense_bonus': (sim.map['places'][node].get('defense_bonus', 0) if sim.map is not None else 0),
+                    'siege_reduction': (sim.map['places'][node].get('siege_reduction', 0) if sim.map is not None else 0),
+                }
+
+        for key, urow in units.items():
+            if key not in roster.units:
+                continue
+            form, unit = roster.forms[key], roster.units[key]
+            purs = {}
+            fat = sim.units.fatigue
+            if fat is not None and unit.target is None and key not in roster.battles.assaults:
+                for fk, fform in sorted(roster.forms.items()):
+                    if fk not in roster.units or fform.owner == form.owner:
+                        continue
+                    if sim.wars.enabled and not sim.wars.hostile(form.owner, fform.owner):
+                        continue
+                    if fk not in roster.retreats.active and fk not in fat.retreat_turns:
+                        continue
+                    pt = fat.pursuit_node(key, fform.owner, fform.node)
+                    if pt is not None:
+                        purs.setdefault(pt, [])
+                        if fform.owner not in purs[pt]:
+                            purs[pt].append(fform.owner)
+            if purs:
+                urow['pursuit_targets'] = {k: sorted(v) for k, v in sorted(purs.items())}
+            siege = sim.units.sieges.active.get(key)
+            if siege is not None:
+                urow['siege_blockading'] = True
+                urow['siege_target'] = siege.target
+                if siege.prepared_turn is not None:
+                    urow['siege_prepared'] = True
+            if (sim.convoys is not None and key not in sim.convoys.escorts and unit.target is None
+                    and roster.mobility.ground_capable(key) and form.troops):
+                esc = sorted(ck for ck, c in sim.caravans.items()
+                              if (c.owner == actor or c.node == form.node)
+                              and ck not in sim.convoys.escorts.values())
+                if esc:
+                    urow['escort_targets'] = esc
+
+            share = self._campaign_split_share(sim, key)
+            if share is not None:
+                urow['split_share'] = share
+
+            merges = []
+            for other in sorted(units):
+                if other == key or other not in roster.units or other in sim.contacts.holders.values():
+                    continue
+                if sim.siege_parks is not None and other in sim.siege_parks.definitions:
+                    continue
+                aform, u2 = roster.forms[other], roster.units[other]
+                if (u2.target is not None or other in roster.marches or other in roster.battles.assaults
+                        or other in roster.sieges.active or other in roster.retreats.active
+                        or (form.node, form.owner) != (aform.node, aform.owner)
+                        or sim.allegiances.commander(other, aform.owner) != aform.owner
+                        or (unit.role, unit.profile, unit.speed, unit.routes, unit.review_after, unit.mobility)
+                        != (u2.role, u2.profile, u2.speed, u2.routes, u2.review_after, u2.mobility)):
+                    continue
+                merges.append(other)
+            if (merges and unit.target is None and key not in roster.battles.assaults
+                    and key not in roster.sieges.active and key not in roster.retreats.active
+                    and key not in roster.marches):
+                urow['merge_targets'] = merges
+
+        if any('pursuit_targets' in r for r in units.values()):
+            body['operations']['pursue'] = ('unit', 'node', 'opponent')
+        if any('escort_targets' in r for r in units.values()):
+            body['operations']['escort'] = ('unit', 'node')
+
+        body['campaign'] = {
+            'config': {k: deepcopy(v) for k, v in sim.campaign_rules.items()
+                       if k not in CAMPAIGN_DEFAULTS or CAMPAIGN_DEFAULTS[k] != v},
+            'node_owners': ({n: sim.map['places'][n].get('owner') for n in sorted(sim.nodes)}
+                            if sim.map is not None else {}),
+            'intel': intel,
+            'command_budget': deepcopy(sim.command.budget) if sim.command is not None else None,
+            'command_parallel': bool(sim.command.parallel) if sim.command is not None else False,
+        }
+
+    @staticmethod
+    def _campaign_split_share(sim, key):
+        from collections import Counter
+        from world_simulation.core.model import combat_points, combat_value
+        roster = sim.units
+        form, unit = roster.forms[key], roster.units[key]
+        if not form.troops or sum(form.troops.values()) < 4:
+            return None
+        if unit.target is not None or key in roster.retreats.active or unit.readiness < 0.5:
+            return None
+        min_head = max(40, int(getattr(roster.simulation, 'campaign_rules', None)
+                                      and roster.simulation.campaign_rules.get('split_min_head', 40) or 40))
+        if unit.reserve < 3 * max(1, unit.upkeep) or sum(form.troops.values()) < min_head:
+            return None
+        moved = {k: v // 2 for k, v in form.troops.items() if v // 2 > 0}
+        if not moved or any(v <= 0 for v in moved.values()):
+            return None
+        parent_counts = Counter(form.troops) - Counter(moved)
+        if not parent_counts or sum(parent_counts.values()) <= 0:
+            return None
+        by_people = unit.profile in roster.supply.rations_per_supply
+        if not by_people and unit.upkeep < 2:
+            return None
+        c_cap = unit.capacity // 2
+        c_res = min(unit.reserve // 2, c_cap)
+        det = roster.troops.with_counts(form, moved)
+        par = roster.troops.with_counts(form, parent_counts)
+        read_pts = combat_points(unit.readiness)
+        det_pts = combat_points(det.combat)
+        par_pts = combat_points(par.combat)
+        child_r = min(read_pts // 2, det_pts, max(0, read_pts - par_pts))
+        r_val = combat_value(child_r)
+        upkeep = roster.supply.upkeep(unit.profile, moved) if by_people else max(1, unit.upkeep // 2)
+        share = {
+            'control': 0, 'reserve': c_res, 'capacity': c_cap, 'readiness': r_val, 'upkeep': upkeep,
+            'combat': det.combat, 'troops': moved,
+        }
+        available = {'control': form.control, 'combat': form.combat, 'capacity': unit.capacity,
+                     'reserve': unit.reserve, 'readiness': unit.readiness}
+        if any(share.get(n, 0) > value for n, value in available.items()):
+            return None
+        if share['reserve'] > share['capacity']:
+            return None
+        if unit.reserve - share['reserve'] > unit.capacity - share['capacity']:
+            return None
+        if by_people and share['upkeep'] != roster.supply.upkeep(unit.profile, moved):
+            return None
+        if share['readiness'] > det.combat or (read_pts - child_r) > par_pts:
+            return None
+        return share
+
     @staticmethod
     def _trim_history(body, keep):
         for section in ('fortifications', 'settlements', 'demography'):
@@ -384,8 +552,79 @@ class ContextBuilder:
                                   'sides': row.get('sides', {})}
                            for node, row in body['reconnaissance'].items()}
                 body['reconnaissance'] = compact if compact != body['reconnaissance'] else {}
+            elif not body.get('_trim_prev_slim') and isinstance(body.get('previous'), dict) and body['previous']:
+                prev = body['previous']
+                slim_prev = {k: prev.get(k) for k in ('turn', 'status') if k in prev}
+                if prev.get('proposal'):
+                    slim_prev['proposal'] = {
+                        'steps': [{'id': st['id'], 'op': st['op'],
+                                   'args': {k: v for k, v in st.get('args', {}).items() if k != 'share'}}
+                                 for st in prev['proposal'].get('steps', [])]
+                    }
+                body['previous'] = slim_prev
+                body['_trim_prev_slim'] = True
+            elif not body.get('_trim_units_slim') and any(
+                    any(k in u for k in ('troops', 'branches', 'branch_limits', 'quality', 'rations',
+                                         'rations_per_supply', 'effective_readiness', 'reserve_turns', 'progress', 'role'))
+                    for u in body['units'].values()):
+                for u in body['units'].values():
+                    for k in ('troops', 'branches', 'branch_limits', 'quality', 'rations',
+                              'rations_per_supply', 'effective_readiness', 'reserve_turns', 'progress', 'role'):
+                        u.pop(k, None)
+                body['_trim_units_slim'] = True
+            elif body.get('order_history'):
+                body['order_history'] = []
+            elif body.get('decision_history'):
+                body['decision_history'] = []
+            elif body.get('campaign') and 'node_owners' in body['campaign'] and not body.get('_trim_camp_nodes'):
+                camp = body['campaign']
+                keep_nodes = ({u['node'] for u in body['units'].values()} | set(camp.get('intel', {}))
+                              | set(body.get('fortifications', {})) | set(body.get('settlements', {})))
+                for w in body.get('wars', {}).values():
+                    for g in w.get('goals', {}).values():
+                        keep_nodes.update(n for n in (g.get('node'), g.get('settlement')) if n)
+                        keep_nodes.update(g.get('nodes', ()))
+                for t in body.get('diplomacy', {}).get('talks', []):
+                    for field in ('transfer_nodes', 'control_nodes', 'zone_nodes'):
+                        keep_nodes.update((t.get('params') or {}).get(field) or [])
+                camp['node_owners'] = {n: v for n, v in camp.get('node_owners', {}).items() if n in keep_nodes}
+                body['_trim_camp_nodes'] = True
+            elif (body.get('units') and not body.get('_trim_shares')
+                  and any('split_share' in u or 'merge_targets' in u for u in body['units'].values())):
+                for u in body['units'].values():
+                    u.pop('split_share', None)
+                    u.pop('merge_targets', None)
+                body['_trim_shares'] = True
+            elif (body.get('units') and not body.get('_trim_edges_local')
+                  and any(len(u.get('edges', ())) > sum(1 for e in u.get('edges', ()) if u['node'] in e)
+                          for u in body['units'].values())):
+                for u in body['units'].values():
+                    u['edges'] = [e for e in u.get('edges', ()) if u['node'] in e]
+                body['_trim_edges_local'] = True
+            elif body.get('campaign', {}).get('intel') and not body.get('_trim_intel_rows'):
+                for row in body['campaign']['intel'].values():
+                    row.pop('holder', None)
+                    row.pop('observed', None)
+                    row.pop('reliability', None)
+                    for sr in row.get('sides', {}).values():
+                        sr.pop('units', None)
+                body['_trim_intel_rows'] = True
+            elif len(body.get('evidence', [])) > 4:
+                body['evidence'] = body['evidence'][-4:]
+            elif body.get('evidence'):
+                body['evidence'] = []
+            elif body.get('unit_history'):
+                body['unit_history'] = []
+            elif ((body.get('fortifications') and any(v for v in body['fortifications'].values()))
+                  or (body.get('settlements') and any(v for v in body['settlements'].values()))):
+                body['fortifications'] = {n: {} for n in body.get('fortifications', {})}
+                body['settlements'] = {n: {} for n in body.get('settlements', {})}
             else:
                 break
+        for flag in ('_trim_units_slim', '_trim_prev_slim', '_trim_camp_nodes', '_trim_shares',
+                     '_trim_edges_local', '_trim_intel_rows'):
+            body.pop(flag, None)
+            body.pop(flag, None)
 
     def context(self, actor, evidence, previous, cause):
         strategy = self.strategy
@@ -558,6 +797,8 @@ class ContextBuilder:
                 for key, details in body['troop_types'].items():
                     details['rations'] = types[key].rations
         self._add_profile(body, actor, view, known_nodes)
+        if getattr(sim, 'campaign_rules', None) is not None:
+            self._add_campaign_context(body, actor, units)
         self._trim_history(body, keep)
         return Context(actor, sim.turn, fingerprint(body),
                        json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(',', ':')))

@@ -141,6 +141,11 @@ class ActorRegistry:
                 and action.station is None
             )
             valid = valid or (
+                action.kind == 'diplomacy' and (action.target is None or isinstance(action.target, str))
+                and action.duration == action.deliveries == 1 and integer(action.period) and action.period >= 0
+                and action.station is None
+            )
+            valid = valid or (
                 action.kind in ('group_order', 'group_order_cancel') and action.target is None
                 and action.duration == action.deliveries == action.amount == 1
                 and action.station is None

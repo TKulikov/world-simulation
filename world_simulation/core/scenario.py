@@ -66,6 +66,7 @@ from world_simulation.politics.diplomacy import Diplomacy
 from world_simulation.politics.unions import Unions
 from world_simulation.politics.war_dynamics import WarDynamics
 from world_simulation.forces.warfare import Warfare
+from world_simulation.strategy.campaign import validate_campaign_rules
 from world_simulation.world.infrastructure import Infrastructure
 from world_simulation.world.spaces import SpaceHierarchy, parse_space_layers
 from world_simulation.world.geography import Scales, regional_map
@@ -119,7 +120,7 @@ class ScenarioLoader:
                     'command', 'group_order_templates', 'covert', 'space_layers', 'climate', 'infrastructure',
                     'demography', 'labor', 'recipes', 'market_pricing', 'fiscal', 'finance', 'institutions',
                     'society', 'knowledge', 'diplomacy', 'diplomatic_templates', 'unions',
-                    'war_dynamics', 'warfare'}
+                    'war_dynamics', 'warfare', 'campaign'}
         require(isinstance(scenario, dict), 'Сценарий должен быть объектом JSON')
         require(required <= scenario.keys(), f'В сценарии отсутствуют поля: {sorted(required - scenario.keys())}')
         require(scenario.keys() <= required | optional,
@@ -373,3 +374,5 @@ class ScenarioLoader:
         sim.warfare = Warfare(sim, scenario['warfare']) if 'warfare' in scenario else None
         if sim.warfare is not None and sim.council is not None:
             sim.council.handlers['warfare'] = sim.warfare.apply_action
+        sim.campaign_rules = (validate_campaign_rules(scenario['campaign'], scenario)
+                              if 'campaign' in scenario else None)

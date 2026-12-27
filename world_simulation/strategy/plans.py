@@ -323,7 +323,17 @@ def parse_plan(proposal, context):
                 if unit['node'] in data.get('settlements', {}):
                     check(len(unit['besiegers']) == 1, 'unavailable_now', arg + '.opponent',
                           'при нескольких осаждающих сторонах капитуляция недоступна')
-        if op in FORT_ORDERS:
+        if op == 'pursue':
+            unit = data['units'][args['unit']]
+            purs = unit.get('pursuit_targets', {})
+            check(isinstance(purs, dict) and args['node'] in purs and isinstance(args['opponent'], str)
+                  and args['opponent'] in purs[args['node']],
+                  'mandate', arg + '.node', 'нужна цель преследования из pursuit_targets')
+        elif op == 'escort':
+            unit = data['units'][args['unit']]
+            check(isinstance(args['node'], str) and args['node'] in unit.get('escort_targets', ()),
+                  'mandate', arg + '.node', 'нужен обоз из escort_targets')
+        elif op in FORT_ORDERS:
             unit = data['units'][args['unit']]
             check(op in unit.get('fort_orders', ()), 'mandate', arg + '.unit',
                   'нужен отряд с таким приказом в fort_orders')
@@ -394,7 +404,8 @@ def parse_plan(proposal, context):
                       arg + '.action', 'для немедленного действия в view.action_limits_now требуется null')
         if op == 'offer':
             terms = data['actions'][args['action']]
-            check(terms['kind'] in ('request', 'treaty', 'ultimatum'), 'mandate', arg + '.action',
+            allow_dip = terms['kind'] == 'diplomacy' and 'campaign' in data
+            check(terms['kind'] in ('request', 'treaty', 'ultimatum') or allow_dip, 'mandate', arg + '.action',
                   'для offer требуется действие с kind request, treaty или ultimatum')
             number(args['amount'], arg + '.amount', 1, terms['amount'])
         if 'request' in args:

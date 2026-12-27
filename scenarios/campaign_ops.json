@@ -1,0 +1,893 @@
+{
+  "version": 2,
+  "start": "2100-01-01",
+  "days_per_turn": 2,
+  "seed": 42,
+  "nodes": [
+    "долина_а",
+    "перевал_а",
+    "цель",
+    "боковой",
+    "глубина",
+    "узкий"
+  ],
+  "edges": {
+    "e_ap": {
+      "nodes": [
+        "долина_а",
+        "перевал_а"
+      ],
+      "cost": 1
+    },
+    "e_pc": {
+      "nodes": [
+        "перевал_а",
+        "цель"
+      ],
+      "cost": 1
+    },
+    "e_pb": {
+      "nodes": [
+        "перевал_а",
+        "боковой"
+      ],
+      "cost": 1
+    },
+    "e_bg": {
+      "nodes": [
+        "боковой",
+        "глубина"
+      ],
+      "cost": 1
+    },
+    "e_cg": {
+      "nodes": [
+        "цель",
+        "глубина"
+      ],
+      "cost": 1
+    },
+    "e_cu": {
+      "nodes": [
+        "цель",
+        "узкий"
+      ],
+      "cost": 1
+    },
+    "e_ug": {
+      "nodes": [
+        "узкий",
+        "глубина"
+      ],
+      "cost": 1
+    }
+  },
+  "wallets": {
+    "alpha": 300,
+    "beta": 300
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "долина_а": {
+        "label": "Долина А",
+        "source": "тест",
+        "provenance": "hypothesis",
+        "owner": "alpha",
+        "defense_bonus": 3
+      },
+      "перевал_а": {
+        "label": "Перевал А",
+        "source": "тест",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "цель": {
+        "label": "Цель",
+        "source": "тест",
+        "provenance": "hypothesis",
+        "owner": "beta",
+        "defense_bonus": 4,
+        "siege_reduction": 2
+      },
+      "боковой": {
+        "label": "Боковой",
+        "source": "тест",
+        "provenance": "hypothesis"
+      },
+      "глубина": {
+        "label": "Глубина",
+        "source": "тест",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "узкий": {
+        "label": "Узкий",
+        "source": "тест",
+        "provenance": "hypothesis",
+        "owner": "beta",
+        "defense_bonus": 2
+      }
+    },
+    "links": {
+      "e_ap": {
+        "nodes": [
+          "долина_а",
+          "перевал_а"
+        ],
+        "source": "тест",
+        "provenance": "hypothesis",
+        "edge": "e_ap"
+      },
+      "e_pc": {
+        "nodes": [
+          "перевал_а",
+          "цель"
+        ],
+        "source": "тест",
+        "provenance": "hypothesis",
+        "edge": "e_pc"
+      },
+      "e_pb": {
+        "nodes": [
+          "перевал_а",
+          "боковой"
+        ],
+        "source": "тест",
+        "provenance": "hypothesis",
+        "edge": "e_pb"
+      },
+      "e_bg": {
+        "nodes": [
+          "боковой",
+          "глубина"
+        ],
+        "source": "тест",
+        "provenance": "hypothesis",
+        "edge": "e_bg"
+      },
+      "e_cg": {
+        "nodes": [
+          "цель",
+          "глубина"
+        ],
+        "source": "тест",
+        "provenance": "hypothesis",
+        "edge": "e_cg"
+      },
+      "e_cu": {
+        "nodes": [
+          "цель",
+          "узкий"
+        ],
+        "source": "тест",
+        "provenance": "hypothesis",
+        "edge": "e_cu"
+      },
+      "e_ug": {
+        "nodes": [
+          "узкий",
+          "глубина"
+        ],
+        "source": "тест",
+        "provenance": "hypothesis",
+        "edge": "e_ug"
+      }
+    }
+  },
+  "routes": {
+    "маршрут_фронт": {
+      "edges": [
+        "e_ap",
+        "e_pc",
+        "e_pb",
+        "e_bg",
+        "e_cg",
+        "e_cu",
+        "e_ug"
+      ],
+      "authority": "alpha"
+    }
+  },
+  "actors": {
+    "alpha": {
+      "provenance": "hypothesis",
+      "resources": {
+        "серебро": 300
+      },
+      "goals": [],
+      "actions": [
+        {
+          "id": "dp_propose",
+          "kind": "diplomacy",
+          "resource": "серебро",
+          "amount": 120,
+          "cost": {},
+          "duration": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_counter",
+          "kind": "diplomacy",
+          "resource": "серебро",
+          "amount": 120,
+          "cost": {},
+          "duration": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_sign",
+          "kind": "diplomacy",
+          "resource": "серебро",
+          "amount": 10,
+          "cost": {},
+          "duration": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_reject",
+          "kind": "diplomacy",
+          "resource": "серебро",
+          "amount": 10,
+          "cost": {},
+          "duration": 1,
+          "period": 0,
+          "starts": 1
+        }
+      ]
+    },
+    "beta": {
+      "provenance": "hypothesis",
+      "resources": {
+        "серебро": 300
+      },
+      "goals": [],
+      "actions": [
+        {
+          "id": "dp_propose",
+          "kind": "diplomacy",
+          "resource": "серебро",
+          "amount": 120,
+          "cost": {},
+          "duration": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_counter",
+          "kind": "diplomacy",
+          "resource": "серебро",
+          "amount": 120,
+          "cost": {},
+          "duration": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_sign",
+          "kind": "diplomacy",
+          "resource": "серебро",
+          "amount": 10,
+          "cost": {},
+          "duration": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_reject",
+          "kind": "diplomacy",
+          "resource": "серебро",
+          "amount": 10,
+          "cost": {},
+          "duration": 1,
+          "period": 0,
+          "starts": 1
+        }
+      ]
+    }
+  },
+  "stores": {
+    "s_a": {
+      "owner": "alpha",
+      "node": "долина_а",
+      "resource": "провизия",
+      "grain": 200,
+      "minimum": 2,
+      "issue_per_turn": 0
+    },
+    "s_p": {
+      "owner": "alpha",
+      "node": "перевал_а",
+      "resource": "провизия",
+      "grain": 200,
+      "minimum": 2,
+      "issue_per_turn": 0
+    },
+    "s_t": {
+      "owner": "beta",
+      "node": "цель",
+      "resource": "провизия",
+      "grain": 60,
+      "minimum": 2,
+      "issue_per_turn": 3
+    },
+    "s_g": {
+      "owner": "beta",
+      "node": "глубина",
+      "resource": "провизия",
+      "grain": 120,
+      "minimum": 2,
+      "issue_per_turn": 0
+    },
+    "s_u": {
+      "owner": "beta",
+      "node": "узкий",
+      "resource": "провизия",
+      "grain": 80,
+      "minimum": 2,
+      "issue_per_turn": 0
+    },
+    "s_dest": {
+      "owner": "alpha",
+      "node": "перевал_а",
+      "resource": "провизия",
+      "grain": 0,
+      "minimum": 0,
+      "issue_per_turn": 0
+    }
+  },
+  "offers": {},
+  "caravans": {
+    "c_supply": {
+      "owner": "alpha",
+      "node": "долина_а",
+      "destination": "s_dest",
+      "supply_nodes": [],
+      "permits": {
+        "маршрут_фронт": null
+      },
+      "allowed_routes": [
+        "маршрут_фронт"
+      ],
+      "reserve": 10,
+      "capacity": 10,
+      "toll_limit": 0
+    }
+  },
+  "depots": {
+    "d_p": {
+      "owner": "alpha",
+      "node": "перевал_а",
+      "profile": "поле",
+      "stock": 200,
+      "field_issue_per_turn": 25
+    },
+    "d_a": {
+      "owner": "alpha",
+      "node": "долина_а",
+      "profile": "поле",
+      "stock": 120,
+      "field_issue_per_turn": 20
+    },
+    "d_g": {
+      "owner": "beta",
+      "node": "глубина",
+      "profile": "поле",
+      "stock": 150,
+      "field_issue_per_turn": 15
+    },
+    "d_t": {
+      "owner": "beta",
+      "node": "цель",
+      "profile": "поле",
+      "stock": 120,
+      "field_issue_per_turn": 12
+    },
+    "d_u": {
+      "owner": "beta",
+      "node": "узкий",
+      "profile": "поле",
+      "stock": 200,
+      "field_issue_per_turn": 20
+    }
+  },
+  "depot_replenishment": {
+    "d_p": {
+      "store": "s_p",
+      "cost": 2,
+      "amount": 20
+    },
+    "d_a": {
+      "store": "s_a",
+      "cost": 2,
+      "amount": 16
+    },
+    "d_t": {
+      "store": "s_t",
+      "cost": 1,
+      "amount": 6
+    }
+  },
+  "troop_types": {
+    "пехота": {
+      "branch": "пехота",
+      "quality": 100,
+      "speed": 1,
+      "rations": 1,
+      "training_turns": 0
+    }
+  },
+  "troop_scale": 10,
+  "rations_per_supply": {
+    "поле": 20
+  },
+  "units": {
+    "a_main": {
+      "role": "ударный",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 24,
+      "capacity": 40,
+      "readiness": 7,
+      "routes": [
+        "маршрут_фронт"
+      ]
+    },
+    "a_second": {
+      "role": "дозор",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 24,
+      "capacity": 40,
+      "readiness": 5,
+      "routes": [
+        "маршрут_фронт"
+      ]
+    },
+    "a_fort": {
+      "role": "инженер",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 24,
+      "capacity": 40,
+      "readiness": 3,
+      "routes": [
+        "маршрут_фронт"
+      ]
+    },
+    "b_gar": {
+      "role": "гарнизон",
+      "profile": "поле",
+      "speed": 1,
+      "reserve": 24,
+      "capacity": 40,
+      "readiness": 1.4,
+      "routes": [
+        "маршрут_фронт"
+      ]
+    },
+    "b_uz": {
+      "role": "гарнизон",
+      "profile": "поле",
+      "speed": 1,
+      "reserve": 24,
+      "capacity": 40,
+      "readiness": 9,
+      "routes": [
+        "маршрут_фронт"
+      ]
+    },
+    "b_res": {
+      "role": "дозор",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 24,
+      "capacity": 40,
+      "readiness": 2.4,
+      "routes": [
+        "маршрут_фронт"
+      ]
+    }
+  },
+  "formations": {
+    "a_main": {
+      "owner": "alpha",
+      "node": "перевал_а",
+      "control": 2,
+      "troops": {
+        "пехота": 70
+      },
+      "branch_limits": {
+        "пехота": 70
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "a_second": {
+      "owner": "alpha",
+      "node": "долина_а",
+      "control": 2,
+      "troops": {
+        "пехота": 50
+      },
+      "branch_limits": {
+        "пехота": 50
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "a_fort": {
+      "owner": "alpha",
+      "node": "долина_а",
+      "control": 2,
+      "troops": {
+        "пехота": 30
+      },
+      "branch_limits": {
+        "пехота": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "b_gar": {
+      "owner": "beta",
+      "node": "цель",
+      "control": 2,
+      "troops": {
+        "пехота": 14
+      },
+      "branch_limits": {
+        "пехота": 14
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "b_uz": {
+      "owner": "beta",
+      "node": "узкий",
+      "control": 2,
+      "troops": {
+        "пехота": 90
+      },
+      "branch_limits": {
+        "пехота": 90
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "b_res": {
+      "owner": "beta",
+      "node": "глубина",
+      "control": 2,
+      "troops": {
+        "пехота": 24
+      },
+      "branch_limits": {
+        "пехота": 24
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    }
+  },
+  "settlements": {
+    "цель": {
+      "store": "s_t",
+      "population": 12,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 80,
+        "crisis_at": 30,
+        "siege_loss": 12,
+        "isolation_loss": 5,
+        "civilian_shortage_loss": 15,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      },
+      "aftermath": {
+        "wounded_divisor": 2,
+        "heal_per_turn": 2,
+        "refuge_nodes": [],
+        "refuge_per_turn": 0,
+        "ruin_per_battle": 2,
+        "rebuild_cost": 1,
+        "rebuild_amount": 2
+      }
+    }
+  },
+  "fortifications": {
+    "долина_а": {
+      "level": 1,
+      "levels": [
+        {
+          "name": "вал_д",
+          "defense_bonus": 3,
+          "durability": 12,
+          "garrison_capacity": 120,
+          "garrison_minimum": 4,
+          "resistance": 10,
+          "resistance_by_park": {}
+        }
+      ],
+      "store": "s_a",
+      "damage": 3
+    },
+    "перевал_а": {
+      "level": 0,
+      "levels": [
+        {
+          "name": "перевальный вал",
+          "defense_bonus": 3,
+          "durability": 12,
+          "garrison_capacity": 120,
+          "garrison_minimum": 4,
+          "resistance": 10,
+          "resistance_by_park": {},
+          "build": {
+            "turns": 1,
+            "cost": 1,
+            "workers": 5
+          }
+        }
+      ],
+      "store": "s_p"
+    }
+  },
+  "fortification_repairs": {
+    "долина_а": {
+      "store": "s_a",
+      "cost": 1,
+      "amount": 3
+    }
+  },
+  "field_battle": {
+    "terrain": {
+      "узкий": {
+        "width": 10
+      }
+    },
+    "defend_turns": 2,
+    "defend_bonus": 1
+  },
+  "fatigue": {
+    "march_loss": 10,
+    "battle_loss": 15,
+    "shortage_loss": 20,
+    "rest_recovery": 30
+  },
+  "convoys": {
+    "return_percent": 50,
+    "loss_percent": 20
+  },
+  "reconnaissance": {
+    "mode": "estimate",
+    "delivery_delay": 1,
+    "reliability": {
+      "patrol": 60,
+      "post": 70,
+      "battle": 100
+    },
+    "watch_roles": [
+      "дозор",
+      "ударный",
+      "инженер",
+      "гарнизон"
+    ]
+  },
+  "command": {
+    "budget": {
+      "limit": 6,
+      "categories": {
+        "military": 5,
+        "diplomacy": 2,
+        "economy": 2
+      },
+      "costs": {
+        "military": 1,
+        "diplomacy": 1,
+        "economy": 1
+      }
+    },
+    "parallel": true
+  },
+  "wars": {
+    "война_аб": {
+      "parties": [
+        "alpha",
+        "beta"
+      ],
+      "initial": "war",
+      "goals": {
+        "g_target": {
+          "side": "alpha",
+          "node": "цель",
+          "state": "control",
+          "hold": 1
+        },
+        "g_deep": {
+          "side": "alpha",
+          "node": "глубина",
+          "state": "control",
+          "hold": 1
+        }
+      }
+    }
+  },
+  "war_cost": {
+    "peace_threshold": 30,
+    "loss_weight": 1.0,
+    "turn_weight": 0.5
+  },
+  "war_support": {
+    "initial": 80,
+    "wars": {
+      "война_аб": {
+        "alpha": {
+          "initial": 85
+        },
+        "beta": {
+          "initial": 80
+        }
+      }
+    },
+    "peace_support": 20,
+    "recruit_min": 15,
+    "offense_min": 10
+  },
+  "war_dynamics": {
+    "leverage": {
+      "weights": {
+        "goals": 25,
+        "territory": 25,
+        "losses": 20,
+        "economy": 20,
+        "support": 10
+      }
+    },
+    "bands": [
+      {
+        "min_leverage": 30.0,
+        "label": "strong",
+        "accept_min_score": 0.0,
+        "demands": [
+          "white_peace",
+          "reparations"
+        ]
+      },
+      {
+        "min_leverage": 0.0,
+        "label": "balanced",
+        "accept_min_score": 0.0,
+        "demands": [
+          "white_peace",
+          "reparations"
+        ]
+      },
+      {
+        "min_leverage": -100000.0,
+        "label": "weak",
+        "accept_min_score": 0.0,
+        "demands": [
+          "white_peace",
+          "reparations"
+        ]
+      }
+    ]
+  },
+  "diplomatic_templates": {
+    "мир_камп": {
+      "purpose": "peace",
+      "war": "война_аб",
+      "min_parties": 2,
+      "duration_default": 40,
+      "fields": {
+        "duration": {
+          "type": "int",
+          "min": 10,
+          "max": 120
+        },
+        "term_kind": {
+          "type": "choice",
+          "options": [
+            "white_peace",
+            "reparations"
+          ]
+        },
+        "payment_amount": {
+          "type": "int",
+          "min": 0,
+          "max": 300
+        }
+      },
+      "defaults": {
+        "duration": 40,
+        "term_kind": "white_peace",
+        "payment_amount": 10
+      },
+      "lift_sanctions": true
+    }
+  },
+  "diplomacy": {
+    "limits": {
+      "max_open_per_actor": 4,
+      "context_limit": 8,
+      "context_bytes": 1800
+    },
+    "relations": {
+      "initial_trust": 50,
+      "reliability_init": 65,
+      "prestige_init": 50
+    },
+    "action_map": {
+      "dp_propose": {
+        "op": "propose",
+        "template": "мир_камп",
+        "parties": [
+          "$self",
+          "$opponent"
+        ],
+        "params": {},
+        "amount_field": "payment_amount"
+      },
+      "dp_counter": {
+        "op": "counter",
+        "template": "мир_камп",
+        "from_proposer": "$opponent",
+        "params": {},
+        "amount_field": "payment_amount"
+      },
+      "dp_sign": {
+        "op": "sign",
+        "template": "мир_камп",
+        "actor": "$self",
+        "from_proposer": "$opponent"
+      },
+      "dp_reject": {
+        "op": "reject",
+        "template": "мир_камп",
+        "actor": "$self",
+        "from_proposer": "$opponent"
+      }
+    }
+  },
+  "campaign": {
+    "assault_ratio": 1.3,
+    "bypass_ratio": 0.6,
+    "uncertainty_weight": 0.3,
+    "pre_supply": true,
+    "pre_supply_factor": 3.0,
+    "fortify": true,
+    "split_min_head": 40,
+    "negotiation": {
+      "template": "мир_камп",
+      "propose_action": "dp_propose",
+      "sign_action": "dp_sign",
+      "reject_action": "dp_reject",
+      "counter_action": "dp_counter",
+      "amount_field": "payment_amount",
+      "amount_min": 5,
+      "amount_max": 120,
+      "base_amount": 80,
+      "leverage_factor": 0.0,
+      "money_flow": "self_pays",
+      "term_kind": "white_peace",
+      "min_interval": 20,
+      "initiator": "alpha",
+      "weights": {
+        "node_value": 20,
+        "control_value": 5,
+        "money_value": 1.0,
+        "zone_penalty": 10,
+        "kind_bonus": {
+          "white_peace": 30.0
+        }
+      },
+      "thresholds": {
+        "alpha": -10,
+        "beta": 5
+      }
+    }
+  }
+}

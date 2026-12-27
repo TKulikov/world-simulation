@@ -80,11 +80,19 @@ class PlanExecution:
                 or op == 'surrender_unit' and sim.units.retreats.surrender_to(unit) == args['opponent']
                 or op == 'retreat' and (unit in sim.units.retreats.active
                                         or sim.units.supply_crises.allows_withdrawal(unit, destination))
-                or op in GROUP_OPERATIONS
+                or op in GROUP_OPERATIONS or op in ('pursue', 'escort')
                 or conflict)
             target = sim.units.forms[unit].node if known and op in ('surrender', 'surrender_unit') else destination
             if not known or any(row.turn == sim.turn and row.unit == unit for row in sim.units.orders):
                 status = 'failed'
+            elif op == 'pursue':
+                order = UnitOrder(sim.turn, actor, unit, 'pursue', destination, opponent=args.get('opponent'))
+                if not sim.units.issue(unit, order, sim.note):
+                    status = 'failed'
+            elif op == 'escort':
+                order = UnitOrder(sim.turn, actor, unit, 'escort', destination)
+                if not sim.units.issue(unit, order, sim.note):
+                    status = 'failed'
             elif op in CONFLICT_OPERATIONS:
                 order = UnitOrder(sim.turn, actor, unit, op, destination, opponent=args.get('opponent'))
                 if not conflict or not sim.units.issue(unit, order, sim.note):

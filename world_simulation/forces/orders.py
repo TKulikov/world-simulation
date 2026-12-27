@@ -400,7 +400,11 @@ class UnitCommands:
         if key in roster.contacts.holders.values() or key in roster.marches:
             return False
         if order.action == 'split':
+            profile, owner = unit.profile, form.owner
             applied = roster.organization.split(key, order.target, order.share)
+            if applied and getattr(roster.simulation, 'campaign_rules', None) is not None:
+                note('formation_split', key, 'Формирование разделено', target=order.target,
+                     profile=profile, owner=owner)
             if applied and roster.fatigue is not None:
                 roster.fatigue.on_split(key, order.target, note)
             if applied and roster.simulation.morale is not None:
@@ -409,7 +413,10 @@ class UnitCommands:
                 roster.simulation.service.on_split(key, order.target, note)
             return applied
         other = order.target
+        owner = form.owner
         applied = roster.organization.merge(key, other)
+        if applied and getattr(roster.simulation, 'campaign_rules', None) is not None:
+            note('formation_merged', key, 'Формирования объединены', target=other, owner=owner)
         if applied and roster.fatigue is not None:
             roster.fatigue.on_merge(key, other, note)
         return applied

@@ -1021,6 +1021,27 @@ class Diplomacy:
         else:
             raise ValueError(f'diplomacy: неизвестная команда {op}')
 
+    def _resolve_action_markers(self, value, actor, action):
+        if isinstance(value, str) and value.startswith('$'):
+            if value == '$self':
+                return actor
+            if value == '$opponent':
+                opp = action.target if isinstance(action.target, str) and action.target != actor else None
+                if opp is None and self.sim.wars.enabled:
+                    for wk in sorted(self.sim.wars.rules):
+                        w = self.sim.wars.rules[wk]
+                        if actor in w.parties:
+                            opp = next((p for p in w.parties if p != actor), None)
+                            if opp is not None:
+                                break
+                return opp
+            return value
+        if isinstance(value, list):
+            return [self._resolve_action_markers(v, actor, action) for v in value]
+        if isinstance(value, dict):
+            return {k: self._resolve_action_markers(v, actor, action) for k, v in value.items()}
+        return value
+
     def _force_sign_now(self, talk_id, actor):
         """Подпись без задержки доставки — только для явно разрешённого сценарного расписания/мандата."""
         t = self.talks.get(talk_id)
@@ -1036,17 +1057,23 @@ class Diplomacy:
         return True
 
     def apply_action(self, actor, action):
-        cmd = dict(self.action_map.get(action.id, {}))
+        cmd = deepcopy(self.action_map.get(action.id, {}))
         if not cmd:
             self.sim.note('diplomacy_refused', actor, 'Для дипломатического действия нет команды action_map',
                           reason='no_action_map', action_id=action.id)
             return False
+        if '$' in json.dumps(cmd, ensure_ascii=False):
+            cmd = self._resolve_action_markers(cmd, actor, action)
+        amount_field = cmd.pop('amount_field', None)
+        if isinstance(amount_field, str) and amount_field:
+            cmd.setdefault('params', {})[amount_field] = int(action.amount)
         cmd.setdefault('turn', self.sim.turn)
         cmd.setdefault('proposer', actor)
         before = json.dumps(self._state_dict(), sort_keys=True)
+        mark = len(self.sim.current)
         self.run_command(cmd, self.sim.note)
         after = json.dumps(self._state_dict(), sort_keys=True)
-        refused = any(e['kind'] == 'diplomacy_refused' for e in self.sim.current[-3:])
+        refused = any(e['kind'] == 'diplomacy_refused' for e in self.sim.current[mark:])
         if refused and before == after:
             return False
         return True

@@ -2546,6 +2546,117 @@ python -B -m unittest tests.test_warfare
 rm -f /tmp/warf_full.json /tmp/warf_part.json /tmp/warf_res.json /tmp/warf_rep.json /tmp/warf_fd.json /tmp/warf_pd.json /tmp/warf_rd.json /tmp/warf_naval.json /tmp/warf_alpha.json
 ```
 
+## Оперативное управление кампанией (`campaign`)
+
+Необязательный блок `campaign` включает многошаговый оперативный контроллер `CampaignAgent` (провайдер `campaign` из `profiles/campaign.json`). Проверка параметров блока выполняется на этапе загрузки сценария (`validate_campaign_rules` в `world_simulation/strategy/campaign.py`), при ошибке бросается `ValueError` до создания симуляции, входной словарь не меняется. Без блока `campaign` контекст не получает ключ `campaign`, и `CampaignAgent` работает по прежней одношаговой логике — прежние сценарии и сохранения не меняются.
+
+### Поля блока `campaign`
+
+| Поле | Умолчание | Назначение |
+| --- | --- | --- |
+| `assault_ratio` | `1.25` | Порог отношения своей эффективной силы к оценке врага для прямого штурма (`attack`). После подготовленной осады (`siege_prepared`) порог умножается на `0.8`. |
+| `bypass_ratio` | `0.5` | Нижняя граница отношения сил для осады `besiege` вместо обхода или разведки. |
+| `siege_ratio` | `0.7` | Параметр правил осадной полосы в схеме `campaign` (выбор `besiege` в контроллере идёт по `bypass_ratio` и наличию цели в `conflict_targets`). |
+| `uncertainty_weight` | `0.4` | Вес штрафа за ширину разведоценки: из `score_ratio` вычитается `uncertainty_weight * (high - low) / mid` по полям `low`/`high` оценочных донесений 14.3. |
+| `reserve_hops`, `reserve_weight` | `1`, `0.5` | Радиус (в переходах по карте) привлечения незанятых своих отрядов в оценку ударной силы и вес их вклада. |
+| `front_per_unit` | `1.0` | Положительный коэффициент шкалы фронта в правилах сценария. |
+| `fort_factor` | `0.03` | Коэффициент учёта `defense_bonus` узла в множителе обороны противника; после подготовки осады из `defense_bonus` вычитается `siege_reduction`. |
+| `unknown_enemy_mid`, `unknown_enemy_high_mult` | `25.0`, `1.8` | Оценка силы неизвестного противника (`low = 0.6 * mid`, `high = mid * high_mult`), если в доставленном донесении узла нет вражеских сторон. |
+| `pre_supply`, `pre_supply_factor` | `True`, `4.0` | Опережающее пополнение резерва отряда через `resupply` до `pre_supply_factor * upkeep` (при `pre_supply: false` — до `2 * upkeep`) из доступных полевых депо `field_issue_per_turn`, кроме отрядов, уже стоящих на осадном подходе. |
+| `escort_convoys` | `True` | Назначать свободные незанятые боем отряды на сопровождение ещё не охраняемых обозов (`escort`). |
+| `split_min_head`, `merge_max_head` | `40`, `14` | Пределы численности для `split` (только отряды вне контакта с врагом и с запасом не меньше `3 * upkeep`, с паузой 6 ходов после последнего деления по предыдущему плану) и `merge`. |
+| `fortify` | `True` | Использовать доступные `build_fort`/`repair_fort` в текущем подконтрольном узле укреплений и `restore_settlement` в доступном поселении. |
+| `max_steps` | `6` | Максимальное число этапов одного плана (`1..MAX_STAGES`). |
+| `negotiation` | необязательно | Правила переговоров (ниже). |
+
+### План, бюджет командования и исполнение
+
+При включённом `campaign` контекст дополнительно содержит:
+- в строках `units` (при наличии): `pursuit_targets` (`{узел: [стороны]}` по недавно отступившим врагам из `fatigue.retreat_turns`/`retreats`), `escort_targets` (неохраняемые обозы), `split_share` (проверенная доля для `organization.split`: `control`, `reserve`, `capacity`, `readiness`, `upkeep`, `combat`, `troops`), `merge_targets` (совместимые отряды для слияния), `siege_blockading`, `siege_target`, `siege_prepared`;
+- операции `pursue` (`('unit', 'node', 'opponent')`) и `escort` (`('unit', 'node')`, где `node` — ключ обоза из `caravans`), которые проходят `parse_plan` и исполняются через `UnitOrder` в `execution.py`;
+- секцию `campaign`:
+  - `config` — компактная копия правил `campaign` (ключи, совпадающие с дефолтами `CAMPAIGN_DEFAULTS`, опускаются; контроллер дополняет их дефолтами при чтении);
+  - `node_owners` — владение узлов для расчёта ценности условий мира;
+  - `intel` — только собственные доставленные разведоценки стороны из `recon.known[(actor, node)]` по релевантным узлам (узлы отрядов, целей войны и `conflict_targets`): `holder`, `observed`, `reliability`, `width` (`field_battle.width`), `defense_bonus`, `siege_reduction` и `sides` (`mid`/`low`/`high`/`units` по каждой стороне из донесения). Чужие недоставленные сведения и чужие отряды сюда не попадают; до доставки донесений `intel` пуст;
+  - `command_budget` (`sim.command.budget` или `null`) и `command_parallel`.
+
+`CampaignAgent` формирует план из совместимых шагов по разным отрядам:
+1. Проверяет бюджет 13.1 через локальный `PlanBudget` (зеркало `OrderBudget` и `stage_category`: учитываются `limit`, `categories`, `costs` и одно задание на отряд за ход; `action` с `kind` в дипломатических категориях, включая новый вид `diplomacy`, идёт в категорию `diplomacy`). При `command.parallel: true` в ход уходят несколько готовых этапов, при `parallel: false` — один за ход.
+2. Связывает этапы графом `after` (только на более ранние ID этапов, которые переводятся в статус `done`, и на другие отряды) и `earliest` (`turn` для стартовых шагов, `turn + 1` для связанных; `review_turn = turn + 4`). Дочерний этап исполняется контроллером только когда родительский достиг статуса `done` (например `besiege` -> `prepare_siege` -> `attack` или цепочка работ/удержания).
+3. Перед сборкой каждого кандидата прогоняет пробный список этапов через `parse_plan` (`PlanError` приводит к отказу от шага или к сбросу `after`), поэтому в журнал не попадают отклонённые планы (`invalid`).
+4. Оценка силы отряда `_unit_eff` берёт численность `headcount` и отношение эффективной готовности (`effective_readiness` из `fatigue`, иначе `readiness`) к `combat` и множитель `morale`; к ней добавляются соседние резервы в пределах `reserve_hops` и ограничение шириной фронта `width`. Штурм `attack` выбирается при `score_ratio >= assault_ratio` (с поправкой на `siege_prepared`), осада `besiege` — при `score_ratio >= bypass_ratio` и вне кризиса, иначе обходной `move` мимо целевого узла через `next_step_excluding` (для своих гарнизонов в поселениях и укреплённых узлах обход не назначается — они держат позицию и получают `defend`) либо действие разведки `action` (`kind: 'survey'`).
+
+Перед движением и осадой контроллер выдаёт `resupply` из `field_issue_per_turn` доступных депо (`UnitSupply.field_options` показывает их только в текущем узле отряда, без раскрытия остатков чужих складов). Сам депо пополняется правилами сценария `depot_replenishment` из местного склада — так моделируется заблаговременное накопление запасов на передовом депо и линии снабжения. Приказы `move`/`resupply` снимают активную осаду (`Sieges.cancel`), поэтому осаждающий отряд с активной блокадой (`siege_blockading`) не получает `resupply` и удерживается на подходе, пока позволяют запасы и доступный депо.
+
+События рантайм-деления и слияния `formation_split` (`target`, `profile`, `owner`) и `formation_merged` (`target`, `owner`) пишутся в журнал только при включённом блоке `campaign` (без блока журнал побайтово прежний). `restore.py` перед `units.restore` регистрирует по событиям `formation_split` профили и владельцев дочерних отрядов в `declared_profiles`/`origin` — без этого штатный инвариант профиля снабжения отклонял отряды, созданные делением вне расписания `unit_orders`. Сам `UnitOrganization.split` регистрирует профиль ребёнка в живом `roster` сразу.
+
+### Переговоры в контроллере (16.3)
+
+Для акторских дипломатических действий введён вид `kind: 'diplomacy'` в реестре акторов (`duration: 1`, `deliveries: 1`, `amount` целое >= 1, `period >= 0`, `station` отсутствует, `target` `null` или строка). В `command.budget` такие действия относятся к категории `diplomacy`. Обработчик `Diplomacy.apply_action` берёт команду из `diplomacy.action_map[action.id]` (глубокая копия, входной `action_map` не мутируется):
+- Маркеры-строки `'$self'` и `'$opponent'` во вложенных `params`/`parties`/`actor`/`from_proposer` заменяются на актора и его оппонента (`action.target`, если задан, иначе вторая сторона первой войны актора). Так один шаблон `action_map` обслуживает обе стороны войны.
+- Необязательное поле `amount_field` в команде `action_map` изымается из команды и кладёт `int(action.amount)` в `params[amount_field]`. Это позволяет этапу плана `offer` (`args: {'action': ..., 'amount': ...}`) задавать сумму предложения, а этапам `action` вызывать `sign`/`reject` (`run_command` видит `actor` из маркера `$self`).
+
+Проверка `parse_plan` для `offer` разрешает `terms['kind'] == 'diplomacy'` при наличии блока `campaign` в контексте (`amount` проверяется в пределах `1..action.amount`).
+
+Подблок `campaign.negotiation`:
+- `template` (обязательно) — ключ шаблона из `diplomatic_templates` / `diplomacy.templates` (шаблоны 12.2);
+- `propose_action`, `sign_action`, `reject_action`, `counter_action` — ID действий `kind: 'diplomacy'`, объявленных в `actors` (проверяются на загрузке);
+- `amount_field` (по умолчанию `payment_amount`, поле шаблона `int`/`num`), `amount_min`, `amount_max`, `base_amount` (`1 <= amount_min <= amount_max <= spec.max` и `amount_max` дополнительно ограничивается `action.amount` указанных действий в рантайме);
+- `leverage_factor` — множитель влияния `leverage` своей стороны из `war_dynamics` (15.1) на сумму исходного требования;
+- `money_flow` (`'opponent_pays'` или `'self_pays'`) и направление платежа: если в `params` есть `payment_from`/`payment_to`, знак вклада суммы определяется по фактическому плательщику и получателю относительно оценивающего актора (платёж нам — плюс `amt * money_value`, платёж от нас — минус); иначе знак задаётся `money_flow`;
+- `initiator` (необязательный актор-инициатор; без него инициируют обе стороны с паузой `min_interval` ходов и только когда нет `pending`/`active` нити этого шаблона), `term_kind` (класс требования из 15.1 — должен входить в `demands` текущего полосового порога стороны и в `options` поля шаблона);
+- `min_interval` (минимальный интервал между своими новыми предложениями после предыдущих), `thresholds` (необязательный словарь смещений порога `{актор: число}` к `accept_min_score` полосы `leverage`);
+- `weights` — веса оценки условий мира `_peace_score`: `node_value` (передача `transfer_nodes` -> `new_owner` или `owner_nodes` -> `owner_to` сравнивается с `campaign.node_owners`), `control_value` (`control_nodes`/`control_to`), `money_value`, `zone_penalty` (`zone_nodes`/`restricted_side`), `kind_bonus` (словарь бонусов по `term_kind`, по умолчанию `{'white_peace': 6.0}`).
+
+Логика оценки нити:
+- Входящая `pending` нить не от самого актора оценивается через `_peace_score`. Если `score >= threshold` (где `threshold = accept_min_score + thresholds[actor]` минус поправки цены войны `war_cost`, низкой поддержки войны `war_support` и доли незаполненного запаса отрядов относительно `3 * upkeep`), исполняется `sign_action`. Иначе ищется ближайшая к исходной сумме контрсумма `amount` из допустимого диапазона, проходящая порог, и подаётся `counter_action` этапом `offer`. Если контрварианта нет — исполняется `reject_action`. Один этап переговоров выдаётся за план (до двух кандидатов, но в бюджет попадает один этап на действие).
+- Своя инициатива (при `initiator is None` или совпадении с актором, идущей войне, отсутствии открытой/действующей нити, паузе `min_interval` и доступном `propose_action`) формулирует `offer` по `propose_action` с суммой `base_amount + leverage_factor * max(0, leverage)` (для `self_pays` — со знаком минус) в границах `[amount_min, amax]`. Предложение доставляется другой стороне со следующего хода штатными правилами `Diplomacy`; после двух подписей договор становится `active`, а `Diplomacy.protections` через `begin_turn` переводит войну в `peace` (для `purpose: 'peace'`) или `truce`.
+
+Безготовностный пример (`scenarios/campaign_ops.json`, профиль `profiles/campaign.json`, `seed` 42, 6 узлов, `command.budget` и `parallel: true`, `reconnaissance.mode: 'estimate'`, `war_dynamics`, `diplomatic_templates`, `war_cost`, `war_support`):
+- `alpha` сам предлагает мир по шаблону `мир_камп` (`dip_talk_new`), `beta` оценивает сумму 80 ниже своего порога и отвечает встречным предложением (`dp_counter` -> вторая запись `dip_talk_new` с `counter_to` и суммой из контрпредложения), `alpha` подписывает его (`dip_sign`), и договор вступает в силу: на следующем ходе `war_status` фиксирует `peace`. Расписание `diplomacy.commands` в сценарии не задано — переговоры ведут два `CampaignAgent`.
+- В тестах пара с тем же `seed` и другими смещениями порогов (`thresholds`) даёт ту же первую пару «требование -> встречное предложение», затем `alpha` отклоняет контрпредложение (`dip_talk_status` со статусом `rejected`), и война остаётся в статусе `war`. Обе ветви дают побайтовые `run`/`resume`/`--replay` с подключённым профилем контроллера.
+
+Ограничения размера контекста: `_trim_history` при превышении 7800 байт постепенно сокращает истории, вспомогательные поля строк отрядов (`troops`/`branches`/`rations` и др.), `previous` (только `turn`, `status`, упрощённые `proposal.steps` без `share`), `order_history`/`decision_history`, `node_owners` и `split_share`/`merge_targets` до лишних полей, затем оставляет у `edges` только рёбра, инцидентные текущему узлу отряда, упрощает строки `campaign.intel` и в последнюю очередь сокращает `evidence` и значения `fortifications`/`settlements` (ключи узлов сохраняются для `parse_plan`). Для `CampaignAgent` маршрутизация многошаговых переходов использует объединение рёбер маршрутов из `body` и `map_edges`, поэтому проверка смежности в `parse_plan` и движение не ломаются. Данные других акторов эта компрессия не раскрывает.
+
+Проверка из корня репозитория:
+
+```sh
+set -euo pipefail
+python -B turns.py validate scenarios/campaign_ops.json
+python -B turns.py run scenarios/campaign_ops.json --strategy profiles/campaign.json --turns 24 --save /tmp/cops_full.json > /dev/null
+python -B turns.py run scenarios/campaign_ops.json --strategy profiles/campaign.json --turns 6 --save /tmp/cops_part.json > /dev/null
+python -B turns.py resume /tmp/cops_part.json --turns 18 --strategy profiles/campaign.json --save /tmp/cops_res.json > /dev/null
+cmp /tmp/cops_full.json /tmp/cops_res.json
+python -B turns.py resume /tmp/cops_part.json --turns 18 --replay /tmp/cops_full.json --save /tmp/cops_rep.json > /dev/null
+cmp /tmp/cops_full.json /tmp/cops_rep.json
+python -B turns.py run scenarios/campaign_ops.json --days 24 --strategy profiles/campaign.json --save /tmp/cops_days_full.json > /dev/null
+python -B turns.py run scenarios/campaign_ops.json --days 10 --strategy profiles/campaign.json --save /tmp/cops_days_part.json > /dev/null
+python -B turns.py resume /tmp/cops_days_part.json --until 2100-01-24 --strategy profiles/campaign.json --save /tmp/cops_days_res.json > /dev/null
+cmp /tmp/cops_days_full.json /tmp/cops_days_res.json
+python -B turns.py inspect /tmp/cops_full.json --actor alpha > /tmp/cops_alpha.json
+python -B - <<'PYINNER'
+import json
+from world_simulation.core.simulation import Simulation
+doc = json.load(open('/tmp/cops_full.json', encoding='utf-8'))
+kinds = {}
+for row in doc['journal']:
+    for e in row['entries']:
+        kinds[e['kind']] = kinds.get(e['kind'], 0) + 1
+assert kinds.get('dip_talk_new', 0) >= 2, kinds.get('dip_talk_new')
+assert kinds.get('dip_sign', 0) >= 1
+assert kinds.get('fortification_repaired', 0) >= 1
+assert kinds.get('fortification_built', 0) >= 1
+assert kinds.get('escort_started', 0) >= 1
+assert kinds.get('war_status', 0) >= 1
+sim = Simulation.restore(doc)
+assert sim.wars.states['война_аб'].status == 'peace', sim.wars.states['война_аб'].status
+assert sim.balance_ok()
+print('campaign demo kinds and peace ok')
+PYINNER
+python -B -m unittest tests.test_campaign_ops
+rm -f /tmp/cops_full.json /tmp/cops_part.json /tmp/cops_res.json /tmp/cops_rep.json /tmp/cops_days_full.json /tmp/cops_days_part.json /tmp/cops_days_res.json /tmp/cops_alpha.json
+```
+
 ## Структура проекта
 
 В корне находится `turns.py` для командной строки. Для Python доступны оба импорта

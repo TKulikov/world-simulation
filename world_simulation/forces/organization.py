@@ -42,6 +42,8 @@ class UnitOrganization:
         if (share.get('combat', detached.combat) != detached.combat or share['readiness'] > detached.combat
                 or remaining_readiness > combat_points(parent.combat)):
             return False
+        roster.declared_profiles[child] = unit.profile
+        roster.origin.setdefault(child, form.owner)
         roster.units[child] = replace(unit, reserve=share['reserve'], capacity=share['capacity'],
                                       readiness=share['readiness'])
         unit.reserve -= share['reserve']

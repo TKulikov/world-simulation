@@ -16,7 +16,7 @@ def stage_category(sim, actor, stage):
         kind = action.kind if action is not None else ''
         if kind in ('propose_accord', 'sign_accord', 'reject_accord', 'leave_accord', 'offer_service',
                     'accept_service', 'decline_service', 'end_service', 'join_coalition', 'leave_coalition',
-                    'declare_war', 'treaty', 'request', 'ultimatum'):
+                    'declare_war', 'treaty', 'request', 'ultimatum', 'diplomacy'):
             return 'diplomacy'
         if kind in ('issue_group_order', 'group_order'):
             return 'military'

@@ -279,6 +279,14 @@ class CheckpointReader:
     def _forces(simulation: Simulation, data: dict) -> None:
         state = data['state']
         if simulation.units is not None:
+            for record in data['journal']:
+                for event in record['entries']:
+                    if event['kind'] == 'formation_split':
+                        key = event.get('target')
+                        require(isinstance(key, str) and isinstance(event.get('profile'), str)
+                                and isinstance(event.get('owner'), str), 'Некорректное событие formation_split')
+                        simulation.units.declared_profiles[key] = event['profile']
+                        simulation.units.origin[key] = event['owner']
             simulation.units.restore(state['units'])
         if simulation.contacts is not None:
             simulation.contacts.restore(state['contacts'], require)
