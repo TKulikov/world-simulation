@@ -1,0 +1,384 @@
+{
+  "version": 2,
+  "start": "0101-01-20",
+  "days_per_turn": 10,
+  "seed": 12,
+  "nodes": [
+    "север",
+    "юг"
+  ],
+  "edges": {
+    "macro_road": {
+      "nodes": [
+        "север",
+        "юг"
+      ],
+      "cost": 6
+    },
+    "n12": {
+      "nodes": [
+        "н-1",
+        "н-2"
+      ],
+      "cost": 1
+    },
+    "n23": {
+      "nodes": [
+        "н-2",
+        "н-3"
+      ],
+      "cost": 1
+    },
+    "n34": {
+      "nodes": [
+        "н-3",
+        "н-4"
+      ],
+      "cost": 1
+    },
+    "cross_main": {
+      "nodes": [
+        "н-4",
+        "ю-1"
+      ],
+      "cost": 5
+    },
+    "ю12": {
+      "nodes": [
+        "ю-1",
+        "ю-2"
+      ],
+      "cost": 1
+    },
+    "ю23": {
+      "nodes": [
+        "ю-2",
+        "ю-3"
+      ],
+      "cost": 1
+    },
+    "ю34": {
+      "nodes": [
+        "ю-3",
+        "ю-4"
+      ],
+      "cost": 1
+    },
+    "bypass_a": {
+      "nodes": [
+        "н-2",
+        "ю-2"
+      ],
+      "cost": 6
+    }
+  },
+  "routes": {
+    "местная сеть": {
+      "edges": [
+        "macro_road",
+        "n12",
+        "n23",
+        "n34",
+        "cross_main",
+        "bypass_a"
+      ],
+      "authority": "west"
+    },
+    "южная сеть": {
+      "edges": [
+        "macro_road",
+        "n12",
+        "n23",
+        "n34",
+        "cross_main",
+        "ю12",
+        "ю23",
+        "ю34",
+        "bypass_a"
+      ],
+      "authority": "east"
+    }
+  },
+  "map": {
+    "scale": "макро",
+    "places": {
+      "север": {
+        "label": "север",
+        "source": "карта слоёв",
+        "provenance": "hypothesis",
+        "owner": "west"
+      },
+      "юг": {
+        "label": "юг",
+        "source": "карта слоёв",
+        "provenance": "hypothesis",
+        "owner": "east"
+      },
+      "н-1": {
+        "label": "н-1",
+        "source": "карта слоёв",
+        "provenance": "hypothesis",
+        "owner": "west"
+      },
+      "н-2": {
+        "label": "н-2",
+        "source": "карта слоёв",
+        "provenance": "hypothesis",
+        "owner": "west"
+      },
+      "н-3": {
+        "label": "н-3",
+        "source": "карта слоёв",
+        "provenance": "hypothesis",
+        "owner": "west"
+      },
+      "н-4": {
+        "label": "н-4",
+        "source": "карта слоёв",
+        "provenance": "hypothesis",
+        "owner": "west"
+      },
+      "ю-1": {
+        "label": "ю-1",
+        "source": "карта слоёв",
+        "provenance": "hypothesis",
+        "owner": "east"
+      },
+      "ю-2": {
+        "label": "ю-2",
+        "source": "карта слоёв",
+        "provenance": "hypothesis",
+        "owner": "east"
+      },
+      "ю-3": {
+        "label": "ю-3",
+        "source": "карта слоёв",
+        "provenance": "hypothesis",
+        "owner": "east"
+      },
+      "ю-4": {
+        "label": "ю-4",
+        "source": "карта слоёв",
+        "provenance": "hypothesis",
+        "owner": "east"
+      }
+    },
+    "links": {
+      "l_macro": {
+        "nodes": [
+          "север",
+          "юг"
+        ],
+        "source": "карта слоёв",
+        "provenance": "hypothesis",
+        "edge": "macro_road"
+      }
+    }
+  },
+  "space_layers": {
+    "levels": [
+      "макро",
+      "микро"
+    ],
+    "root": "макро",
+    "children": {
+      "север": [
+        "н-1",
+        "н-2",
+        "н-3",
+        "н-4"
+      ],
+      "юг": [
+        "ю-1",
+        "ю-2",
+        "ю-3",
+        "ю-4"
+      ]
+    }
+  },
+  "wallets": {
+    "west": 30,
+    "east": 10
+  },
+  "stores": {
+    "северный амбар": {
+      "owner": "west",
+      "node": "н-1",
+      "resource": "grain",
+      "grain": 10
+    },
+    "южный амбар": {
+      "owner": "east",
+      "node": "ю-1",
+      "resource": "grain",
+      "grain": 10
+    }
+  },
+  "offers": {},
+  "caravans": {},
+  "depots": {},
+  "grain_harvests": {
+    "северный амбар": {
+      "2": 10,
+      "3": 10,
+      "4": 10
+    },
+    "южный амбар": {
+      "2": 10,
+      "3": 10,
+      "4": 10
+    }
+  },
+  "climate": {
+    "nodes": {
+      "н-1": {
+        "tag": "плодородная_долина",
+        "fertility": 1.5,
+        "carrying_capacity": 200
+      },
+      "ю-1": {
+        "tag": "сухая_степь",
+        "fertility": 0.8,
+        "carrying_capacity": 80
+      }
+    },
+    "hazards": [
+      {
+        "id": "засуха_н-1",
+        "node": "н-1",
+        "kind": "засуха",
+        "from_turn": 5,
+        "to_turn": 5,
+        "yield_factor": 0.4,
+        "disease_mult": 1.8
+      }
+    ]
+  },
+  "formations": {
+    "северный лучники": {
+      "owner": "west",
+      "node": "н-4",
+      "control": 2,
+      "combat": 3,
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "южный дозор": {
+      "owner": "east",
+      "node": "ю-3",
+      "control": 2,
+      "combat": 3,
+      "scale": "ordinary",
+      "provenance": "example"
+    }
+  },
+  "units": {
+    "северный лучники": {
+      "role": "резерв",
+      "profile": "пехота",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 20,
+      "readiness": 3,
+      "upkeep": 1,
+      "routes": [
+        "местная сеть"
+      ]
+    },
+    "южный дозор": {
+      "role": "резерв",
+      "profile": "пехота",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 20,
+      "readiness": 3,
+      "upkeep": 1,
+      "routes": [
+        "южная сеть"
+      ]
+    }
+  },
+  "actors": {
+    "west": {
+      "provenance": "example",
+      "resources": {
+        "золото": 8
+      },
+      "goals": [],
+      "actions": [
+        {
+          "id": "строить мост",
+          "kind": "infrastructure",
+          "resource": "мост через брод",
+          "amount": 1,
+          "cost": {
+            "золото": 2
+          }
+        },
+        {
+          "id": "укрепить склад",
+          "kind": "infrastructure",
+          "resource": "расширение амбара",
+          "amount": 1,
+          "cost": {}
+        }
+      ]
+    },
+    "east": {
+      "provenance": "example",
+      "resources": {
+        "золото": 10
+      },
+      "goals": [],
+      "actions": []
+    }
+  },
+  "infrastructure": {
+    "templates": {
+      "мост через брод": {
+        "scope": "edge",
+        "target": "cross_main",
+        "initially_closed": true,
+        "cost": {
+          "золото": 2
+        },
+        "cost_per_turn": {
+          "золото": 3
+        },
+        "duration": 2,
+        "workers": 4,
+        "result": {
+          "open_edge": true,
+          "edge_cost": 1
+        }
+      },
+      "расширение амбара": {
+        "scope": "node",
+        "target": "н-1",
+        "cost_per_turn": {
+          "золото": 1
+        },
+        "duration": 2,
+        "result": {
+          "store_issue_delta": 2,
+          "grant_tag": "улучшенный_амбар"
+        }
+      }
+    },
+    "demolish": []
+  },
+  "road_capacity": {
+    "edges": {
+      "cross_main": {
+        "limit": 4
+      }
+    }
+  },
+  "scale_events": [
+    {
+      "turn": 2,
+      "node": "север",
+      "scale": "микро"
+    }
+  ]
+}

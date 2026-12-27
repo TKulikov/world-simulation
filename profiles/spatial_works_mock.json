@@ -1,0 +1,179 @@
+{
+  "provider": "mock",
+  "fallback": "wait",
+  "mock": {
+    "west": {
+      "1": {
+        "reason": "Строим мост для открытия прямого перехода",
+        "objective": "Мост и восстановление кампании",
+        "review_turn": 2,
+        "steps": [
+          {
+            "id": "build_bridge",
+            "op": "action",
+            "args": {
+              "action": "строить мост"
+            },
+            "earliest": 1,
+            "after": []
+          }
+        ]
+      },
+      "2": {
+        "reason": "Ожидание строительных работ",
+        "objective": "Мост и восстановление кампании",
+        "review_turn": 3,
+        "steps": [
+          {
+            "id": "w2",
+            "op": "wait",
+            "args": {},
+            "earliest": 2,
+            "after": []
+          }
+        ]
+      },
+      "3": {
+        "reason": "Ожидание строительных работ",
+        "objective": "Мост и восстановление кампании",
+        "review_turn": 4,
+        "steps": [
+          {
+            "id": "w3",
+            "op": "wait",
+            "args": {},
+            "earliest": 3,
+            "after": []
+          }
+        ]
+      },
+      "4": {
+        "reason": "Ожидание строительных работ",
+        "objective": "Мост и восстановление кампании",
+        "review_turn": 5,
+        "steps": [
+          {
+            "id": "w4",
+            "op": "wait",
+            "args": {},
+            "earliest": 4,
+            "after": []
+          }
+        ]
+      },
+      "5": {
+        "reason": "Ожидание строительных работ",
+        "objective": "Мост и восстановление кампании",
+        "review_turn": 6,
+        "steps": [
+          {
+            "id": "w5",
+            "op": "wait",
+            "args": {},
+            "earliest": 5,
+            "after": []
+          }
+        ]
+      },
+      "6": {
+        "reason": "Ожидание строительных работ",
+        "objective": "Мост и восстановление кампании",
+        "review_turn": 7,
+        "steps": [
+          {
+            "id": "w6",
+            "op": "wait",
+            "args": {},
+            "earliest": 6,
+            "after": []
+          }
+        ]
+      },
+      "7": {
+        "reason": "Ожидание строительных работ",
+        "objective": "Мост и восстановление кампании",
+        "review_turn": 8,
+        "steps": [
+          {
+            "id": "w7",
+            "op": "wait",
+            "args": {},
+            "earliest": 7,
+            "after": []
+          }
+        ]
+      },
+      "8": {
+        "reason": "Ожидание строительных работ",
+        "objective": "Мост и восстановление кампании",
+        "review_turn": 9,
+        "steps": [
+          {
+            "id": "w8",
+            "op": "wait",
+            "args": {},
+            "earliest": 8,
+            "after": []
+          }
+        ]
+      },
+      "9": {
+        "reason": "Ожидание строительных работ",
+        "objective": "Мост и восстановление кампании",
+        "review_turn": 10,
+        "steps": [
+          {
+            "id": "w9",
+            "op": "wait",
+            "args": {},
+            "earliest": 9,
+            "after": []
+          }
+        ]
+      },
+      "10": {
+        "reason": "Ожидание строительных работ",
+        "objective": "Мост и восстановление кампании",
+        "review_turn": 11,
+        "steps": [
+          {
+            "id": "w10",
+            "op": "wait",
+            "args": {},
+            "earliest": 10,
+            "after": []
+          }
+        ]
+      },
+      "11": {
+        "reason": "Ожидание строительных работ",
+        "objective": "Мост и восстановление кампании",
+        "review_turn": 12,
+        "steps": [
+          {
+            "id": "w11",
+            "op": "wait",
+            "args": {},
+            "earliest": 11,
+            "after": []
+          }
+        ]
+      },
+      "12": {
+        "reason": "Ожидание строительных работ",
+        "objective": "Мост и восстановление кампании",
+        "review_turn": 13,
+        "steps": [
+          {
+            "id": "w12",
+            "op": "wait",
+            "args": {},
+            "earliest": 12,
+            "after": []
+          }
+        ]
+      }
+    },
+    "east": {}
+  }
+}

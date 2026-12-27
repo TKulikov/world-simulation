@@ -21,7 +21,9 @@ def compute_risk(components):
     gross = sum(components[name] for name in (
         'base', 'crowd', 'cold', 'shortage', 'ward', 'epidemic', 'contagion'))
     relief = components['relief']
-    return (gross * (1_000_000 - relief) // 1_000_000) * components['aging_mult'] // 1_000_000
+    base = (gross * (1_000_000 - relief) // 1_000_000) * components['aging_mult'] // 1_000_000
+    climate_mult = components.get('climate_mult', 1_000_000)
+    return base * climate_mult // 1_000_000
 
 
 class Disease:
@@ -151,9 +153,13 @@ class Disease:
         relief = min(900_000, relief)
         service = getattr(self.sim, 'service', None)
         aging_mult = service.disease_multiplier(key) if service is not None else 1_000_000
-        return {'base': self.ppm['base_risk'], 'crowd': crowd, 'cold': cold, 'shortage': shortage,
-                'ward': ward, 'epidemic': epi, 'contagion': contagion, 'relief': relief,
-                'aging_mult': aging_mult}
+        components = {'base': self.ppm['base_risk'], 'crowd': crowd, 'cold': cold, 'shortage': shortage,
+                      'ward': ward, 'epidemic': epi, 'contagion': contagion, 'relief': relief,
+                      'aging_mult': aging_mult}
+        climate = getattr(self.sim, 'climate', None)
+        if climate is not None:
+            components['climate_mult'] = climate.disease_mult_ppm(node)
+        return components
 
     def advance(self, note):
         sim = self.sim
@@ -405,9 +411,10 @@ class Disease:
                     free_left[node] -= t_expected
                 require(row['treated'] == t_expected, 'Распределение мест лечения расходится с очередью')
                 components = row['components']
-                require(isinstance(components, dict) and set(components) == {
-                    'base', 'crowd', 'cold', 'shortage', 'ward', 'epidemic', 'contagion', 'relief', 'aging_mult',
-                } and all(integer(v) for v in components.values()) and 0 <= components['relief'] <= 1_000_000
+                expected_ckeys = {'base', 'crowd', 'cold', 'shortage', 'ward', 'epidemic', 'contagion', 'relief', 'aging_mult'}
+                if getattr(self.sim, 'climate', None) is not None:
+                    expected_ckeys.add('climate_mult')
+                require(isinstance(components, dict) and set(components) == expected_ckeys and all(integer(v) for v in components.values()) and 0 <= components['relief'] <= 1_000_000
                         and integer(components['aging_mult'], 1),
                         'Некорректные компоненты риска болезни')
                 risk_ppm = compute_risk(components)

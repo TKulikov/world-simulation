@@ -243,6 +243,11 @@ class Covert:
                 self.blocked_sites[real_target] = max(self.blocked_sites.get(real_target, 0), until)
                 results.append({'kind': 'sabotage_production', 'target': real_target,
                                 'until': self.blocked_sites[real_target]})
+            infra = getattr(self.sim, 'infrastructure', None)
+            if infra is not None:
+                infra.damage_target(real_target, self.sim.note, 'sabotage')
+                if tk in ('store', 'production'):
+                    infra.damage_target(self.sim.stores[real_target].node, self.sim.note, 'sabotage')
         elif kind == 'disinform':
             recipient = op['recipient']
             fake_owner = op['fake_side']

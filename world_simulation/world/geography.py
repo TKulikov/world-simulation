@@ -27,12 +27,21 @@ class Link:
     edge: str | None = None
 
 
-def regional_map(data, nodes, edges, owners, fortifications=()):
-    require(set(data) == {'scale', 'places', 'links'} and data['scale'] == 'regional',
-            'map: требуется региональная схема')
+def regional_map(data, nodes, edges, owners, fortifications=(), space_info=None):
+    if space_info is not None:
+        levels, layer_of = space_info
+        require(set(data) == {'scale', 'places', 'links'} and data['scale'] in levels,
+                'map: scale карты должен быть слоем из space_layers.levels')
+        layer_nodes = set(nodes)
+        link_layer_nodes = {node for node, layer in layer_of.items() if layer == data['scale']}
+    else:
+        require(set(data) == {'scale', 'places', 'links'} and data['scale'] == 'regional',
+                'map: требуется региональная схема')
+        layer_nodes = set(nodes)
+        link_layer_nodes = layer_nodes
     places = named_records(data, 'places', Place)
     links = named_records(data, 'links', Link)
-    require(set(places) == set(nodes), 'map: для каждого узла требуется описание')
+    require(set(places) == layer_nodes, 'map: для каждого узла слоя требуется описание')
     for key, place in places.items():
         require(isinstance(place.label, str) and bool(place.label) and isinstance(place.source, str)
                 and bool(place.source) and place.provenance in ('canon', 'hypothesis', 'unknown')
@@ -54,7 +63,8 @@ def regional_map(data, nodes, edges, owners, fortifications=()):
                 f'{key}: неизвестную связь нельзя использовать как проезжее ребро')
         if link.edge is not None:
             mapped_edges.add(link.edge)
-    require(mapped_edges == set(edges), 'map: не обозначено происхождение проезжего ребра')
+    expected_edges = {key for key, edge in edges.items() if set(edge.nodes) <= link_layer_nodes}
+    require(mapped_edges == expected_edges, 'map: не обозначено происхождение проезжего ребра')
     return data
 
 

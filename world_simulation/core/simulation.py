@@ -36,11 +36,14 @@ class Simulation:
         self.reporting = SimulationReports(self)
         self.effects = None
         self.covert = None
+        self.space = None
+        self.climate = None
+        self.infrastructure = None
+        self.closed: set[str] = set()
         ScenarioLoader(self).load(scenario)
         self.order_budget = None
         self.pending_days = 0
         self.turn = 0
-        self.closed: set[str] = set()
         self.messages = MessageQueue()
         self.current: list[dict] = []
         self.executing_order: str | None = None
@@ -96,6 +99,10 @@ class Simulation:
             self.obligations.advance(self.note)
         if self.recon is not None:
             self.recon.deliver()
+        if self.climate is not None:
+            self.climate.advance_turn(self.turn, self.note)
+        if self.infrastructure is not None:
+            self.infrastructure.advance_turn(self.turn, self.note)
         self.production.advance(self.turn)
         self.scales.step(self.turn, self.note)
         if self.effects is not None:

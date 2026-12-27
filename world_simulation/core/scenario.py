@@ -52,6 +52,9 @@ from world_simulation.transport.records import (
 from world_simulation.world.crises import World
 from world_simulation.world.covert import Covert
 from world_simulation.world.effects import Effects
+from world_simulation.world.climate import Climate
+from world_simulation.world.infrastructure import Infrastructure
+from world_simulation.world.spaces import SpaceHierarchy, parse_space_layers
 from world_simulation.world.geography import Scales, regional_map
 from world_simulation.world.settlements import Settlements
 from world_simulation.world.surveys import Surveys
@@ -66,6 +69,12 @@ class ScenarioLoader:
 
     def load(self, scenario: dict) -> None:
         self._validate_header(scenario)
+        self._space_layers_data = None
+        if 'space_layers' in scenario:
+            require(isinstance(scenario['space_layers'], dict), 'space_layers: ожидается объект')
+            ordered, layer_of, levels, root = parse_space_layers(scenario['space_layers'], list(scenario['nodes']))
+            scenario = {**scenario, 'nodes': ordered}
+            self._space_layers_data = (scenario['space_layers'], (levels, layer_of))
         self._actors(scenario)
         self._economy(scenario)
         owners = set(self.sim.wallets)
@@ -94,7 +103,7 @@ class ScenarioLoader:
                     'seasons', 'naval', 'irregular', 'morale', 'disease', 'service', 'war_support',
                     'tactical_profile', 'allowed_scales', 'resource_sources', 'extractable_resources',
                     'losable_resources', 'movement_domains', 'effects', 'effect_events', 'allegiance_contracts',
-                    'command', 'group_order_templates', 'covert'}
+                    'command', 'group_order_templates', 'covert', 'space_layers', 'climate', 'infrastructure'}
         require(isinstance(scenario, dict), 'Сценарий должен быть объектом JSON')
         require(required <= scenario.keys(), f'В сценарии отсутствуют поля: {sorted(required - scenario.keys())}')
         require(scenario.keys() <= required | optional,
@@ -173,11 +182,21 @@ class ScenarioLoader:
                           'units', 'unit_orders', 'troop_types', 'troop_scale'} & scenario.keys()
         require(not contact_fields or (sim.version == 2 and {'formations', 'seed'} <= contact_fields),
                 'Столкновения требуют версии 2, formations и seed')
-        sim.scales = Scales(scenario, sim.nodes)
+        scales_data = scenario
+        space_layers_data = self._space_layers_data
+        if space_layers_data is not None:
+            levels = space_layers_data[1][0]
+            scales_data = {**scenario, 'allowed_scales': sorted(set(scenario.get('allowed_scales', [])) | set(levels))}
+        sim.scales = Scales(scales_data, sim.nodes)
         sites = scenario.get('fortifications', {})
         require(isinstance(sites, dict), 'fortifications: ожидается объект')
-        sim.map = (regional_map(deepcopy(scenario['map']), sim.nodes, sim.edges, owners, sites)
+        sim.map = (regional_map(deepcopy(scenario['map']), sim.nodes, sim.edges, owners, sites,
+                                space_info=space_layers_data[1] if space_layers_data is not None else None)
                    if 'map' in scenario else None)
+        sim.space = (SpaceHierarchy(sim, space_layers_data[0], scenario['nodes'])
+                     if space_layers_data is not None else None)
+        if sim.space is not None and sim.map is not None:
+            require(sim.map['scale'] in space_layers_data[1][0], 'space_layers: неверный масштаб корневой карты')
         sim.settlements = Settlements(sim, scenario)
         if sim.council is not None and sim.map is not None:
             sim.council.territory = sim.map['places']
@@ -304,6 +323,13 @@ class ScenarioLoader:
         sim.effects = Effects(sim, scenario) if 'effects' in scenario else None
         if sim.effects is not None and sim.council is not None:
             sim.council.attach_effects(sim.effects)
+        sim.climate = Climate(sim, scenario['climate']) if 'climate' in scenario else None
+        if sim.climate is not None:
+            sim.harvests.factor_fn = sim.climate.harvest_factor
+        sim.infrastructure = (Infrastructure(sim, scenario['infrastructure'])
+                              if 'infrastructure' in scenario else None)
+        if sim.infrastructure is not None and sim.council is not None:
+            sim.council.attach_infrastructure(sim.infrastructure)
         sim.covert = Covert(sim, scenario['covert']) if 'covert' in scenario else None
         if sim.covert is not None and sim.council is not None:
             sim.council.attach_covert(sim.covert)

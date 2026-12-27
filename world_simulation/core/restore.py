@@ -82,6 +82,10 @@ class CheckpointReader:
         self._forces(simulation, data)
         if simulation.settlements.sites:
             simulation.settlements.restore(state, data['journal'], data.get('planning', ()))
+        if simulation.infrastructure is not None:
+            simulation.infrastructure.restore(state.get('infrastructure'), data['journal'], simulation.turn)
+        if simulation.climate is not None:
+            simulation.climate.restore(state.get('climate'), data['journal'], completed)
         require(simulation.balance_ok(), 'Контрольная точка нарушает баланс ресурсов')
         simulation.journal = data['journal']
         if 'strategy' in data:

@@ -495,6 +495,8 @@ class ContextBuilder:
             body['effects'] = sim.effects.visible(actor)
         if sim.covert is not None:
             body['covert'] = sim.covert.visible(actor)
+        if sim.infrastructure is not None:
+            body['infrastructure'] = sim.infrastructure.visible(actor)
         if sim.obligations is not None:
             body['obligations'] = sim.obligations.summary(actor)
         if sim.occupation_policy is not None:

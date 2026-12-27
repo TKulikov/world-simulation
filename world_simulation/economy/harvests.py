@@ -6,7 +6,8 @@ from world_simulation.core.model import integer, require
 
 
 class GrainHarvests:
-    def __init__(self, start, days_per_turn, stores, schedule):
+    def __init__(self, start, days_per_turn, stores, schedule, factor_fn=None):
+        self.factor_fn = factor_fn
         require(isinstance(schedule, dict), 'grain_harvests: нужен календарь по складам')
         self.start = start
         self.days_per_turn = days_per_turn
@@ -28,9 +29,18 @@ class GrainHarvests:
             for month, amount in sorted(self.schedule[store].items()):
                 day = date(year, month, 1)
                 if first_day <= day <= last_day:
-                    yield (day - self.start).days // self.days_per_turn + 1, amount
+                    batch_turn = (day - self.start).days // self.days_per_turn + 1
+                    if self.factor_fn is not None:
+                        amount_out = int(round(amount * self.factor_fn(store, batch_turn)))
+                        if amount_out <= 0:
+                            continue
+                        yield batch_turn, amount_out
+                    else:
+                        yield batch_turn, amount
 
     def total_through(self, store, turn):
+        if self.factor_fn is not None:
+            return sum(amount for _, amount in self.arrivals(store, 1, turn))
         if store not in self.schedule or not turn:
             return 0
         last = self.start + timedelta(days=self.days_per_turn * turn - 1)
