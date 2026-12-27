@@ -136,6 +136,8 @@ class Simulation:
             self.diplomacy.begin_turn(self.turn, self.note)
         if self.unions is not None:
             self.unions.begin_turn(self.turn, self.note)
+        if self.war_dynamics is not None:
+            self.war_dynamics.begin_turn(self.turn, self.note)
         if self.recipes is not None:
             self.recipes.advance(self.turn, self.note)
         if self.finance is not None:
@@ -228,6 +230,8 @@ class Simulation:
             if not self.contacts.balance.matches():
                 raise RuntimeError('Нарушен баланс численности или штата формирований')
         self._finish_operations()
+        if self.war_dynamics is not None:
+            self.war_dynamics.advance_turn(self.note)
         self.settlements.finish()
         if self.demography is not None:
             self.demography.end_turn(self.turn, self.note)

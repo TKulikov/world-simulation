@@ -128,6 +128,8 @@ class ContextBuilder:
         rows.extend(sim.wars.evidence(actor, sim))
         if sim.war_goals is not None:
             rows.extend(sim.war_goals.evidence(actor))
+        if sim.war_dynamics is not None:
+            rows.extend(sim.war_dynamics.evidence(actor))
         return sorted(rows, key=lambda row: (row['turn'], row['id']))
 
     def commanded_units(self, actor):
@@ -519,6 +521,8 @@ class ContextBuilder:
             body['diplomacy'] = sim.diplomacy.visible(actor)
         if sim.unions is not None:
             body['unions'] = sim.unions.visible(actor)
+        if sim.war_dynamics is not None:
+            body['war_dynamics'] = sim.war_dynamics.visible(actor)
         if sim.obligations is not None:
             body['obligations'] = sim.obligations.summary(actor)
         if sim.occupation_policy is not None:

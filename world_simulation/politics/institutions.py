@@ -589,6 +589,9 @@ class Institutions:
                 if rf['turn'] == turn:
                     self.reform_region(actor, rf, note)
 
+        wd = getattr(self.sim, 'war_dynamics', None)
+        if wd is not None:
+            wd.institutions_step(self, note)
         reapply_goal_minima(self.sim)
         note('institutions_state', 'institutions', 'Снимок институтов власти на начало хода',
              turn=turn, snapshot=self._state_dict())
@@ -1022,23 +1025,29 @@ class Institutions:
         require(isinstance(saved_inst, dict) and isinstance(saved_inst.get('owners'), dict),
                 'Отсутствует owners в снимке institutions')
         owners = dict(self.initial_map_owners)
+        chain = dict(self.initial_map_owners)
         secession_nodes = set()
+        dip_nodes = set()
         for batch in [r['entries'] for r in journal] + [planning]:
             for e in batch:
-                if e['kind'] == 'institution_secession':
+                if e['kind'] == 'dip_owner_transfer' and e.get('node') in chain:
+                    chain[e['node']] = e['to_owner']
+                    dip_nodes.add(e['node'])
+                elif e['kind'] == 'institution_secession':
                     node = e['node']
-                    require(node in owners and e.get('from_owner') == owners[node]
+                    require(node in chain and e.get('from_owner') == chain[node]
                             and isinstance(e.get('to_owner'), str),
                             'Неверная цепочка передачи территории в журнале')
                     owners[node] = e['to_owner']
+                    chain[node] = e['to_owner']
                     secession_nodes.add(node)
         require(set(saved_inst['owners']) == set(owners)
-                and all(owners[n] == saved_inst['owners'][n] for n in secession_nodes),
+                and all(owners[n] == saved_inst['owners'][n] for n in secession_nodes - dip_nodes),
                 'Владение узлами отделения в снимке расходится с журналом передач')
         if self.sim.map is not None:
-            for node, owner in owners.items():
+            for node in set(owners) | dip_nodes:
                 if node in self.sim.map['places']:
-                    self.sim.map['places'][node]['owner'] = owner
+                    self.sim.map['places'][node]['owner'] = chain[node]
 
     def restore(self, state, journal, planning):
         require(isinstance(state, dict) and set(state) == {'polities', 'owners'},

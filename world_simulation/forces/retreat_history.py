@@ -227,7 +227,7 @@ def restore_retreats(retreats, data):
                 vacated.discard(key)
             elif kind == 'prisoners_released':
                 check_release(retreats, event, state)
-            elif kind == 'prisoners_exchanged':
+            elif kind in ('prisoners_exchanged', 'wd_prisoners_returned'):
                 check_exchange(retreats, event, state)
         require(not vacated and not orders, 'Не подтверждено оставление поста или выбытие сдавшегося отряда')
         check_snapshot(retreats, state, posts, tracked)

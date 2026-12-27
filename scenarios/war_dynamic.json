@@ -1,0 +1,1629 @@
+{
+  "version": 2,
+  "start": "2000-01-01",
+  "days_per_turn": 3,
+  "seed": 17,
+  "nodes": [
+    "столица_a",
+    "порт_a",
+    "перевал",
+    "долина",
+    "мост",
+    "твердыня",
+    "столица_c",
+    "столица_d"
+  ],
+  "wallets": {
+    "alpha": 120,
+    "beta": 90,
+    "gamma": 70,
+    "delta": 40
+  },
+  "edges": {
+    "e1": {
+      "nodes": [
+        "столица_a",
+        "перевал"
+      ],
+      "cost": 2
+    },
+    "e2": {
+      "nodes": [
+        "перевал",
+        "долина"
+      ],
+      "cost": 1
+    },
+    "e3": {
+      "nodes": [
+        "долина",
+        "мост"
+      ],
+      "cost": 1
+    },
+    "e4": {
+      "nodes": [
+        "мост",
+        "твердыня"
+      ],
+      "cost": 1
+    },
+    "e5": {
+      "nodes": [
+        "долина",
+        "столица_c"
+      ],
+      "cost": 2
+    },
+    "e6": {
+      "nodes": [
+        "твердыня",
+        "столица_c"
+      ],
+      "cost": 3
+    },
+    "e7": {
+      "nodes": [
+        "порт_a",
+        "столица_a"
+      ],
+      "cost": 1
+    },
+    "e8": {
+      "nodes": [
+        "столица_d",
+        "мост"
+      ],
+      "cost": 3
+    }
+  },
+  "routes": {
+    "r_main": {
+      "edges": [
+        "e1",
+        "e2"
+      ],
+      "authority": "alpha",
+      "authorized": [
+        "alpha"
+      ]
+    },
+    "r_south": {
+      "edges": [
+        "e3",
+        "e4"
+      ],
+      "authority": "beta",
+      "authorized": [
+        "beta"
+      ]
+    },
+    "r_east": {
+      "edges": [
+        "e1",
+        "e2",
+        "e3"
+      ],
+      "authority": "beta",
+      "authorized": null
+    }
+  },
+  "stores": {
+    "st_столица_a": {
+      "owner": "alpha",
+      "node": "столица_a",
+      "grain": 240,
+      "resource": "grain"
+    },
+    "st_порт_a": {
+      "owner": "alpha",
+      "node": "порт_a",
+      "grain": 240,
+      "resource": "grain"
+    },
+    "st_перевал": {
+      "owner": "beta",
+      "node": "перевал",
+      "grain": 240,
+      "resource": "grain"
+    },
+    "st_долина": {
+      "owner": "beta",
+      "node": "долина",
+      "grain": 240,
+      "resource": "grain"
+    },
+    "st_мост": {
+      "owner": "beta",
+      "node": "мост",
+      "grain": 240,
+      "resource": "grain"
+    },
+    "st_твердыня": {
+      "owner": "beta",
+      "node": "твердыня",
+      "grain": 240,
+      "resource": "grain"
+    },
+    "st_столица_c": {
+      "owner": "gamma",
+      "node": "столица_c",
+      "grain": 240,
+      "resource": "grain"
+    },
+    "st_столица_d": {
+      "owner": "delta",
+      "node": "столица_d",
+      "grain": 240,
+      "resource": "grain"
+    },
+    "goods_b": {
+      "owner": "beta",
+      "node": "долина",
+      "grain": 40,
+      "resource": "товар"
+    }
+  },
+  "offers": {
+    "offer_goods_b": {
+      "source": "goods_b",
+      "amount": 5,
+      "price": 5,
+      "authorized": [
+        "beta"
+      ]
+    }
+  },
+  "caravans": {},
+  "depots": {
+    "dep_pass": {
+      "owner": "beta",
+      "node": "перевал",
+      "profile": "полевой",
+      "stock": 20,
+      "authorized": [
+        "beta"
+      ]
+    }
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "столица_a": {
+        "label": "столица_a",
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "порт_a": {
+        "label": "порт_a",
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "перевал": {
+        "label": "перевал",
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "долина": {
+        "label": "долина",
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "мост": {
+        "label": "мост",
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "твердыня": {
+        "label": "твердыня",
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "столица_c": {
+        "label": "столица_c",
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "owner": "gamma"
+      },
+      "столица_d": {
+        "label": "столица_d",
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "owner": "delta"
+      }
+    },
+    "links": {
+      "e1": {
+        "nodes": [
+          "столица_a",
+          "перевал"
+        ],
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "edge": "e1"
+      },
+      "e2": {
+        "nodes": [
+          "перевал",
+          "долина"
+        ],
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "edge": "e2"
+      },
+      "e3": {
+        "nodes": [
+          "долина",
+          "мост"
+        ],
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "edge": "e3"
+      },
+      "e4": {
+        "nodes": [
+          "мост",
+          "твердыня"
+        ],
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "edge": "e4"
+      },
+      "e5": {
+        "nodes": [
+          "долина",
+          "столица_c"
+        ],
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "edge": "e5"
+      },
+      "e6": {
+        "nodes": [
+          "твердыня",
+          "столица_c"
+        ],
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "edge": "e6"
+      },
+      "e7": {
+        "nodes": [
+          "порт_a",
+          "столица_a"
+        ],
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "edge": "e7"
+      },
+      "e8": {
+        "nodes": [
+          "столица_d",
+          "мост"
+        ],
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "edge": "e8"
+      }
+    }
+  },
+  "troop_types": {
+    "дружина": {
+      "branch": "пехота",
+      "quality": 100
+    }
+  },
+  "formations": {
+    "u_a1": {
+      "owner": "alpha",
+      "node": "столица_a",
+      "control": 1,
+      "troops": {
+        "дружина": 20
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "u_a2": {
+      "owner": "alpha",
+      "node": "порт_a",
+      "control": 1,
+      "troops": {
+        "дружина": 20
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "u_b1": {
+      "owner": "beta",
+      "node": "перевал",
+      "control": 1,
+      "troops": {
+        "дружина": 8
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "u_b2": {
+      "owner": "beta",
+      "node": "долина",
+      "control": 1,
+      "troops": {
+        "дружина": 10
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "u_b3": {
+      "owner": "beta",
+      "node": "мост",
+      "control": 1,
+      "troops": {
+        "дружина": 10
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "u_b4": {
+      "owner": "beta",
+      "node": "твердыня",
+      "control": 1,
+      "troops": {
+        "дружина": 10
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "u_c1": {
+      "owner": "gamma",
+      "node": "столица_c",
+      "control": 1,
+      "troops": {
+        "дружина": 15
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "u_d1": {
+      "owner": "delta",
+      "node": "столица_d",
+      "control": 1,
+      "troops": {
+        "дружина": 12
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    }
+  },
+  "units": {
+    "u_a1": {
+      "role": "отряд",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 10,
+      "capacity": 10,
+      "routes": [
+        "r_main",
+        "r_south",
+        "r_east"
+      ]
+    },
+    "u_a2": {
+      "role": "отряд",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 10,
+      "capacity": 10,
+      "routes": [
+        "r_main",
+        "r_south",
+        "r_east"
+      ]
+    },
+    "u_b1": {
+      "role": "отряд",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 10,
+      "capacity": 10,
+      "routes": [
+        "r_main",
+        "r_south",
+        "r_east"
+      ]
+    },
+    "u_b2": {
+      "role": "отряд",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 10,
+      "capacity": 10,
+      "routes": [
+        "r_main",
+        "r_south",
+        "r_east"
+      ]
+    },
+    "u_b3": {
+      "role": "отряд",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 10,
+      "capacity": 10,
+      "routes": [
+        "r_main",
+        "r_south",
+        "r_east"
+      ]
+    },
+    "u_b4": {
+      "role": "отряд",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 10,
+      "capacity": 10,
+      "routes": [
+        "r_main",
+        "r_south",
+        "r_east"
+      ]
+    },
+    "u_c1": {
+      "role": "отряд",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 10,
+      "capacity": 10,
+      "routes": [
+        "r_main",
+        "r_south",
+        "r_east"
+      ]
+    },
+    "u_d1": {
+      "role": "отряд",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 10,
+      "capacity": 10,
+      "routes": [
+        "r_main",
+        "r_south",
+        "r_east"
+      ]
+    }
+  },
+  "settlements": {
+    "столица_a": {
+      "store": "st_столица_a",
+      "population": 20,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 10,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    },
+    "перевал": {
+      "store": "st_перевал",
+      "population": 20,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 10,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    },
+    "долина": {
+      "store": "st_долина",
+      "population": 20,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 10,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    },
+    "мост": {
+      "store": "st_мост",
+      "population": 20,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 10,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    },
+    "твердыня": {
+      "store": "st_твердыня",
+      "population": 20,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 10,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    },
+    "столица_c": {
+      "store": "st_столица_c",
+      "population": 20,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 10,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    },
+    "столица_d": {
+      "store": "st_столица_d",
+      "population": 20,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 10,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    }
+  },
+  "wars": {
+    "war_ab": {
+      "parties": [
+        "alpha",
+        "beta"
+      ],
+      "initial": "war",
+      "goals": {
+        "ctrl_pass": {
+          "side": "alpha",
+          "node": "перевал",
+          "state": "control",
+          "hold": 1
+        },
+        "own_pass": {
+          "side": "alpha",
+          "node": "перевал",
+          "state": "owner",
+          "hold": 1
+        }
+      }
+    },
+    "war_cb": {
+      "parties": [
+        "gamma",
+        "beta"
+      ],
+      "initial": "war"
+    }
+  },
+  "war_support": {
+    "wars": {
+      "war_ab": {
+        "alpha": {},
+        "beta": {}
+      },
+      "war_cb": {
+        "gamma": {},
+        "beta": {}
+      }
+    },
+    "nodes": {
+      "перевал": {},
+      "долина": {},
+      "твердыня": {}
+    }
+  },
+  "actors": {
+    "alpha": {
+      "provenance": "hypothesis",
+      "resources": {
+        "серебро": 100,
+        "взносы": 50
+      },
+      "goals": [],
+      "actions": [
+        {
+          "id": "wd_act_zone",
+          "kind": "war_dynamics",
+          "resource": "серебро",
+          "amount": 1,
+          "cost": {},
+          "duration": 1,
+          "period": 3,
+          "starts": 1
+        },
+        {
+          "id": "wd_act_peace",
+          "kind": "war_dynamics",
+          "resource": "серебро",
+          "amount": 1,
+          "cost": {},
+          "duration": 1,
+          "period": 3,
+          "starts": 1
+        },
+        {
+          "id": "wd_act_overreach",
+          "kind": "war_dynamics",
+          "resource": "серебро",
+          "amount": 1,
+          "cost": {},
+          "duration": 1,
+          "period": 2,
+          "starts": 1
+        }
+      ]
+    },
+    "beta": {
+      "provenance": "hypothesis",
+      "resources": {
+        "серебро": 100,
+        "взносы": 50
+      },
+      "goals": [],
+      "actions": []
+    },
+    "gamma": {
+      "provenance": "hypothesis",
+      "resources": {
+        "серебро": 100,
+        "взносы": 50
+      },
+      "goals": [],
+      "actions": []
+    },
+    "delta": {
+      "provenance": "hypothesis",
+      "resources": {
+        "серебро": 100,
+        "взносы": 50
+      },
+      "goals": [],
+      "actions": []
+    }
+  },
+  "diplomacy": {
+    "limits": {
+      "max_open_per_actor": 6,
+      "context_limit": 8,
+      "context_bytes": 1800
+    },
+    "relations": {
+      "initial_trust": 50,
+      "reliability_init": 65,
+      "prestige_init": 50
+    }
+  },
+  "diplomatic_templates": {
+    "мир_шаблон": {
+      "purpose": "peace",
+      "min_parties": 2,
+      "duration_default": 20,
+      "fields": {
+        "duration": {
+          "type": "int",
+          "min": 2,
+          "max": 60
+        },
+        "term_kind": {
+          "type": "choice",
+          "options": [
+            "white_peace",
+            "return_captured",
+            "territory_swap",
+            "control_transfer",
+            "sovereignty_transfer",
+            "reparations",
+            "tribute",
+            "prisoner_exchange",
+            "zone_limit",
+            "partial_capitulation",
+            "full_capitulation"
+          ]
+        },
+        "transfer_nodes": {
+          "type": "subset",
+          "options": [
+            "перевал",
+            "порт_a",
+            "долина",
+            "мост",
+            "твердыня"
+          ],
+          "min_items": 0,
+          "max_items": 5
+        },
+        "new_owner": {
+          "type": "party"
+        },
+        "military_rule": {
+          "type": "choice",
+          "options": [
+            "keep",
+            "transfer"
+          ]
+        },
+        "store_rule": {
+          "type": "choice",
+          "options": [
+            "keep",
+            "share",
+            "transfer"
+          ]
+        },
+        "store_share": {
+          "type": "num",
+          "min": 0,
+          "max": 1
+        },
+        "depot_rule": {
+          "type": "choice",
+          "options": [
+            "keep",
+            "share_access",
+            "transfer"
+          ]
+        },
+        "route_rule": {
+          "type": "choice",
+          "options": [
+            "keep",
+            "grant",
+            "open",
+            "transfer"
+          ]
+        },
+        "offer_rule": {
+          "type": "choice",
+          "options": [
+            "keep",
+            "grant",
+            "open"
+          ]
+        },
+        "local_obligations": {
+          "type": "choice",
+          "options": [
+            "keep",
+            "reset"
+          ]
+        },
+        "civil_to": {
+          "type": "choice",
+          "options": [
+            "keep",
+            "alpha",
+            "beta",
+            "gamma",
+            "delta"
+          ]
+        },
+        "control_nodes": {
+          "type": "subset",
+          "options": [
+            "перевал",
+            "долина",
+            "мост"
+          ],
+          "min_items": 0,
+          "max_items": 3
+        },
+        "control_to": {
+          "type": "party"
+        },
+        "prisoner_count": {
+          "type": "int",
+          "min": 0,
+          "max": 100
+        },
+        "exchange_owner": {
+          "type": "party"
+        },
+        "payment_amount": {
+          "type": "int",
+          "min": 0,
+          "max": 200
+        },
+        "payment_from": {
+          "type": "party"
+        },
+        "payment_to": {
+          "type": "party"
+        },
+        "capitulation_by": {
+          "type": "party"
+        }
+      },
+      "defaults": {
+        "duration": 20,
+        "term_kind": "white_peace",
+        "transfer_nodes": [],
+        "military_rule": "keep",
+        "store_rule": "keep",
+        "store_share": 0.5,
+        "depot_rule": "keep",
+        "route_rule": "keep",
+        "offer_rule": "keep",
+        "local_obligations": "keep",
+        "civil_to": "keep",
+        "control_nodes": [],
+        "prisoner_count": 0,
+        "payment_amount": 0
+      },
+      "lift_sanctions": true
+    },
+    "мир_зоны": {
+      "purpose": "truce",
+      "min_parties": 2,
+      "duration_default": 6,
+      "fields": {
+        "duration": {
+          "type": "int",
+          "min": 2,
+          "max": 30
+        },
+        "term_kind": {
+          "type": "choice",
+          "options": [
+            "white_peace",
+            "return_captured",
+            "territory_swap",
+            "control_transfer",
+            "sovereignty_transfer",
+            "reparations",
+            "tribute",
+            "prisoner_exchange",
+            "zone_limit",
+            "partial_capitulation",
+            "full_capitulation"
+          ]
+        },
+        "zone_nodes": {
+          "type": "subset",
+          "options": [
+            "перевал",
+            "долина"
+          ],
+          "min_items": 1,
+          "max_items": 2
+        },
+        "restricted_side": {
+          "type": "party"
+        },
+        "protected_side": {
+          "type": "party"
+        },
+        "guarantors": {
+          "type": "subset",
+          "options": [
+            "gamma",
+            "delta"
+          ],
+          "min_items": 0,
+          "max_items": 2
+        }
+      },
+      "defaults": {
+        "duration": 6,
+        "term_kind": "zone_limit",
+        "zone_nodes": [
+          "перевал"
+        ],
+        "guarantors": [
+          "gamma"
+        ]
+      }
+    },
+    "дань_мир": {
+      "purpose": "truce",
+      "min_parties": 2,
+      "duration_default": 8,
+      "fields": {
+        "duration": {
+          "type": "int",
+          "min": 2,
+          "max": 30
+        },
+        "term_kind": {
+          "type": "choice",
+          "options": [
+            "white_peace",
+            "return_captured",
+            "territory_swap",
+            "control_transfer",
+            "sovereignty_transfer",
+            "reparations",
+            "tribute",
+            "prisoner_exchange",
+            "zone_limit",
+            "partial_capitulation",
+            "full_capitulation"
+          ]
+        },
+        "payment_amount": {
+          "type": "int",
+          "min": 1,
+          "max": 200
+        },
+        "payment_from": {
+          "type": "party"
+        },
+        "payment_to": {
+          "type": "party"
+        },
+        "guarantors": {
+          "type": "subset",
+          "options": [
+            "gamma",
+            "delta"
+          ],
+          "min_items": 0,
+          "max_items": 2
+        }
+      },
+      "defaults": {
+        "duration": 8,
+        "term_kind": "tribute",
+        "payment_amount": 20,
+        "guarantors": [
+          "gamma"
+        ]
+      }
+    },
+    "мир_капитуляции": {
+      "purpose": "peace",
+      "min_parties": 2,
+      "duration_default": 30,
+      "fields": {
+        "duration": {
+          "type": "int",
+          "min": 2,
+          "max": 60
+        },
+        "term_kind": {
+          "type": "choice",
+          "options": [
+            "white_peace",
+            "return_captured",
+            "territory_swap",
+            "control_transfer",
+            "sovereignty_transfer",
+            "reparations",
+            "tribute",
+            "prisoner_exchange",
+            "zone_limit",
+            "partial_capitulation",
+            "full_capitulation"
+          ]
+        },
+        "transfer_nodes": {
+          "type": "subset",
+          "options": [
+            "перевал",
+            "порт_a",
+            "долина",
+            "мост",
+            "твердыня"
+          ],
+          "min_items": 0,
+          "max_items": 5
+        },
+        "new_owner": {
+          "type": "party"
+        },
+        "military_rule": {
+          "type": "choice",
+          "options": [
+            "keep",
+            "transfer"
+          ]
+        },
+        "store_rule": {
+          "type": "choice",
+          "options": [
+            "keep",
+            "share",
+            "transfer"
+          ]
+        },
+        "store_share": {
+          "type": "num",
+          "min": 0,
+          "max": 1
+        },
+        "depot_rule": {
+          "type": "choice",
+          "options": [
+            "keep",
+            "share_access",
+            "transfer"
+          ]
+        },
+        "route_rule": {
+          "type": "choice",
+          "options": [
+            "keep",
+            "grant",
+            "open",
+            "transfer"
+          ]
+        },
+        "offer_rule": {
+          "type": "choice",
+          "options": [
+            "keep",
+            "grant",
+            "open"
+          ]
+        },
+        "local_obligations": {
+          "type": "choice",
+          "options": [
+            "keep",
+            "reset"
+          ]
+        },
+        "civil_to": {
+          "type": "choice",
+          "options": [
+            "keep",
+            "alpha",
+            "beta",
+            "gamma",
+            "delta"
+          ]
+        },
+        "control_nodes": {
+          "type": "subset",
+          "options": [
+            "перевал",
+            "долина",
+            "мост"
+          ],
+          "min_items": 0,
+          "max_items": 3
+        },
+        "control_to": {
+          "type": "party"
+        },
+        "prisoner_count": {
+          "type": "int",
+          "min": 0,
+          "max": 100
+        },
+        "exchange_owner": {
+          "type": "party"
+        },
+        "payment_amount": {
+          "type": "int",
+          "min": 0,
+          "max": 200
+        },
+        "payment_from": {
+          "type": "party"
+        },
+        "payment_to": {
+          "type": "party"
+        },
+        "capitulation_by": {
+          "type": "party"
+        }
+      },
+      "defaults": {
+        "duration": 20,
+        "term_kind": "full_capitulation",
+        "transfer_nodes": [],
+        "military_rule": "keep",
+        "store_rule": "keep",
+        "store_share": 0.5,
+        "depot_rule": "keep",
+        "route_rule": "keep",
+        "offer_rule": "keep",
+        "local_obligations": "keep",
+        "civil_to": "keep",
+        "control_nodes": [],
+        "prisoner_count": 0,
+        "payment_amount": 0
+      }
+    },
+    "сепаратный_мир": {
+      "purpose": "peace",
+      "min_parties": 2,
+      "duration_default": 20,
+      "fields": {
+        "duration": {
+          "type": "int",
+          "min": 2,
+          "max": 60
+        },
+        "term_kind": {
+          "type": "choice",
+          "options": [
+            "white_peace",
+            "return_captured",
+            "territory_swap",
+            "control_transfer",
+            "sovereignty_transfer",
+            "reparations",
+            "tribute",
+            "prisoner_exchange",
+            "zone_limit",
+            "partial_capitulation",
+            "full_capitulation"
+          ]
+        },
+        "exit_org": {
+          "type": "text"
+        },
+        "exit_members": {
+          "type": "subset",
+          "options": [
+            "alpha",
+            "beta",
+            "gamma",
+            "delta"
+          ],
+          "min_items": 0,
+          "max_items": 4
+        }
+      },
+      "defaults": {
+        "duration": 20,
+        "term_kind": "white_peace",
+        "exit_org": "общий_пакт"
+      }
+    },
+    "оборонный_пакт": {
+      "purpose": "defense",
+      "min_parties": 2,
+      "duration_default": 20,
+      "fields": {
+        "duration": {
+          "type": "int",
+          "min": 2,
+          "max": 40
+        }
+      },
+      "defaults": {
+        "duration": 20
+      }
+    }
+  },
+  "unions": {
+    "organizations": {
+      "общий_пакт": {
+        "members": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "charter": {
+          "join": "open",
+          "leave": "free",
+          "voting": {
+            "by": "weights",
+            "weights": {
+              "alpha": 1,
+              "beta": 1,
+              "gamma": 1
+            },
+            "quorum": 1,
+            "threshold": 1
+          }
+        }
+      },
+      "коалиция_альфа": {
+        "members": [
+          "alpha",
+          "delta"
+        ],
+        "charter": {
+          "join": "open",
+          "leave": "free",
+          "voting": {
+            "by": "weights",
+            "weights": {
+              "alpha": 1,
+              "delta": 1
+            },
+            "quorum": 1,
+            "threshold": 1
+          }
+        }
+      }
+    }
+  },
+  "institutions": {
+    "polities": {
+      "beta": {
+        "ruler": "правитель_бета",
+        "ruler_faction": "аристократия",
+        "form": "республика",
+        "policies": {
+          "tax_level": 0.2,
+          "corruption": 0.1
+        },
+        "factions": {
+          "аристократия": {
+            "support": 55,
+            "influence": 12,
+            "weights": {
+              "tax": 10,
+              "order": 8
+            },
+            "policy_weights": {
+              "tax_level": -3
+            },
+            "requirements": [
+              {
+                "dim": "tax_level",
+                "op": "<=",
+                "value": 0.5,
+                "bonus": 1,
+                "penalty": -4
+              }
+            ]
+          },
+          "купцы": {
+            "support": 50,
+            "influence": 8,
+            "weights": {
+              "tax": -25,
+              "trade": 12
+            },
+            "policy_weights": {
+              "tax_level": -12
+            },
+            "requirements": [
+              {
+                "dim": "tax_level",
+                "op": "<=",
+                "value": 0.35,
+                "bonus": 3,
+                "penalty": -6
+              }
+            ]
+          },
+          "армия": {
+            "support": 45,
+            "influence": 15,
+            "weights": {
+              "tax": 5,
+              "order": 20
+            },
+            "policy_weights": {
+              "repression": 5
+            },
+            "requirements": [
+              {
+                "dim": "repression",
+                "op": ">=",
+                "value": 0,
+                "bonus": 1,
+                "penalty": -1
+              }
+            ]
+          }
+        },
+        "organs": {
+          "senate": {
+            "seats": 6,
+            "formation": "election",
+            "term_turns": 6,
+            "quorum": 4,
+            "majority": 4,
+            "vote_every": 1
+          },
+          "assembly": {
+            "seats": 9,
+            "formation": "election",
+            "term_turns": 4,
+            "quorum": 5,
+            "majority": 5,
+            "vote_every": 1
+          }
+        },
+        "enact": {
+          "mode": "all",
+          "ruler_veto": false
+        },
+        "vote_threshold": 0.0,
+        "proposals": [],
+        "stability": {
+          "legitimacy": 62,
+          "obedience": 75,
+          "legitimacy_policy_weights": {
+            "tax_level": -12
+          },
+          "unrest_policy_weights": {
+            "tax_level": 10
+          },
+          "unrest_hunger_gain": 5,
+          "unrest_decay": 0.5
+        },
+        "regimes": {
+          "республика": {
+            "policies": {}
+          },
+          "директорат": {
+            "policies": {
+              "tax_level": 0.3,
+              "corruption": 0.2
+            }
+          }
+        },
+        "coup": {
+          "at_legitimacy": 35,
+          "cooldown_turns": 3,
+          "new_legitimacy": 42,
+          "form": "директорат",
+          "rearm_at": 55
+        },
+        "disorders": {
+          "strike_at": 40,
+          "tax_refusal_at": 55,
+          "disobey_at": 65,
+          "rebellion_at": 85,
+          "clear_at": 25,
+          "strike_output_factor": 0.3,
+          "tax_refusal_factor": 0.2,
+          "rebellion": "autonomy"
+        },
+        "regions": {
+          "твердыня": {
+            "autonomy": 10,
+            "local_actor": "beta",
+            "faction": "армия"
+          },
+          "мост": {
+            "autonomy": 40,
+            "local_actor": "beta",
+            "faction": "купцы"
+          }
+        },
+        "admin": {
+          "center": "твердыня",
+          "max_distance": 3,
+          "reform_min_legitimacy": 30,
+          "reform_power": 60
+        }
+      }
+    }
+  },
+  "war_dynamics": {
+    "leverage": {
+      "key_nodes": [
+        "перевал",
+        "долина",
+        "твердыня"
+      ]
+    },
+    "bands": [
+      {
+        "min_leverage": 20,
+        "label": "strong",
+        "accept_min_score": 10.0,
+        "demands": [
+          "white_peace",
+          "return_captured",
+          "territory_swap",
+          "control_transfer",
+          "sovereignty_transfer",
+          "reparations",
+          "tribute",
+          "prisoner_exchange",
+          "zone_limit",
+          "partial_capitulation",
+          "full_capitulation"
+        ]
+      },
+      {
+        "min_leverage": -15,
+        "label": "balanced",
+        "accept_min_score": -20.0,
+        "demands": [
+          "white_peace",
+          "return_captured",
+          "territory_swap",
+          "control_transfer",
+          "reparations",
+          "tribute",
+          "prisoner_exchange",
+          "zone_limit",
+          "partial_capitulation"
+        ]
+      },
+      {
+        "min_leverage": -10000,
+        "label": "weakened",
+        "accept_min_score": -60.0,
+        "demands": [
+          "white_peace",
+          "return_captured",
+          "prisoner_exchange"
+        ]
+      }
+    ],
+    "demand_templates": {
+      "мир_шаблон": {
+        "kind_field": "term_kind"
+      },
+      "мир_капитуляции": {
+        "kind_field": "term_kind",
+        "capitulation_party_field": "capitulation_by"
+      },
+      "сепаратный_мир": {
+        "kind_field": "term_kind"
+      }
+    },
+    "enforcement": {
+      "templates": {
+        "мир_зоны": {
+          "grace_turns": 1,
+          "fine": 14,
+          "trust_hit": 12.0,
+          "reliability_hit": 10.0,
+          "prestige_hit": 5.0,
+          "war_right": true,
+          "war_right_turns": 6
+        },
+        "дань_мир": {
+          "grace_turns": 1,
+          "fine": 10,
+          "trust_hit": 10.0,
+          "reliability_hit": 8.0,
+          "prestige_hit": 4.0,
+          "war_right": true,
+          "war_right_turns": 6
+        }
+      }
+    },
+    "goals": {
+      "surv_a": {
+        "kind": "survive",
+        "war": "war_ab",
+        "side": "alpha",
+        "until_turn": 5,
+        "min_nodes": 1
+      },
+      "obl_mir": {
+        "kind": "obligation",
+        "war": "war_ab",
+        "side": "alpha",
+        "template": "мир_шаблон",
+        "hold": 1
+      },
+      "deg_b": {
+        "kind": "degrade",
+        "war": "war_ab",
+        "side": "alpha",
+        "target": "beta",
+        "metric": "troops",
+        "threshold": 15,
+        "hold": 1
+      }
+    },
+    "capitulation": {
+      "policies": {
+        "beta": {
+          "key_nodes": [
+            "долина",
+            "мост",
+            "твердыня"
+          ],
+          "key_nodes_share": 0.6,
+          "mode": "all",
+          "unlock": "full_capitulation",
+          "legitimacy_delta": -40.0,
+          "unrest_delta": 12.0,
+          "trigger_coup": true
+        }
+      }
+    },
+    "peace": {
+      "node_value": 12.0,
+      "money_value": 0.4,
+      "white_peace_bonus": 6.0,
+      "auto_respond_sides": [
+        "alpha",
+        "beta"
+      ]
+    },
+    "action_map": {
+      "wd_act_zone": {
+        "op": "propose",
+        "template": "мир_зоны",
+        "parties": [
+          "alpha",
+          "beta"
+        ],
+        "params": {
+          "zone_nodes": [
+            "перевал"
+          ],
+          "restricted_side": "beta",
+          "protected_side": "alpha",
+          "guarantors": [
+            "gamma"
+          ]
+        },
+        "auto_sign": [
+          "alpha"
+        ]
+      },
+      "wd_act_peace": {
+        "op": "propose",
+        "template": "мир_шаблон",
+        "parties": [
+          "alpha",
+          "beta"
+        ],
+        "params": {
+          "new_owner": "alpha",
+          "control_to": "alpha",
+          "exchange_owner": "beta",
+          "capitulation_by": "beta",
+          "payment_from": "beta",
+          "payment_to": "alpha",
+          "term_kind": "white_peace"
+        },
+        "auto_sign": [
+          "alpha"
+        ]
+      },
+      "wd_act_overreach": {
+        "op": "propose",
+        "template": "мир_капитуляции",
+        "parties": [
+          "alpha",
+          "beta"
+        ],
+        "params": {
+          "new_owner": "alpha",
+          "control_to": "alpha",
+          "exchange_owner": "beta",
+          "capitulation_by": "beta",
+          "payment_from": "beta",
+          "payment_to": "alpha",
+          "term_kind": "full_capitulation"
+        },
+        "auto_sign": [
+          "alpha"
+        ]
+      }
+    }
+  }
+}

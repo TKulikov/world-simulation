@@ -1,0 +1,18 @@
+{
+  "provider": "mock",
+  "fallback": "wait",
+  "mock": {
+    "alpha": {
+      "1": {
+        "reason": "Проверить контроллерные условия мира и предельные требования.",
+        "objective": "Предложить режим зоны, затем мир и проверить отказ по капитуляции.",
+        "review_turn": 12,
+        "steps": [
+          {"id": "s_zone", "op": "action", "args": {"action": "wd_act_zone"}, "earliest": 1, "after": []},
+          {"id": "s_over", "op": "action", "args": {"action": "wd_act_overreach"}, "earliest": 2, "after": ["s_zone"]},
+          {"id": "s_peace", "op": "action", "args": {"action": "wd_act_peace"}, "earliest": 3, "after": ["s_zone"]}
+        ]
+      }
+    }
+  }
+}

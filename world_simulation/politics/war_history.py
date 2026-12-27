@@ -6,6 +6,7 @@ from world_simulation.core.model import require
 from world_simulation.core.persistence import fingerprint
 from world_simulation.forces.battles import OCCUPATION
 from world_simulation.politics.accords import ACCORD_ACTIONS
+from world_simulation.politics.wars import WarEvent
 
 
 DECISIONS = ('declare_war', *ACCORD_ACTIONS)
@@ -112,6 +113,13 @@ def restore_wars(sim, data):
     turns = list(data['journal'])
     if 'planning' in data:
         turns.append({'turn': data['turn'], 'entries': data['planning'], 'state': data['state']})
+    extra_events = []
+    for row in turns:
+        for entry in row['entries']:
+            if entry['kind'] == 'wd_war_calendar':
+                extra_events.append(WarEvent(turn=entry['effective'], war=entry['war'],
+                                             status=entry['status'], cause=entry['cause']))
+    wars.events = list(wars.events) + extra_events
     for turn, row in enumerate(turns, 1):
         expected = []
 
@@ -131,7 +139,16 @@ def restore_wars(sim, data):
             kind = entry['kind']
             if kind in ('contact_pending', 'contact_cancelled', 'contact'):
                 track_scene(wars, entry, pending)
-            if kind in ('war_status', 'war_declared', 'diplomatic_accord'):
+            if kind == 'war_opened':
+                require(not planning and isinstance(entry.get('war'), str)
+                        and isinstance(entry.get('parties'), list) and entry.get('initial') in ('war', 'peace')
+                        and isinstance(entry.get('origin'), str) and isinstance(entry.get('cause'), str)
+                        and entry['subject'] == entry['war'],
+                        'Некорректное событие открытия пары войны')
+                ok, _ = wars.add_pair(entry['war'], entry['parties'], entry['initial'], turn)
+                require(ok, 'Открытие пары войны в журнале противоречит составу пар')
+                expected.append({key: value for key, value in entry.items() if key != 'order_id'})
+            if kind in ('war_status', 'war_declared', 'diplomatic_accord', 'war_opened'):
                 recorded.append({key: value for key, value in entry.items() if key != 'order_id'})
             if kind == 'diplomatic_accord' and 'target' in entry:
                 accords.breach(entry.get('accord'), entry['subject'], entry['target'], turn, collect)

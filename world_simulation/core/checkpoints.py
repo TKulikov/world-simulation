@@ -45,6 +45,7 @@ class SimulationCheckpoint:
             **({'knowledge': sim.knowledge.snapshot()} if sim.knowledge is not None else {}),
             **({'diplomacy': sim.diplomacy.snapshot()} if sim.diplomacy is not None else {}),
             **({'unions': sim.unions.snapshot()} if sim.unions is not None else {}),
+            **({'war_dynamics': sim.war_dynamics.snapshot()} if sim.war_dynamics is not None else {}),
             **({'money_external': sim.money_external} if getattr(sim, 'money_external', 0) else {}),
             **({'surveys': sim.surveys.snapshot()} if sim.surveys is not None and (sim.surveys.requests or sim.surveys.findings) else {}),
             **({'recon': sim.recon.snapshot()} if sim.recon is not None else {}),

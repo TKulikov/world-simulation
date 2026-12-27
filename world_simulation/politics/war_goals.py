@@ -87,7 +87,7 @@ class WarGoals:
             met = condition_met(self.sim, goal)
             old = self.states[key]
             streak, achieved = old.streak, old.achieved
-            if war_status == 'war':
+            if war_status == 'war' or goal.state == 'owner':
                 streak = old.streak + 1 if met else 0
                 if (streak >= goal.hold and achieved is None
                         and (goal.deadline is None or turn <= goal.deadline)):
@@ -170,7 +170,7 @@ class WarGoals:
                 seen.add(key)
                 old = expected[key]
                 streak, achieved = old.streak, old.achieved
-                if row['war_status'] == 'war':
+                if row['war_status'] == 'war' or goal.state == 'owner':
                     streak = old.streak + 1 if row['satisfied'] else 0
                     if (streak >= goal.hold and achieved is None
                             and (goal.deadline is None or record['turn'] <= goal.deadline)):

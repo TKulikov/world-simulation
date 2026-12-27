@@ -121,6 +121,8 @@ class CheckpointReader:
             simulation.diplomacy.restore(state.get('diplomacy'), data['journal'], data.get('planning', ()))
         if simulation.unions is not None:
             simulation.unions.restore(state.get('unions'), data['journal'], data.get('planning', ()))
+        if simulation.war_dynamics is not None:
+            simulation.war_dynamics.restore(state.get('war_dynamics'), data['journal'], data.get('planning', ()))
         require(simulation.balance_ok(), 'Контрольная точка нарушает баланс ресурсов')
         simulation.journal = data['journal']
         if 'strategy' in data:

@@ -13,6 +13,9 @@ def check_surrender_depots(sim, data):
     expected = {name: (row['owner'], list(row.get('authorized', []))) for name, row in initial.items()}
     for turn in data['journal']:
         for entry in turn['entries']:
+            if entry['kind'] == 'wd_depot_terms' and entry.get('depot') in expected:
+                expected[entry['depot']] = (entry['owner'], list(entry['authorized']))
+                continue
             if entry['kind'] != 'siege_surrender' or entry.get('supplies') not in ('transfer', 'shared'):
                 continue
             for name, depot in sim.depots.items():

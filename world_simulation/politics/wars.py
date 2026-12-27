@@ -77,6 +77,7 @@ class Wars:
         require(not self.enabled or data.get('version') == 2, 'wars требует версии 2')
         require(self.enabled or 'war_events' not in data, 'war_events требует раздела wars')
         self.rules = named_records(data, 'wars', War) if self.enabled else {}
+        self.owners = set(owners)
         self.goal_tracker = None
         self.pairs = {}
         self.states = {}
@@ -110,6 +111,18 @@ class Wars:
                 'war_events: ожидаются записи о смене состояния войны')
         self.events = [parse_war_event(**row) for row in data.get('war_events', [])]
         self.validate(self.events)
+
+    def add_pair(self, key, parties, initial, turn):
+        """Открывает новую парную войну без изменения прежних пар и их истории."""
+        if (not self.enabled or not isinstance(key, str) or not key.strip() or key in self.rules
+                or not isinstance(parties, list) or len(parties) != 2 or parties[0] == parties[1]
+                or any(p not in self.owners for p in parties) or initial not in ('war', 'peace')
+                or frozenset(parties) in self.pairs):
+            return False, 'invalid_pair'
+        self.rules[key] = War(parties=list(parties), initial=initial)
+        self.pairs[frozenset(parties)] = key
+        self.states[key] = WarState(initial, turn if initial == 'war' else 0)
+        return True, None
 
     def validate(self, events):
         seen = set()

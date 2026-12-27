@@ -64,6 +64,7 @@ from world_simulation.world.society import Society
 from world_simulation.world.knowledge import Knowledge
 from world_simulation.politics.diplomacy import Diplomacy
 from world_simulation.politics.unions import Unions
+from world_simulation.politics.war_dynamics import WarDynamics
 from world_simulation.world.infrastructure import Infrastructure
 from world_simulation.world.spaces import SpaceHierarchy, parse_space_layers
 from world_simulation.world.geography import Scales, regional_map
@@ -116,7 +117,8 @@ class ScenarioLoader:
                     'losable_resources', 'movement_domains', 'effects', 'effect_events', 'allegiance_contracts',
                     'command', 'group_order_templates', 'covert', 'space_layers', 'climate', 'infrastructure',
                     'demography', 'labor', 'recipes', 'market_pricing', 'fiscal', 'finance', 'institutions',
-                    'society', 'knowledge', 'diplomacy', 'diplomatic_templates', 'unions'}
+                    'society', 'knowledge', 'diplomacy', 'diplomatic_templates', 'unions',
+                    'war_dynamics'}
         require(isinstance(scenario, dict), 'Сценарий должен быть объектом JSON')
         require(required <= scenario.keys(), f'В сценарии отсутствуют поля: {sorted(required - scenario.keys())}')
         require(scenario.keys() <= required | optional,
@@ -363,3 +365,7 @@ class ScenarioLoader:
         sim.unions = Unions(sim, scenario['unions']) if 'unions' in scenario else None
         if sim.unions is not None and sim.council is not None:
             sim.council.handlers['union'] = sim.unions.apply_action
+        sim.war_dynamics = (WarDynamics(sim, scenario['war_dynamics'])
+                            if 'war_dynamics' in scenario else None)
+        if sim.war_dynamics is not None and sim.council is not None:
+            sim.council.handlers['war_dynamics'] = sim.war_dynamics.apply_action
