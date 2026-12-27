@@ -239,7 +239,7 @@ class CampaignOpsPlanningTest(unittest.TestCase):
 class CampaignOpsSiegeSupplyTest(unittest.TestCase):
     def chain_scen(self):
         s = military_scen()
-        for u in ('a_second', 'a_fort', 'b_res'):
+        for u in ('a_second', 'a_fort', 'b_res', 'b_uz'):
             s['units'].pop(u)
             s['formations'].pop(u)
         s['wars']['война_аб']['goals'] = {'g_target': {'side': 'alpha', 'node': 'цель', 'state': 'control', 'hold': 1}}
@@ -255,6 +255,7 @@ class CampaignOpsSiegeSupplyTest(unittest.TestCase):
         s['campaign']['assault_ratio'] = 2.5
         s['campaign']['bypass_ratio'] = 0.6
         s['campaign']['max_steps'] = 4
+        s['campaign']['rest_fatigue'] = 90
         s['reconnaissance']['reliability']['patrol'] = 80
         return s
 
@@ -301,8 +302,8 @@ class CampaignOpsSiegeSupplyTest(unittest.TestCase):
                 s['campaign']['pre_supply'] = True
             else:
                 s['units']['a_main']['reserve'] = 2
-                s['depots'].pop('d_p')
-                s['depot_replenishment'].pop('d_p', None)
+                s['depots'] = {}
+                s['depot_replenishment'] = {}
                 s['campaign']['pre_supply'] = False
             s['campaign']['max_steps'] = 4
             return make_sim(s)

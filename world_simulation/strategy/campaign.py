@@ -61,6 +61,7 @@ CAMPAIGN_DEFAULTS = {
     'unknown_enemy_mid': 25.0, 'unknown_enemy_high_mult': 1.8,
     'pre_supply': True, 'pre_supply_factor': 4.0, 'escort_convoys': True,
     'split_min_head': 40, 'merge_max_head': 14, 'fortify': True, 'max_steps': 6,
+    'context_units': 12, 'context_intel': 12, 'context_edges': 36, 'rest_fatigue': 60, 'return_supply_factor': 3.0,
 }
 CAMPAIGN_KEYS = set(CAMPAIGN_DEFAULTS) | {'negotiation'}
 NEGO_KEYS = {
@@ -93,13 +94,15 @@ def validate_campaign_rules(data, scenario):
     require(isinstance(data, dict) and set(data) <= CAMPAIGN_KEYS, 'campaign: неизвестные поля блока')
     cfg = {**CAMPAIGN_DEFAULTS, **data}
     for k in ('assault_ratio', 'siege_ratio', 'bypass_ratio', 'uncertainty_weight', 'front_per_unit',
-              'fort_factor', 'pre_supply_factor', 'reserve_weight', 'unknown_enemy_high_mult'):
+              'fort_factor', 'pre_supply_factor', 'reserve_weight', 'unknown_enemy_high_mult', 'rest_fatigue', 'return_supply_factor'):
         require(_num(cfg[k]) and cfg[k] >= 0 and round(cfg[k], 4) == cfg[k], f'campaign.{k}: неотрицательное число')
     require(cfg['assault_ratio'] > 0 and cfg['front_per_unit'] > 0 and cfg['unknown_enemy_high_mult'] >= 1,
             'campaign: assault_ratio/front_per_unit > 0, unknown_enemy_high_mult >= 1')
     require(_num(cfg['unknown_enemy_mid']) and cfg['unknown_enemy_mid'] >= 1, 'campaign.unknown_enemy_mid: >= 1')
     require(integer(cfg['reserve_hops']), 'campaign.reserve_hops: целое >= 0')
     require(integer(cfg['split_min_head'], 1) and integer(cfg['merge_max_head'], 1), 'campaign: пределы численности')
+    require(all(integer(cfg[k], 1) for k in ('context_units', 'context_intel', 'context_edges')),
+            'campaign.context_*: целые >= 1')
     require(integer(cfg['max_steps'], 1) and cfg['max_steps'] <= MAX_STAGES, f'campaign.max_steps: 1..{MAX_STAGES}')
     for k in ('pre_supply', 'escort_convoys', 'fortify'):
         require(type(cfg[k]) is bool, f'campaign.{k}: булево')
@@ -438,6 +441,11 @@ class CampaignAgent:
         failed_targets = {(s['args'].get('unit'), s['args'].get('node'))
                           for s in proposal_prev.get('steps', [])
                           if statuses_prev.get(s['id']) == 'failed' and s['op'] in ('attack', 'besiege')}
+        failed_moves = set()
+        if context.turn - (previous.get('turn', 0) if isinstance(previous, dict) else 0) <= 2:
+            failed_moves = {(s['args'].get('unit'), s['args'].get('node'))
+                            for s in proposal_prev.get('steps', [])
+                            if statuses_prev.get(s['id']) == 'failed' and s['op'] == 'move'}
         last_unit, last_op = None, None
         if proposal_prev.get('steps'):
             ls = proposal_prev['steps'][-1]
@@ -447,9 +455,7 @@ class CampaignAgent:
             return (key == last_unit, key)
 
         graph_full = make_graph(map_edges.values())
-        unit_edge_pairs = {frozenset(pair) for u in units.values() for pair in u.get('edges', ())}
-        route_edge_lists = [list(pair) for pair in map_edges.values() if frozenset(pair) in unit_edge_pairs]
-        route_edge_lists = route_edge_lists or list(map_edges.values())
+        route_edge_lists = [list(pair) for pair in map_edges.values()]
         raw = []
 
         def add(op, args, reason, objective, link_done=False):
@@ -476,6 +482,33 @@ class CampaignAgent:
             if ('hold' in operations and unit.get('target') is None
                     and (unit.get('supply_crisis') or unit.get('morale_crisis') or 'pocket' in unit)):
                 add('hold', {'unit': key}, 'удержание позиции при кризисе снабжения или окружения', 'переждать кризис на месте')
+            if ('rest' in operations and unit.get('target') is None
+                    and not unit.get('supply_crisis') and not unit.get('morale_crisis')
+                    and (unit.get('fatigue', 0) or 0) >= cfg['rest_fatigue']
+                    and unit.get('reserve', 0) >= unit.get('upkeep', 1) and not unit.get('siege_blockading')):
+                add('rest', {'unit': key},
+                    f'отдых при усталости {unit.get("fatigue")} для восстановления боеспособности', 'снизить усталость отряда')
+
+        supply_nodes_set = set(view['campaign'].get('supply_nodes') or ())
+        if ('move' in operations and supply_nodes_set and cfg.get('return_supply_factor', 3.0) > 0):
+            g_ret = make_graph([pair for pair in map_edges.values()
+                                if frozenset(pair) not in closed_pairs])
+            for key in sorted(units, key=unit_rank):
+                unit = units[key]
+                upkeep_u = max(1, unit.get('upkeep', 1))
+                if (unit.get('reserve', 0) < cfg.get('return_supply_factor', 3.0) * upkeep_u
+                        and unit.get('reserve', 0) >= upkeep_u
+                        and unit['node'] not in supply_nodes_set and unit.get('target') is None
+                        and unit.get('speed', 0) > 0 and not unit.get('siege_blockading')):
+                    dmap = bfs_distances(g_ret, unit['node'], set())
+                    near_depots = sorted(supply_nodes_set, key=lambda dn: (dmap.get(dn, 999), dn))
+                    for dn in near_depots[:3]:
+                        hop = next_step_toward(g_ret, unit['node'], dn)
+                        if hop is not None and hop != unit['node'] and hop not in (unit.get('restricted_entry') or ()):
+                            add('move', {'unit': key, 'node': hop},
+                                f'низкий запас {unit.get("reserve")} — возврат к снабжению через {hop} к депо {dn}',
+                                'подойти к передовому депо для пополнения запасов')
+                            break
 
         threshold_mult = cfg['pre_supply_factor'] if cfg['pre_supply'] else 2.0
         if 'resupply' in operations:
@@ -681,7 +714,10 @@ class CampaignAgent:
                     'пополнение отряда в поддерживающем войну узле', 'восстановить численность')
                 break
 
-        priority_targets = sorted(set(help_nodes + goal_nodes), key=lambda n: (n not in help_nodes, n))
+        enemy_intel_nodes = sorted(n for n, r in (view['campaign'].get('intel') or {}).items()
+                                   if n != actor and (r.get('sides') or {}))
+        priority_targets = sorted(set(help_nodes + goal_nodes + enemy_intel_nodes),
+                                  key=lambda n: (0 if n in help_nodes else 1 if n in goal_nodes else 2, n))
         for key in sorted(units, key=unit_rank):
             unit = units[key]
             if (unit.get('target') is not None or unit.get('posted') or unit.get('speed', 0) <= 0
@@ -702,7 +738,7 @@ class CampaignAgent:
                     continue
                 direct_pair = frozenset((unit['node'], target))
                 reason = (f'резерв продвигается к {target} по открытой дороге'
-                          if direct_pair not in closed_pairs and direct_pair in unit_edge_pairs
+                          if direct_pair not in closed_pairs
                           else f'прямой путь к {target} закрыт — обход через {hop}')
                 add('move', {'unit': key, 'node': hop}, reason, f'подойти к узлу {target}')
                 break
@@ -733,6 +769,8 @@ class CampaignAgent:
         def try_add(cand):
             op, args = cand['op'], cand['args']
             if op == 'wait':
+                return False
+            if op == 'move' and (args.get('unit'), args.get('node')) in failed_moves:
                 return False
             c_units = ({args['unit']} - {None}) if 'unit' in args else set()
             targ = args.get('target')

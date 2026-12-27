@@ -1587,17 +1587,18 @@ class WarDynamics:
         }
 
     def evidence(self, actor):
-        for row in self.sim.journal:
-            delivered = row['turn'] + 1
+        from world_simulation.core.journal_index import get_journal_index
+        for rec_turn, _, entry in get_journal_index(self.sim).for_kinds(
+                ('wd_goal_achieved', 'wd_peace_decision'), ordered=True):
+            delivered = rec_turn + 1
             if delivered > self.sim.turn:
                 continue
-            for entry in row['entries']:
-                if entry['kind'] == 'wd_goal_achieved' and entry.get('side') == actor:
-                    yield {**entry, 'id': f"wd_goal/{row['turn']}/{entry['goal']}",
-                           'turn': delivered, 'observed': row['turn'], 'source': 'расширенная цель войны'}
-                elif entry['kind'] == 'wd_peace_decision' and entry.get('side') == actor:
-                    yield {**entry, 'id': f"wd_peace/{row['turn']}/{entry.get('uid', '')}",
-                           'turn': delivered, 'observed': row['turn'], 'source': 'решение по мирным условиям'}
+            if entry['kind'] == 'wd_goal_achieved' and entry.get('side') == actor:
+                yield {**entry, 'id': f"wd_goal/{rec_turn}/{entry['goal']}",
+                       'turn': delivered, 'observed': rec_turn, 'source': 'расширенная цель войны'}
+            elif entry['kind'] == 'wd_peace_decision' and entry.get('side') == actor:
+                yield {**entry, 'id': f"wd_peace/{rec_turn}/{entry.get('uid', '')}",
+                       'turn': delivered, 'observed': rec_turn, 'source': 'решение по мирным условиям'}
 
     def _state_dict(self):
         return {

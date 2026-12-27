@@ -2657,6 +2657,106 @@ python -B -m unittest tests.test_campaign_ops
 rm -f /tmp/cops_full.json /tmp/cops_part.json /tmp/cops_res.json /tmp/cops_rep.json /tmp/cops_days_full.json /tmp/cops_days_part.json /tmp/cops_days_res.json /tmp/cops_alpha.json
 ```
 
+## Масштаб, производительность и длинная история
+
+Три необязательных механизма для больших миров и прогонов в сотни ходов. Без новых блоков (`war_cost.mode`, `archive`, `generations`) формат сохранения, журнал и результаты прежних сценариев побайтово не меняются. Исключение производительности — внутренние кэши и индексы, которые не входят в снимок, но возвращают те же значения и события.
+
+### Инкрементальные агрегаты и индексы (18.1)
+
+- **Индекс журнала по видам событий (`core/journal_index.py`).** На экземпляре симуляции поддерживается кэш `_journal_index` (`by_kind`: списки `(turn, entry_index, entry)` в исходном хронологическом порядке). `sync()` дописывает в индекс только новые записи `sim.journal` (`journal[cursor:]`), поэтому за ход обрабатываются ровно события одного нового хода. Индекс не попадает в `snapshot()` и `save()`. На нём работают сбор `evidence` контроллера (`political_vote` и донесения формирования с сохранением исходного порядка по `(turn, index)`), а также генераторы `wars.evidence` (`war_status`), `war_goals.evidence` (`war_goal_achieved`), `war_dynamics.evidence` (`wd_goal_achieved`, `wd_peace_decision`) и `allegiances.evidence` (ровно 14 видов событий-кандидатов; функции `feudal`/`accords`/`devastation`/`service_reports` вызываются живыми на каждом вызове, поэтому мутабельные зависимости не кэшируются и порядок выдачи остаётся прежним).
+- **`WarCost` без обхода журнала (`politics/war_cost.py`).** Скользящий курсор `_j_cursor` складывает в `_duration` (число завершённых записей со статусом войны), `_losses` (суммы `troop_losses` по `(war_key, side)` из `battle`/`contact` с тем же правилом `wars_ref`, что раньше) и `_exp` (платежи `mobilization_payment`/`obligation_payment` по плательщику, с тем же порядком сложения float, что прежний цикл) только новые записи журнала. `scores` больше не перебирает `sim.journal` ни в одном режиме. Поле `mode` блока `war_cost`: `'legacy'` (по умолчанию, дефицит берётся текущий `unserved` поселений — формула прежняя) или `'incremental'`. В режиме `incremental`:
+  - вместо текущего `unserved` берётся накопленный `unserved_person_turns` поселения (накопительный счётчик жителе-ходов недовыдачи, не суммируемый повторно по ходам, поэтому двойного счёта нет);
+  - снимок симуляции получает секцию `state['war_cost']` вида `{'mode': 'incremental', 'ledger': {'duration': ..., 'losses': ..., 'expense': ...}}` — суммы через текущий момент (журнал плюс текущий ход, если он ещё не дописан в `journal`), поэтому вложенный `journal[-1]['state']['war_cost']` и корневой `state['war_cost']` совпадают;
+  - при `restore` снимок `war_cost` проверяется чистым последовательным реплеем `data['journal']` и `planning` с нулевого состояния: расхождение `ledger` даёт `ValueError` даже при пересчитанной внешней `checksum`.
+- **`WarSupport` дома отрядов.** Построение `home` (`_homes_from_records` от `unit_order` `split`) в `advance` и `desertions` больше не сканирует весь журнал: `_current_homes()` инкрементально сворачивает новые записи журнала в `_home_cache` (`_home_cursor`) и накладывает текущий `sim.current` поверх копии. В `restore` цикл реплея вместо `_homes_from_records(journal[:index], ...)` (квадратичный срез на каждом ходу) ведёт один инкрементальный словарь `home` — схема `war_support` в снимке прежняя.
+- **Прямой индекс ключа отряда.** `Units.key_of(unit_obj)` заменяет линейный перебор `other is unit_obj` в `naval._key_of` и `warfare._key_of_unit_obj`. Кэш по `id(obj)` хранит `(weakref.ref(obj), key)` и при попадании проверяет одновременно `weakref() is obj` и `self.units.get(key) is obj` — переиспользование `id` сборщиком мусора или замена объекта в реестре не дают ложного ключа; при промахе выполняется обычный проход в порядке реестра с обновлением кэша.
+
+Замер на карте **50 узлов, 40 формирований, 50 ходов** под `CampaignAgent` с включёнными `war_cost` (`incremental`), `war_support`, `war_goals`, `war_dynamics`: среднее время хода первых 10 ходов `0.0522` с, среднее последних 10 ходов `0.0504` с (отношение `0.97`, суммарно `3.75` с). Время хода не растёт квадратично от числа прошедших ходов.
+
+### Приоритетное ядро и сжатые агрегаты контекста (18.2)
+
+Поля `campaign` (числа >= 1, проверяются в `validate_campaign_rules`): `context_units` (по умолчанию `12`), `context_intel` (`12`), `context_edges` (`36`). Дополнительно в `CampaignAgent` добавлены настройки и поведение логистики и усталости:
+- `rest_fatigue` (по умолчанию `60`, число >= 0) — порог усталости для этапа `rest` отряда вне кризисов снабжения/морали и вне блокады при наличии запаса не ниже `upkeep`;
+- `return_supply_factor` (по умолчанию `3.0`, число >= 0) — при запасе ниже `return_supply_factor * upkeep`, но не ниже `upkeep` (при меньшем запасе движок физически запрещает ход), отряд вне узла депо снабжения получает высокоприоритетный `move` по кратчайшему пути к ближайшему доступному узлу из `campaign.supply_nodes`;
+- `campaign.supply_nodes` — список узлов доступных актору полевых депо (`field_issue_per_turn`, профиль подходит отрядам актора, `depot.owner == actor` или `actor` в `depot.authorized`) — сведения об общих/своих точках выдачи без остатков чужих складов;
+- `try_add` отклоняет `move` по паре `(unit, node)`, получившей статус `failed` в предыдущем плане младше 2 ходов (ловушка движка: `known_moves` включает ребро, перекрытое осадной блокадой, но `movement.allowed` его отклоняет — охлаждение пресекает цикл «план -> failed -> повтор того же хода»).
+
+Когда своих управляемых отрядов больше `context_units`, `_compact_campaign_core` формирует контекст из ядра и агрегатов:
+- **Приоритетное ядро `units`:** сначала отряды в закреплённом приоритете (кризис снабжения/морали, отход, штурм, осадные работы — ранг 0; далее ранги релевантности целям/контактам), ротация окна остальных отрядов по детерминированному сдвигу `(turn * take) % len(rest)`. `CampaignAgent` планирует шаги только для отрядов в `body['units']`, поэтому `parse_plan` проходит (все ID и `edges` проверяются на самом `body`). Отряды вне ядра продолжают начатые переходы в `Units.step` и попадают в окно в следующие ходы ротации — движение не останавливается молча.
+- **`campaign.own_other`:** сжатый агрегат отрядов вне ядра — `count`, суммарный `headcount` и топ-6 узлов по числу отрядов в `by_node`.
+- **`campaign.intel`:** сводные оценки врага по узлам (не списки единиц) — топ `context_intel` узлов по значимости (цель войны, цель из `conflict_targets` ядра, максимальный `mid` врага, имя узла). При дальнейшем превышении бюджета `_trim_history` сокращает их до 6 и в пределе до пустого словаря (тогда агент использует `unknown_enemy_mid`).
+- **Маршрутные связи `map_edges`:** если рёбер больше `context_edges`, оставляются рёбра полных кратчайших путей до целей ядра и путей возврата к `supply_nodes` (многоисточниковый BFS от множества целей по открытым рёбрам; путевые рёбра не обрезаются лимитом `context_edges` — бюджет режет только дополнительные инцидентные рёбра) плюс инцидентные рёбра ядра в оставшийся лимит.
+- В `body['campaign']` также сохраняются `config` и `command_budget`/`command_parallel`. Компрессия `_trim_history` сохраняет все ключи `unit[...]` и `unit.get(...)` которые читает `parse_plan` (список проверен по AST `parse_plan` и включает `restricted_entry`, `posted`, `withdrawal` и др.), поэтому даже минимальный пакет строк отрядов проходит `parse_plan` без искажения ограничений движения.
+
+Проверки полных прогонов на большой карте: сетка 45 узлов (`9x5`) с 60 формированиями (40 своих у `alpha` и 20 у `beta`) — контексты всех записей `<= 7800` байт, `parse_plan` проходит на сохранённых контекстах, переговоры и ведение войск идут одновременно, побайтовые `resume` и `ReplayAgent`. На `scenarios/long_history.json` (50 узлов, 40 формирований, сеть полевых депо, `days_per_turn: 365`, `archive`) прогон `210` ходов (210 лет) с `CampaignAgent` даёт `balance_ok()` на каждом ходу, размер контекста всегда `<= 7800` байт (без линейного роста от ходов; максимум около `7700` байт) и продолжающиеся перемещения отрядов (в том числе позиции меняются между 190-м и 210-м ходами, 0 провальных этапов в последних 20 ходах). Время прогона на поздних ходах не выше ранних (средние блоки 1–20 и 191–210 в замере `0.062` и `0.041` с на ход).
+
+### Архивное сжатие внутри сохранения (18.3)
+
+Необязательный блок сценария `'archive'` (`validate_archive_rules`):
+- `keep_turns` — целое >= 1 (по умолчанию `8`): сколько последних завершённых ходов остаются в `save()['journal']` полными детальными записями (`entries`, `state` и пр.);
+- `milestone_every` — целое >= 1 (по умолчанию `10`): шаг рубежных снимков-сводок в `archive.milestones` (последний рубеж `cutoff_turn` включается всегда);
+- `note` — необязательная строковая пометка сценария.
+
+Когда `completed - keep_turns >= 1` (`completed = turn - int('planning' in doc)`), `SimulationCheckpoint.save()` вызывает `build_archive_save` и пересчитывает штатную `checksum` контрольной точки (`checkpoint()`):
+- Видимый `save()['journal']` имеет прежнюю длину `completed`: первые `cutoff_turn = completed - keep_turns` элементов заменены компактными агрегированными сводными строками хода `{turn, end, archived: True, kinds: {вид: число}, troop_losses: сумма, wars: {war_key: status}, state_hash: fingerprint(record['state'])}` без полного `entries` и `state`, последние `keep_turns` записей — полные детальные ходы окна.
+- Секция `archive` сохранения (`version` остаётся `3`, ключ добавлен в разрешённые `read_checkpoint`) содержит: `format: 1`, `cutoff_turn`, `keep_turns`, `milestone_every`, `milestones` (рубежные сводные снимки), `milestones_hash` (`fingerprint` списка сводок), `archived_hash` (`fingerprint` полного списка детальных архивных записей) и `packed_journal` (канонический JSON детальных записей `1..cutoff_turn`, сжатый `zlib` уровня 9 и закодированный base64 — упаковка детерминирована).
+- При загрузке `read_checkpoint` сначала проверяет внешнюю `checksum`, затем `expand_archive_data` распаковывает `packed_journal` и проверяет: покрытие ходов ровно `1..cutoff_turn`, `archived_hash`, точное равенство всех сводных строк видимого `journal[:cutoff_turn]` повторному агрегированию из распакованных записей, равенство и хеш `milestones`. Любая подмена — даже с пересчитанной внешней `checksum` — вызывает `ValueError`. После проверки в `CheckpointReader.load` передаётся обычный документ с восстановленным полным `journal` (без `archive`), поэтому все штатные ресторы модулей, проверки `journal[-1]['state'] == state`, `balance_ok()` и восстановление стратегии работают без изменений, а повторный `save()` создаёт идентичный архив (`r.save() == doc`).
+
+Работа `resume` и `replay` на архивных точках: в памяти симуляция ведёт полный журнал и полный реестр `strategy.records`, поэтому `resume` из архивного файла продолжает детальные ходы дальше окна побайтово (по каноническому JSON/`checksum`), а `run --replay` или `resume --replay` с архивным сохранением находит все решения контроллеров в `records`. Команда `inspect` работает на архивном сохранении штатно (через `Simulation.restore`). При выключенном окне (ход меньше `keep_turns`) `save()` остаётся обычной контрольной точкой без ключа `archive`. Пауза `HumanAgent` с ключом `archive` также побайтово восстанавливается (`planning` сохраняется полностью, архивируются только завершённые записи `1..completed`).
+
+### Генерационная смена лиц и кадров (18.3)
+
+Необязательный блок сценария `'generations'` (`politics/generations.py`, класс `Generations`):
+- `term_turns` (целое >= 1, по умолчанию `4`) — срок полномочий/пребывания в слоте в ходах (для кадрового слота может быть переопределён своим `term_turns`); `every_turns` (целое >= 1, по умолчанию `1`) — шаг проверки в ходах (проверки идут на ходах `turn % every_turns == 0`, `turn > 1`).
+- `max_age_turns` (необязательное целое >= 1 или `null`) — предельный возраст кадровой/персонной единицы в ходах от начала отсчёта `born` (при крупном `days_per_turn` ход соответствует сценарному периоду, например году или нескольким годам). Причина смены пишется в событие как `'term'` или `'age'`. Возрастные и трудовые группы берутся из модели 8.1 (`demography`): `labor_group` — трудоспособная группа сценария, `elder_group` (необязательное поле) — имя группы старшего возраста из `demography.groups` (проверяется принадлежность к группам 8.1; при наличии узла и группы в событие смены персоны добавляется аудиторское `elder_share`).
+- Правило возрастной когорты 8.1 для замещения кадров и персон: если слот/персона привязаны к узлу `node` в `demography` и численность трудовой группы `demography.groups[node][labor_group]` равна `0`, замещение на этом ходу откладывается и пишется событие `generation_gap` (`domain: 'person'|'cadre'`, `node`, `labor_group`) — держатель слота не меняется, свободного «нового человека» из пустой когорты не создаётся.
+- `change_rulers` (по умолчанию `True`) и `rotate_organs` (по умолчанию `True`) — для `institutions` при наступлении срока `pol['ruler']` меняется на детерминированную метку преемника `"{initial_ruler}#g{N}"` с событием `generation_ruler` (`polity`, `previous`, `successor`, `gen`, `turn`, `reason`), а составы мест органов (`pol['organs'][okey]`) сдвигаются циклически по фракциям `factions` (сдвиг никогда не кратен числу фракций при `len >= 2`, каждый держатель остаётся ключом из `cfg['factions']`, проверка `_check_state` проходит) с событием `organ_reformed` и `generation_organs`. Хук `generations.institutions_step` вызывается внутри `Institutions.advance` до записи `institutions_state` — поэтому штатный `institutions.restore` по снимкам журнала проходит без изменений, а `Generations.restore` дополнительно сверяет совпадение `ruler` в `institutions` и в своём состоянии.
+- `personalities` (если `world` с `personalities` включены) — для каждого ключа личности отслеживается её `source`-метка носителя: при сроке/возрасте она меняется (на следующую метку из `pool`, если `pool` задан, иначе `"{label}~g{N}"`) и обновляет `world.personalities[key]` через `replace(person, source=...)` (ключи словаря и `carrier` комплектов не меняются — инварианты комплектов и уникальности носителей сохраняются).
+- `pool` — список уникальных непустых строк-кандидатов (обязателен при непустом `cadres`), детерминированный цикл преемников с пропуском совпадения с текущим держателем.
+- `cadres` — словарь сценарных слотов кадров `{slot: {holder, node?, term_turns?}}` (при непустых слотах `pool` обязателен); хранится в `generations.cadres` и пишет события `generation_cadre`.
+- `titles` — список регионов из реестра титулов `allegiances.succession` (требует `electors` в `political_regions`); при сроке/возрасте держатель титула меняется на следующего из локальных участников региона (`locals`), притязания `claims` и `endorsements` очищаются до `{}` (валидно по инвариантам `Succession.restore`), событие `generation_title`.
+
+События `generation_*` пишутся в журнал хода в `begin_turn` (`institutions_step` внутри `institutions.advance` до `institutions_state`; `advance_personnel` — сразу после `institutions.advance`). Снимок `state['generations']` присутствует только при блоке `generations` и сверяется при `restore` полным реплеем событий `generation_*` из журнала и `planning` с нулевого стартового состояния; внешние эффекты на `world.personalities` и `succession.titles` применяются идемпотентно из финального состояния после реплея, поэтому `restore` и `resume` побайтово совпадают и возрастные/срочные метки в `world.personalities` не откатываются.
+
+Команды проверки из корня репозитория:
+
+```sh
+set -euo pipefail
+python -B turns.py validate scenarios/long_history.json
+python -B turns.py run scenarios/long_history.json --strategy profiles/campaign.json --turns 100 --save /tmp/s18_full.json > /dev/null
+python -B turns.py run scenarios/long_history.json --strategy profiles/campaign.json --turns 85 --save /tmp/s18_part.json > /dev/null
+python -B turns.py resume /tmp/s18_part.json --turns 15 --strategy profiles/campaign.json --save /tmp/s18_res.json > /dev/null
+python -B turns.py resume /tmp/s18_part.json --turns 15 --replay /tmp/s18_full.json --save /tmp/s18_rep.json > /dev/null
+python -B turns.py inspect /tmp/s18_full.json --actor alpha > /tmp/s18_inspect.json
+python -B - <<'PYINNER'
+import json
+from pathlib import Path
+
+def canon(path):
+    doc = json.loads(Path(path).read_text(encoding='utf-8'))
+    return json.dumps(doc, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+
+full_c = canon('/tmp/s18_full.json')
+res_c = canon('/tmp/s18_res.json')
+rep_c = canon('/tmp/s18_rep.json')
+assert full_c == res_c, 'run != resume on archive save'
+assert full_c == rep_c, 'run != --replay on archive save'
+Path('/tmp/s18_full.canon').write_bytes(full_c)
+Path('/tmp/s18_res.canon').write_bytes(res_c)
+Path('/tmp/s18_rep.canon').write_bytes(rep_c)
+doc = json.loads(Path('/tmp/s18_full.json').read_text(encoding='utf-8'))
+arc = doc['archive']
+assert arc['cutoff_turn'] == 84, arc['cutoff_turn']
+assert sum(1 for r in doc['journal'][:arc['cutoff_turn']] if r.get('archived') is True) == arc['cutoff_turn']
+assert any('entries' in r for r in doc['journal'][arc['cutoff_turn']:])
+print('archive run/resume/replay canonical bytes identical; cutoff =', arc['cutoff_turn'])
+PYINNER
+cmp /tmp/s18_full.canon /tmp/s18_res.canon
+cmp /tmp/s18_full.canon /tmp/s18_rep.canon
+python -B -m unittest tests.test_scale_history tests.test_campaign_ops
+rm -f /tmp/s18_full.json /tmp/s18_part.json /tmp/s18_res.json /tmp/s18_rep.json /tmp/s18_full.canon /tmp/s18_res.canon /tmp/s18_rep.canon /tmp/s18_inspect.json
+```
+
 ## Структура проекта
 
 В корне находится `turns.py` для командной строки. Для Python доступны оба импорта

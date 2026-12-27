@@ -30,6 +30,8 @@ from world_simulation.forces.naval import Naval
 from world_simulation.forces.irregular import Irregular
 from world_simulation.politics.occupation import OccupationPolicy
 from world_simulation.politics.war_cost import WarCost
+from world_simulation.core.archive import validate_archive_rules
+from world_simulation.politics.generations import Generations
 from world_simulation.politics.war_support import WarSupport
 from world_simulation.politics.obligations import Obligations
 from world_simulation.forces.gear import Gear
@@ -120,7 +122,7 @@ class ScenarioLoader:
                     'command', 'group_order_templates', 'covert', 'space_layers', 'climate', 'infrastructure',
                     'demography', 'labor', 'recipes', 'market_pricing', 'fiscal', 'finance', 'institutions',
                     'society', 'knowledge', 'diplomacy', 'diplomatic_templates', 'unions',
-                    'war_dynamics', 'warfare', 'campaign'}
+                    'war_dynamics', 'warfare', 'campaign', 'archive', 'generations'}
         require(isinstance(scenario, dict), 'Сценарий должен быть объектом JSON')
         require(required <= scenario.keys(), f'В сценарии отсутствуют поля: {sorted(required - scenario.keys())}')
         require(scenario.keys() <= required | optional,
@@ -376,3 +378,5 @@ class ScenarioLoader:
             sim.council.handlers['warfare'] = sim.warfare.apply_action
         sim.campaign_rules = (validate_campaign_rules(scenario['campaign'], scenario)
                               if 'campaign' in scenario else None)
+        sim.archive_rules = validate_archive_rules(scenario['archive']) if 'archive' in scenario else None
+        sim.generations = Generations(sim, scenario['generations']) if 'generations' in scenario else None

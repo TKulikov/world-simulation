@@ -231,33 +231,36 @@ class Allegiances:
     def evidence(self, actor):
         if not self.enabled:
             return
-        for turn in self.sim.journal:
-            observed = turn['turn']
+        from world_simulation.core.journal_index import get_journal_index
+        kinds = ('political_independence', 'political_title', 'political_support', 'political_recognition',
+                 'political_local_service', 'political_service', 'political_coalition', 'political_control',
+                 'contact', 'contact_pending', 'contact_cancelled', 'diplomatic_accord',
+                 'diplomatic_guarantee', 'devastation')
+        for observed, _, entry in get_journal_index(self.sim).for_kinds(kinds, ordered=True):
             if observed >= self.sim.turn:
                 break
-            for entry in turn['entries']:
-                kind = entry['kind']
-                source = entry['subject']
-                if kind in ('political_independence', 'political_title'):
-                    if actor == source or actor not in self.participants(entry['region']):
-                        continue
-                elif kind in ('political_support', 'political_recognition', 'political_local_service'):
-                    if entry['target'] != actor:
-                        continue
-                else:
-                    if report := self.feudal.evidence(actor, entry, observed):
-                        yield report
-                    elif report := self.accords.evidence(actor, entry, observed):
-                        yield report
-                    elif report := self.devastation.evidence(actor, entry, observed):
-                        yield report
+            kind = entry['kind']
+            source = entry['subject']
+            if kind in ('political_independence', 'political_title'):
+                if actor == source or actor not in self.participants(entry['region']):
                     continue
-                details = {key: entry[key] for key in ('unit', 'region', 'depot') if key in entry}
-                if kind == 'political_title' and entry.get('target') is not None:
-                    details['target'] = entry['target']
-                yield {'id': record_id(kind, source, details.get('unit', details.get('depot', '')), observed),
-                       'turn': observed + 1, 'observed': observed,
-                       'source': source, 'text': entry['text'], **details}
+            elif kind in ('political_support', 'political_recognition', 'political_local_service'):
+                if entry['target'] != actor:
+                    continue
+            else:
+                if report := self.feudal.evidence(actor, entry, observed):
+                    yield report
+                elif report := self.accords.evidence(actor, entry, observed):
+                    yield report
+                elif report := self.devastation.evidence(actor, entry, observed):
+                    yield report
+                continue
+            details = {key: entry[key] for key in ('unit', 'region', 'depot') if key in entry}
+            if kind == 'political_title' and entry.get('target') is not None:
+                details['target'] = entry['target']
+            yield {'id': record_id(kind, source, details.get('unit', details.get('depot', '')), observed),
+                   'turn': observed + 1, 'observed': observed,
+                   'source': source, 'text': entry['text'], **details}
 
     def weight(self):
         result = {region: {actor: {'readiness': 0, 'control': 0, 'formations': []} for actor in record['locals']}

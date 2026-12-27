@@ -1,0 +1,4305 @@
+{
+  "version": 2,
+  "start": "2100-01-01",
+  "days_per_turn": 365,
+  "seed": 7,
+  "nodes": [
+    "n00",
+    "n01",
+    "n02",
+    "n03",
+    "n04",
+    "n05",
+    "n06",
+    "n07",
+    "n08",
+    "n09",
+    "n10",
+    "n11",
+    "n12",
+    "n13",
+    "n14",
+    "n15",
+    "n16",
+    "n17",
+    "n18",
+    "n19",
+    "n20",
+    "n21",
+    "n22",
+    "n23",
+    "n24",
+    "n25",
+    "n26",
+    "n27",
+    "n28",
+    "n29",
+    "n30",
+    "n31",
+    "n32",
+    "n33",
+    "n34",
+    "n35",
+    "n36",
+    "n37",
+    "n38",
+    "n39",
+    "n40",
+    "n41",
+    "n42",
+    "n43",
+    "n44",
+    "n45",
+    "n46",
+    "n47",
+    "n48",
+    "n49"
+  ],
+  "edges": {
+    "e0_1": {
+      "nodes": [
+        "n00",
+        "n01"
+      ],
+      "cost": 1
+    },
+    "e0_10": {
+      "nodes": [
+        "n00",
+        "n10"
+      ],
+      "cost": 1
+    },
+    "e1_2": {
+      "nodes": [
+        "n01",
+        "n02"
+      ],
+      "cost": 1
+    },
+    "e1_11": {
+      "nodes": [
+        "n01",
+        "n11"
+      ],
+      "cost": 1
+    },
+    "e2_3": {
+      "nodes": [
+        "n02",
+        "n03"
+      ],
+      "cost": 1
+    },
+    "e2_12": {
+      "nodes": [
+        "n02",
+        "n12"
+      ],
+      "cost": 1
+    },
+    "e3_4": {
+      "nodes": [
+        "n03",
+        "n04"
+      ],
+      "cost": 1
+    },
+    "e3_13": {
+      "nodes": [
+        "n03",
+        "n13"
+      ],
+      "cost": 1
+    },
+    "e4_5": {
+      "nodes": [
+        "n04",
+        "n05"
+      ],
+      "cost": 1
+    },
+    "e4_14": {
+      "nodes": [
+        "n04",
+        "n14"
+      ],
+      "cost": 1
+    },
+    "e5_6": {
+      "nodes": [
+        "n05",
+        "n06"
+      ],
+      "cost": 1
+    },
+    "e5_15": {
+      "nodes": [
+        "n05",
+        "n15"
+      ],
+      "cost": 1
+    },
+    "e6_7": {
+      "nodes": [
+        "n06",
+        "n07"
+      ],
+      "cost": 1
+    },
+    "e6_16": {
+      "nodes": [
+        "n06",
+        "n16"
+      ],
+      "cost": 1
+    },
+    "e7_8": {
+      "nodes": [
+        "n07",
+        "n08"
+      ],
+      "cost": 1
+    },
+    "e7_17": {
+      "nodes": [
+        "n07",
+        "n17"
+      ],
+      "cost": 1
+    },
+    "e8_9": {
+      "nodes": [
+        "n08",
+        "n09"
+      ],
+      "cost": 1
+    },
+    "e8_18": {
+      "nodes": [
+        "n08",
+        "n18"
+      ],
+      "cost": 1
+    },
+    "e9_19": {
+      "nodes": [
+        "n09",
+        "n19"
+      ],
+      "cost": 1
+    },
+    "e10_11": {
+      "nodes": [
+        "n10",
+        "n11"
+      ],
+      "cost": 1
+    },
+    "e10_20": {
+      "nodes": [
+        "n10",
+        "n20"
+      ],
+      "cost": 1
+    },
+    "e11_12": {
+      "nodes": [
+        "n11",
+        "n12"
+      ],
+      "cost": 1
+    },
+    "e11_21": {
+      "nodes": [
+        "n11",
+        "n21"
+      ],
+      "cost": 1
+    },
+    "e12_13": {
+      "nodes": [
+        "n12",
+        "n13"
+      ],
+      "cost": 1
+    },
+    "e12_22": {
+      "nodes": [
+        "n12",
+        "n22"
+      ],
+      "cost": 1
+    },
+    "e13_14": {
+      "nodes": [
+        "n13",
+        "n14"
+      ],
+      "cost": 1
+    },
+    "e13_23": {
+      "nodes": [
+        "n13",
+        "n23"
+      ],
+      "cost": 1
+    },
+    "e14_15": {
+      "nodes": [
+        "n14",
+        "n15"
+      ],
+      "cost": 1
+    },
+    "e14_24": {
+      "nodes": [
+        "n14",
+        "n24"
+      ],
+      "cost": 1
+    },
+    "e15_16": {
+      "nodes": [
+        "n15",
+        "n16"
+      ],
+      "cost": 1
+    },
+    "e15_25": {
+      "nodes": [
+        "n15",
+        "n25"
+      ],
+      "cost": 1
+    },
+    "e16_17": {
+      "nodes": [
+        "n16",
+        "n17"
+      ],
+      "cost": 1
+    },
+    "e16_26": {
+      "nodes": [
+        "n16",
+        "n26"
+      ],
+      "cost": 1
+    },
+    "e17_18": {
+      "nodes": [
+        "n17",
+        "n18"
+      ],
+      "cost": 1
+    },
+    "e17_27": {
+      "nodes": [
+        "n17",
+        "n27"
+      ],
+      "cost": 1
+    },
+    "e18_19": {
+      "nodes": [
+        "n18",
+        "n19"
+      ],
+      "cost": 1
+    },
+    "e18_28": {
+      "nodes": [
+        "n18",
+        "n28"
+      ],
+      "cost": 1
+    },
+    "e19_29": {
+      "nodes": [
+        "n19",
+        "n29"
+      ],
+      "cost": 1
+    },
+    "e20_21": {
+      "nodes": [
+        "n20",
+        "n21"
+      ],
+      "cost": 1
+    },
+    "e20_30": {
+      "nodes": [
+        "n20",
+        "n30"
+      ],
+      "cost": 1
+    },
+    "e21_22": {
+      "nodes": [
+        "n21",
+        "n22"
+      ],
+      "cost": 1
+    },
+    "e21_31": {
+      "nodes": [
+        "n21",
+        "n31"
+      ],
+      "cost": 1
+    },
+    "e22_23": {
+      "nodes": [
+        "n22",
+        "n23"
+      ],
+      "cost": 1
+    },
+    "e22_32": {
+      "nodes": [
+        "n22",
+        "n32"
+      ],
+      "cost": 1
+    },
+    "e23_24": {
+      "nodes": [
+        "n23",
+        "n24"
+      ],
+      "cost": 1
+    },
+    "e23_33": {
+      "nodes": [
+        "n23",
+        "n33"
+      ],
+      "cost": 1
+    },
+    "e24_25": {
+      "nodes": [
+        "n24",
+        "n25"
+      ],
+      "cost": 1
+    },
+    "e24_34": {
+      "nodes": [
+        "n24",
+        "n34"
+      ],
+      "cost": 1
+    },
+    "e25_26": {
+      "nodes": [
+        "n25",
+        "n26"
+      ],
+      "cost": 1
+    },
+    "e25_35": {
+      "nodes": [
+        "n25",
+        "n35"
+      ],
+      "cost": 1
+    },
+    "e26_27": {
+      "nodes": [
+        "n26",
+        "n27"
+      ],
+      "cost": 1
+    },
+    "e26_36": {
+      "nodes": [
+        "n26",
+        "n36"
+      ],
+      "cost": 1
+    },
+    "e27_28": {
+      "nodes": [
+        "n27",
+        "n28"
+      ],
+      "cost": 1
+    },
+    "e27_37": {
+      "nodes": [
+        "n27",
+        "n37"
+      ],
+      "cost": 1
+    },
+    "e28_29": {
+      "nodes": [
+        "n28",
+        "n29"
+      ],
+      "cost": 1
+    },
+    "e28_38": {
+      "nodes": [
+        "n28",
+        "n38"
+      ],
+      "cost": 1
+    },
+    "e29_39": {
+      "nodes": [
+        "n29",
+        "n39"
+      ],
+      "cost": 1
+    },
+    "e30_31": {
+      "nodes": [
+        "n30",
+        "n31"
+      ],
+      "cost": 1
+    },
+    "e30_40": {
+      "nodes": [
+        "n30",
+        "n40"
+      ],
+      "cost": 1
+    },
+    "e31_32": {
+      "nodes": [
+        "n31",
+        "n32"
+      ],
+      "cost": 1
+    },
+    "e31_41": {
+      "nodes": [
+        "n31",
+        "n41"
+      ],
+      "cost": 1
+    },
+    "e32_33": {
+      "nodes": [
+        "n32",
+        "n33"
+      ],
+      "cost": 1
+    },
+    "e32_42": {
+      "nodes": [
+        "n32",
+        "n42"
+      ],
+      "cost": 1
+    },
+    "e33_34": {
+      "nodes": [
+        "n33",
+        "n34"
+      ],
+      "cost": 1
+    },
+    "e33_43": {
+      "nodes": [
+        "n33",
+        "n43"
+      ],
+      "cost": 1
+    },
+    "e34_35": {
+      "nodes": [
+        "n34",
+        "n35"
+      ],
+      "cost": 1
+    },
+    "e34_44": {
+      "nodes": [
+        "n34",
+        "n44"
+      ],
+      "cost": 1
+    },
+    "e35_36": {
+      "nodes": [
+        "n35",
+        "n36"
+      ],
+      "cost": 1
+    },
+    "e35_45": {
+      "nodes": [
+        "n35",
+        "n45"
+      ],
+      "cost": 1
+    },
+    "e36_37": {
+      "nodes": [
+        "n36",
+        "n37"
+      ],
+      "cost": 1
+    },
+    "e36_46": {
+      "nodes": [
+        "n36",
+        "n46"
+      ],
+      "cost": 1
+    },
+    "e37_38": {
+      "nodes": [
+        "n37",
+        "n38"
+      ],
+      "cost": 1
+    },
+    "e37_47": {
+      "nodes": [
+        "n37",
+        "n47"
+      ],
+      "cost": 1
+    },
+    "e38_39": {
+      "nodes": [
+        "n38",
+        "n39"
+      ],
+      "cost": 1
+    },
+    "e38_48": {
+      "nodes": [
+        "n38",
+        "n48"
+      ],
+      "cost": 1
+    },
+    "e39_49": {
+      "nodes": [
+        "n39",
+        "n49"
+      ],
+      "cost": 1
+    },
+    "e40_41": {
+      "nodes": [
+        "n40",
+        "n41"
+      ],
+      "cost": 1
+    },
+    "e41_42": {
+      "nodes": [
+        "n41",
+        "n42"
+      ],
+      "cost": 1
+    },
+    "e42_43": {
+      "nodes": [
+        "n42",
+        "n43"
+      ],
+      "cost": 1
+    },
+    "e43_44": {
+      "nodes": [
+        "n43",
+        "n44"
+      ],
+      "cost": 1
+    },
+    "e44_45": {
+      "nodes": [
+        "n44",
+        "n45"
+      ],
+      "cost": 1
+    },
+    "e45_46": {
+      "nodes": [
+        "n45",
+        "n46"
+      ],
+      "cost": 1
+    },
+    "e46_47": {
+      "nodes": [
+        "n46",
+        "n47"
+      ],
+      "cost": 1
+    },
+    "e47_48": {
+      "nodes": [
+        "n47",
+        "n48"
+      ],
+      "cost": 1
+    },
+    "e48_49": {
+      "nodes": [
+        "n48",
+        "n49"
+      ],
+      "cost": 1
+    }
+  },
+  "wallets": {
+    "alpha": 300,
+    "beta": 300
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "n00": {
+        "label": "n00",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "n01": {
+        "label": "n01",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "n02": {
+        "label": "n02",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "n03": {
+        "label": "n03",
+        "source": "test",
+        "provenance": "hypothesis"
+      },
+      "n04": {
+        "label": "n04",
+        "source": "test",
+        "provenance": "hypothesis"
+      },
+      "n05": {
+        "label": "n05",
+        "source": "test",
+        "provenance": "hypothesis"
+      },
+      "n06": {
+        "label": "n06",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "n07": {
+        "label": "n07",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "n08": {
+        "label": "n08",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "n09": {
+        "label": "n09",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "n10": {
+        "label": "n10",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "n11": {
+        "label": "n11",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "n12": {
+        "label": "n12",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "n13": {
+        "label": "n13",
+        "source": "test",
+        "provenance": "hypothesis"
+      },
+      "n14": {
+        "label": "n14",
+        "source": "test",
+        "provenance": "hypothesis"
+      },
+      "n15": {
+        "label": "n15",
+        "source": "test",
+        "provenance": "hypothesis"
+      },
+      "n16": {
+        "label": "n16",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "n17": {
+        "label": "n17",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "n18": {
+        "label": "n18",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "n19": {
+        "label": "n19",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "n20": {
+        "label": "n20",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "n21": {
+        "label": "n21",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "n22": {
+        "label": "n22",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "n23": {
+        "label": "n23",
+        "source": "test",
+        "provenance": "hypothesis"
+      },
+      "n24": {
+        "label": "n24",
+        "source": "test",
+        "provenance": "hypothesis"
+      },
+      "n25": {
+        "label": "n25",
+        "source": "test",
+        "provenance": "hypothesis"
+      },
+      "n26": {
+        "label": "n26",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "n27": {
+        "label": "n27",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "n28": {
+        "label": "n28",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "n29": {
+        "label": "n29",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "n30": {
+        "label": "n30",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "n31": {
+        "label": "n31",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "n32": {
+        "label": "n32",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "n33": {
+        "label": "n33",
+        "source": "test",
+        "provenance": "hypothesis"
+      },
+      "n34": {
+        "label": "n34",
+        "source": "test",
+        "provenance": "hypothesis"
+      },
+      "n35": {
+        "label": "n35",
+        "source": "test",
+        "provenance": "hypothesis"
+      },
+      "n36": {
+        "label": "n36",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "n37": {
+        "label": "n37",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "n38": {
+        "label": "n38",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "n39": {
+        "label": "n39",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "n40": {
+        "label": "n40",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "n41": {
+        "label": "n41",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "n42": {
+        "label": "n42",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "n43": {
+        "label": "n43",
+        "source": "test",
+        "provenance": "hypothesis"
+      },
+      "n44": {
+        "label": "n44",
+        "source": "test",
+        "provenance": "hypothesis"
+      },
+      "n45": {
+        "label": "n45",
+        "source": "test",
+        "provenance": "hypothesis"
+      },
+      "n46": {
+        "label": "n46",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "n47": {
+        "label": "n47",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "n48": {
+        "label": "n48",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "n49": {
+        "label": "n49",
+        "source": "test",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      }
+    },
+    "links": {
+      "e0_1": {
+        "nodes": [
+          "n00",
+          "n01"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e0_1"
+      },
+      "e0_10": {
+        "nodes": [
+          "n00",
+          "n10"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e0_10"
+      },
+      "e1_2": {
+        "nodes": [
+          "n01",
+          "n02"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e1_2"
+      },
+      "e1_11": {
+        "nodes": [
+          "n01",
+          "n11"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e1_11"
+      },
+      "e2_3": {
+        "nodes": [
+          "n02",
+          "n03"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e2_3"
+      },
+      "e2_12": {
+        "nodes": [
+          "n02",
+          "n12"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e2_12"
+      },
+      "e3_4": {
+        "nodes": [
+          "n03",
+          "n04"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e3_4"
+      },
+      "e3_13": {
+        "nodes": [
+          "n03",
+          "n13"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e3_13"
+      },
+      "e4_5": {
+        "nodes": [
+          "n04",
+          "n05"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e4_5"
+      },
+      "e4_14": {
+        "nodes": [
+          "n04",
+          "n14"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e4_14"
+      },
+      "e5_6": {
+        "nodes": [
+          "n05",
+          "n06"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e5_6"
+      },
+      "e5_15": {
+        "nodes": [
+          "n05",
+          "n15"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e5_15"
+      },
+      "e6_7": {
+        "nodes": [
+          "n06",
+          "n07"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e6_7"
+      },
+      "e6_16": {
+        "nodes": [
+          "n06",
+          "n16"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e6_16"
+      },
+      "e7_8": {
+        "nodes": [
+          "n07",
+          "n08"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e7_8"
+      },
+      "e7_17": {
+        "nodes": [
+          "n07",
+          "n17"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e7_17"
+      },
+      "e8_9": {
+        "nodes": [
+          "n08",
+          "n09"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e8_9"
+      },
+      "e8_18": {
+        "nodes": [
+          "n08",
+          "n18"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e8_18"
+      },
+      "e9_19": {
+        "nodes": [
+          "n09",
+          "n19"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e9_19"
+      },
+      "e10_11": {
+        "nodes": [
+          "n10",
+          "n11"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e10_11"
+      },
+      "e10_20": {
+        "nodes": [
+          "n10",
+          "n20"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e10_20"
+      },
+      "e11_12": {
+        "nodes": [
+          "n11",
+          "n12"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e11_12"
+      },
+      "e11_21": {
+        "nodes": [
+          "n11",
+          "n21"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e11_21"
+      },
+      "e12_13": {
+        "nodes": [
+          "n12",
+          "n13"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e12_13"
+      },
+      "e12_22": {
+        "nodes": [
+          "n12",
+          "n22"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e12_22"
+      },
+      "e13_14": {
+        "nodes": [
+          "n13",
+          "n14"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e13_14"
+      },
+      "e13_23": {
+        "nodes": [
+          "n13",
+          "n23"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e13_23"
+      },
+      "e14_15": {
+        "nodes": [
+          "n14",
+          "n15"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e14_15"
+      },
+      "e14_24": {
+        "nodes": [
+          "n14",
+          "n24"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e14_24"
+      },
+      "e15_16": {
+        "nodes": [
+          "n15",
+          "n16"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e15_16"
+      },
+      "e15_25": {
+        "nodes": [
+          "n15",
+          "n25"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e15_25"
+      },
+      "e16_17": {
+        "nodes": [
+          "n16",
+          "n17"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e16_17"
+      },
+      "e16_26": {
+        "nodes": [
+          "n16",
+          "n26"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e16_26"
+      },
+      "e17_18": {
+        "nodes": [
+          "n17",
+          "n18"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e17_18"
+      },
+      "e17_27": {
+        "nodes": [
+          "n17",
+          "n27"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e17_27"
+      },
+      "e18_19": {
+        "nodes": [
+          "n18",
+          "n19"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e18_19"
+      },
+      "e18_28": {
+        "nodes": [
+          "n18",
+          "n28"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e18_28"
+      },
+      "e19_29": {
+        "nodes": [
+          "n19",
+          "n29"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e19_29"
+      },
+      "e20_21": {
+        "nodes": [
+          "n20",
+          "n21"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e20_21"
+      },
+      "e20_30": {
+        "nodes": [
+          "n20",
+          "n30"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e20_30"
+      },
+      "e21_22": {
+        "nodes": [
+          "n21",
+          "n22"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e21_22"
+      },
+      "e21_31": {
+        "nodes": [
+          "n21",
+          "n31"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e21_31"
+      },
+      "e22_23": {
+        "nodes": [
+          "n22",
+          "n23"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e22_23"
+      },
+      "e22_32": {
+        "nodes": [
+          "n22",
+          "n32"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e22_32"
+      },
+      "e23_24": {
+        "nodes": [
+          "n23",
+          "n24"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e23_24"
+      },
+      "e23_33": {
+        "nodes": [
+          "n23",
+          "n33"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e23_33"
+      },
+      "e24_25": {
+        "nodes": [
+          "n24",
+          "n25"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e24_25"
+      },
+      "e24_34": {
+        "nodes": [
+          "n24",
+          "n34"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e24_34"
+      },
+      "e25_26": {
+        "nodes": [
+          "n25",
+          "n26"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e25_26"
+      },
+      "e25_35": {
+        "nodes": [
+          "n25",
+          "n35"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e25_35"
+      },
+      "e26_27": {
+        "nodes": [
+          "n26",
+          "n27"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e26_27"
+      },
+      "e26_36": {
+        "nodes": [
+          "n26",
+          "n36"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e26_36"
+      },
+      "e27_28": {
+        "nodes": [
+          "n27",
+          "n28"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e27_28"
+      },
+      "e27_37": {
+        "nodes": [
+          "n27",
+          "n37"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e27_37"
+      },
+      "e28_29": {
+        "nodes": [
+          "n28",
+          "n29"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e28_29"
+      },
+      "e28_38": {
+        "nodes": [
+          "n28",
+          "n38"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e28_38"
+      },
+      "e29_39": {
+        "nodes": [
+          "n29",
+          "n39"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e29_39"
+      },
+      "e30_31": {
+        "nodes": [
+          "n30",
+          "n31"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e30_31"
+      },
+      "e30_40": {
+        "nodes": [
+          "n30",
+          "n40"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e30_40"
+      },
+      "e31_32": {
+        "nodes": [
+          "n31",
+          "n32"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e31_32"
+      },
+      "e31_41": {
+        "nodes": [
+          "n31",
+          "n41"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e31_41"
+      },
+      "e32_33": {
+        "nodes": [
+          "n32",
+          "n33"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e32_33"
+      },
+      "e32_42": {
+        "nodes": [
+          "n32",
+          "n42"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e32_42"
+      },
+      "e33_34": {
+        "nodes": [
+          "n33",
+          "n34"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e33_34"
+      },
+      "e33_43": {
+        "nodes": [
+          "n33",
+          "n43"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e33_43"
+      },
+      "e34_35": {
+        "nodes": [
+          "n34",
+          "n35"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e34_35"
+      },
+      "e34_44": {
+        "nodes": [
+          "n34",
+          "n44"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e34_44"
+      },
+      "e35_36": {
+        "nodes": [
+          "n35",
+          "n36"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e35_36"
+      },
+      "e35_45": {
+        "nodes": [
+          "n35",
+          "n45"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e35_45"
+      },
+      "e36_37": {
+        "nodes": [
+          "n36",
+          "n37"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e36_37"
+      },
+      "e36_46": {
+        "nodes": [
+          "n36",
+          "n46"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e36_46"
+      },
+      "e37_38": {
+        "nodes": [
+          "n37",
+          "n38"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e37_38"
+      },
+      "e37_47": {
+        "nodes": [
+          "n37",
+          "n47"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e37_47"
+      },
+      "e38_39": {
+        "nodes": [
+          "n38",
+          "n39"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e38_39"
+      },
+      "e38_48": {
+        "nodes": [
+          "n38",
+          "n48"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e38_48"
+      },
+      "e39_49": {
+        "nodes": [
+          "n39",
+          "n49"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e39_49"
+      },
+      "e40_41": {
+        "nodes": [
+          "n40",
+          "n41"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e40_41"
+      },
+      "e41_42": {
+        "nodes": [
+          "n41",
+          "n42"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e41_42"
+      },
+      "e42_43": {
+        "nodes": [
+          "n42",
+          "n43"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e42_43"
+      },
+      "e43_44": {
+        "nodes": [
+          "n43",
+          "n44"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e43_44"
+      },
+      "e44_45": {
+        "nodes": [
+          "n44",
+          "n45"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e44_45"
+      },
+      "e45_46": {
+        "nodes": [
+          "n45",
+          "n46"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e45_46"
+      },
+      "e46_47": {
+        "nodes": [
+          "n46",
+          "n47"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e46_47"
+      },
+      "e47_48": {
+        "nodes": [
+          "n47",
+          "n48"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e47_48"
+      },
+      "e48_49": {
+        "nodes": [
+          "n48",
+          "n49"
+        ],
+        "source": "test",
+        "provenance": "hypothesis",
+        "edge": "e48_49"
+      }
+    }
+  },
+  "routes": {
+    "r_main": {
+      "edges": [
+        "e0_1",
+        "e0_10",
+        "e1_2",
+        "e1_11",
+        "e2_3",
+        "e2_12",
+        "e3_4",
+        "e3_13",
+        "e4_5",
+        "e4_14",
+        "e5_6",
+        "e5_15",
+        "e6_7",
+        "e6_16",
+        "e7_8",
+        "e7_17",
+        "e8_9",
+        "e8_18",
+        "e9_19",
+        "e10_11",
+        "e10_20",
+        "e11_12",
+        "e11_21",
+        "e12_13",
+        "e12_22",
+        "e13_14",
+        "e13_23",
+        "e14_15",
+        "e14_24",
+        "e15_16",
+        "e15_25",
+        "e16_17",
+        "e16_26",
+        "e17_18",
+        "e17_27",
+        "e18_19",
+        "e18_28",
+        "e19_29",
+        "e20_21",
+        "e20_30",
+        "e21_22",
+        "e21_31",
+        "e22_23",
+        "e22_32",
+        "e23_24",
+        "e23_33",
+        "e24_25",
+        "e24_34",
+        "e25_26",
+        "e25_35",
+        "e26_27",
+        "e26_36",
+        "e27_28",
+        "e27_37",
+        "e28_29",
+        "e28_38",
+        "e29_39",
+        "e30_31",
+        "e30_40",
+        "e31_32",
+        "e31_41",
+        "e32_33",
+        "e32_42",
+        "e33_34",
+        "e33_43",
+        "e34_35",
+        "e34_44",
+        "e35_36",
+        "e35_45",
+        "e36_37",
+        "e36_46",
+        "e37_38",
+        "e37_47",
+        "e38_39",
+        "e38_48",
+        "e39_49",
+        "e40_41",
+        "e41_42",
+        "e42_43",
+        "e43_44",
+        "e44_45",
+        "e45_46",
+        "e46_47",
+        "e47_48",
+        "e48_49"
+      ],
+      "authority": "alpha"
+    }
+  },
+  "actors": {
+    "alpha": {
+      "provenance": "hypothesis",
+      "resources": {
+        "silver": 500
+      },
+      "goals": [],
+      "actions": [
+        {
+          "id": "dp_propose",
+          "kind": "diplomacy",
+          "resource": "silver",
+          "amount": 120,
+          "cost": {},
+          "duration": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_counter",
+          "kind": "diplomacy",
+          "resource": "silver",
+          "amount": 120,
+          "cost": {},
+          "duration": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_sign",
+          "kind": "diplomacy",
+          "resource": "silver",
+          "amount": 10,
+          "cost": {},
+          "duration": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_reject",
+          "kind": "diplomacy",
+          "resource": "silver",
+          "amount": 10,
+          "cost": {},
+          "duration": 1,
+          "period": 0,
+          "starts": 1
+        }
+      ]
+    },
+    "beta": {
+      "provenance": "hypothesis",
+      "resources": {
+        "silver": 500
+      },
+      "goals": [],
+      "actions": [
+        {
+          "id": "dp_propose",
+          "kind": "diplomacy",
+          "resource": "silver",
+          "amount": 120,
+          "cost": {},
+          "duration": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_counter",
+          "kind": "diplomacy",
+          "resource": "silver",
+          "amount": 120,
+          "cost": {},
+          "duration": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_sign",
+          "kind": "diplomacy",
+          "resource": "silver",
+          "amount": 10,
+          "cost": {},
+          "duration": 1,
+          "period": 0,
+          "starts": 1
+        },
+        {
+          "id": "dp_reject",
+          "kind": "diplomacy",
+          "resource": "silver",
+          "amount": 10,
+          "cost": {},
+          "duration": 1,
+          "period": 0,
+          "starts": 1
+        }
+      ]
+    }
+  },
+  "stores": {
+    "st_n00": {
+      "owner": "alpha",
+      "node": "n00",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n01": {
+      "owner": "alpha",
+      "node": "n01",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n02": {
+      "owner": "alpha",
+      "node": "n02",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n03": {
+      "owner": "alpha",
+      "node": "n03",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n04": {
+      "owner": "alpha",
+      "node": "n04",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n05": {
+      "owner": "beta",
+      "node": "n05",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n06": {
+      "owner": "beta",
+      "node": "n06",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n07": {
+      "owner": "beta",
+      "node": "n07",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n08": {
+      "owner": "beta",
+      "node": "n08",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n09": {
+      "owner": "beta",
+      "node": "n09",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n10": {
+      "owner": "alpha",
+      "node": "n10",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n11": {
+      "owner": "alpha",
+      "node": "n11",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n12": {
+      "owner": "alpha",
+      "node": "n12",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n13": {
+      "owner": "alpha",
+      "node": "n13",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n14": {
+      "owner": "alpha",
+      "node": "n14",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n15": {
+      "owner": "beta",
+      "node": "n15",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n16": {
+      "owner": "beta",
+      "node": "n16",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n17": {
+      "owner": "beta",
+      "node": "n17",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n18": {
+      "owner": "beta",
+      "node": "n18",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n19": {
+      "owner": "beta",
+      "node": "n19",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n20": {
+      "owner": "alpha",
+      "node": "n20",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n21": {
+      "owner": "alpha",
+      "node": "n21",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n22": {
+      "owner": "alpha",
+      "node": "n22",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n23": {
+      "owner": "alpha",
+      "node": "n23",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n24": {
+      "owner": "alpha",
+      "node": "n24",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n25": {
+      "owner": "beta",
+      "node": "n25",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n26": {
+      "owner": "beta",
+      "node": "n26",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n27": {
+      "owner": "beta",
+      "node": "n27",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n28": {
+      "owner": "beta",
+      "node": "n28",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n29": {
+      "owner": "beta",
+      "node": "n29",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n30": {
+      "owner": "alpha",
+      "node": "n30",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n31": {
+      "owner": "alpha",
+      "node": "n31",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n32": {
+      "owner": "alpha",
+      "node": "n32",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n33": {
+      "owner": "alpha",
+      "node": "n33",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n34": {
+      "owner": "alpha",
+      "node": "n34",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n35": {
+      "owner": "beta",
+      "node": "n35",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n36": {
+      "owner": "beta",
+      "node": "n36",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n37": {
+      "owner": "beta",
+      "node": "n37",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n38": {
+      "owner": "beta",
+      "node": "n38",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n39": {
+      "owner": "beta",
+      "node": "n39",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n40": {
+      "owner": "alpha",
+      "node": "n40",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n41": {
+      "owner": "alpha",
+      "node": "n41",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n42": {
+      "owner": "alpha",
+      "node": "n42",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n43": {
+      "owner": "alpha",
+      "node": "n43",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n44": {
+      "owner": "alpha",
+      "node": "n44",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n45": {
+      "owner": "beta",
+      "node": "n45",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n46": {
+      "owner": "beta",
+      "node": "n46",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n47": {
+      "owner": "beta",
+      "node": "n47",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n48": {
+      "owner": "beta",
+      "node": "n48",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    },
+    "st_n49": {
+      "owner": "beta",
+      "node": "n49",
+      "resource": "food",
+      "grain": 100000,
+      "minimum": 0,
+      "issue_per_turn": 0
+    }
+  },
+  "offers": {},
+  "caravans": {},
+  "depots": {
+    "d_n00": {
+      "owner": "alpha",
+      "node": "n00",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n01": {
+      "owner": "alpha",
+      "node": "n01",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n02": {
+      "owner": "alpha",
+      "node": "n02",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n03": {
+      "owner": "alpha",
+      "node": "n03",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n04": {
+      "owner": "alpha",
+      "node": "n04",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n05": {
+      "owner": "beta",
+      "node": "n05",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n06": {
+      "owner": "beta",
+      "node": "n06",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n07": {
+      "owner": "beta",
+      "node": "n07",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n08": {
+      "owner": "beta",
+      "node": "n08",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n09": {
+      "owner": "beta",
+      "node": "n09",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n10": {
+      "owner": "alpha",
+      "node": "n10",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n11": {
+      "owner": "alpha",
+      "node": "n11",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n12": {
+      "owner": "alpha",
+      "node": "n12",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n13": {
+      "owner": "alpha",
+      "node": "n13",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n14": {
+      "owner": "alpha",
+      "node": "n14",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n15": {
+      "owner": "beta",
+      "node": "n15",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n16": {
+      "owner": "beta",
+      "node": "n16",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n17": {
+      "owner": "beta",
+      "node": "n17",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n18": {
+      "owner": "beta",
+      "node": "n18",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n19": {
+      "owner": "beta",
+      "node": "n19",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n20": {
+      "owner": "alpha",
+      "node": "n20",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n21": {
+      "owner": "alpha",
+      "node": "n21",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n22": {
+      "owner": "alpha",
+      "node": "n22",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n23": {
+      "owner": "alpha",
+      "node": "n23",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n24": {
+      "owner": "alpha",
+      "node": "n24",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n25": {
+      "owner": "beta",
+      "node": "n25",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n26": {
+      "owner": "beta",
+      "node": "n26",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n27": {
+      "owner": "beta",
+      "node": "n27",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n28": {
+      "owner": "beta",
+      "node": "n28",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n29": {
+      "owner": "beta",
+      "node": "n29",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n30": {
+      "owner": "alpha",
+      "node": "n30",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n31": {
+      "owner": "alpha",
+      "node": "n31",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n32": {
+      "owner": "alpha",
+      "node": "n32",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n33": {
+      "owner": "alpha",
+      "node": "n33",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n34": {
+      "owner": "alpha",
+      "node": "n34",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n35": {
+      "owner": "beta",
+      "node": "n35",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n36": {
+      "owner": "beta",
+      "node": "n36",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n37": {
+      "owner": "beta",
+      "node": "n37",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n38": {
+      "owner": "beta",
+      "node": "n38",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n39": {
+      "owner": "beta",
+      "node": "n39",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n40": {
+      "owner": "alpha",
+      "node": "n40",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n41": {
+      "owner": "alpha",
+      "node": "n41",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n42": {
+      "owner": "alpha",
+      "node": "n42",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n43": {
+      "owner": "alpha",
+      "node": "n43",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n44": {
+      "owner": "alpha",
+      "node": "n44",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n45": {
+      "owner": "beta",
+      "node": "n45",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n46": {
+      "owner": "beta",
+      "node": "n46",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n47": {
+      "owner": "beta",
+      "node": "n47",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n48": {
+      "owner": "beta",
+      "node": "n48",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    },
+    "d_n49": {
+      "owner": "beta",
+      "node": "n49",
+      "profile": "поле",
+      "stock": 5000,
+      "field_issue_per_turn": 80,
+      "authorized": [
+        "alpha",
+        "beta"
+      ],
+      "price": 0
+    }
+  },
+  "troop_types": {
+    "пехота": {
+      "branch": "пехота",
+      "quality": 100,
+      "speed": 1,
+      "rations": 1,
+      "training_turns": 0
+    }
+  },
+  "troop_scale": 10,
+  "rations_per_supply": {
+    "поле": 20
+  },
+  "units": {
+    "a_u00": {
+      "role": "дозор",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 4,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "a_u01": {
+      "role": "ударный",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 4,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "a_u02": {
+      "role": "ударный",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 4,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "a_u03": {
+      "role": "ударный",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 4,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "a_u04": {
+      "role": "дозор",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 4,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "a_u05": {
+      "role": "ударный",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 4,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "a_u06": {
+      "role": "ударный",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 4,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "a_u07": {
+      "role": "ударный",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 4,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "a_u08": {
+      "role": "дозор",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 4,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "a_u09": {
+      "role": "ударный",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 4,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "a_u10": {
+      "role": "ударный",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 4,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "a_u11": {
+      "role": "ударный",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 4,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "a_u12": {
+      "role": "дозор",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 4,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "a_u13": {
+      "role": "ударный",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 4,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "a_u14": {
+      "role": "ударный",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 4,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "a_u15": {
+      "role": "ударный",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 4,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "a_u16": {
+      "role": "дозор",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 4,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "a_u17": {
+      "role": "ударный",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 4,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "a_u18": {
+      "role": "ударный",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 4,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "a_u19": {
+      "role": "ударный",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 4,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "a_u20": {
+      "role": "дозор",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 4,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "a_u21": {
+      "role": "ударный",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 4,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "a_u22": {
+      "role": "ударный",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 4,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "a_u23": {
+      "role": "ударный",
+      "profile": "поле",
+      "speed": 2,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 4,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "b_u00": {
+      "role": "дозор",
+      "profile": "поле",
+      "speed": 1,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 3,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "b_u01": {
+      "role": "гарнизон",
+      "profile": "поле",
+      "speed": 1,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 3,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "b_u02": {
+      "role": "гарнизон",
+      "profile": "поле",
+      "speed": 1,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 3,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "b_u03": {
+      "role": "дозор",
+      "profile": "поле",
+      "speed": 1,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 3,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "b_u04": {
+      "role": "гарнизон",
+      "profile": "поле",
+      "speed": 1,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 3,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "b_u05": {
+      "role": "гарнизон",
+      "profile": "поле",
+      "speed": 1,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 3,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "b_u06": {
+      "role": "дозор",
+      "profile": "поле",
+      "speed": 1,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 3,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "b_u07": {
+      "role": "гарнизон",
+      "profile": "поле",
+      "speed": 1,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 3,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "b_u08": {
+      "role": "гарнизон",
+      "profile": "поле",
+      "speed": 1,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 3,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "b_u09": {
+      "role": "дозор",
+      "profile": "поле",
+      "speed": 1,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 3,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "b_u10": {
+      "role": "гарнизон",
+      "profile": "поле",
+      "speed": 1,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 3,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "b_u11": {
+      "role": "гарнизон",
+      "profile": "поле",
+      "speed": 1,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 3,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "b_u12": {
+      "role": "дозор",
+      "profile": "поле",
+      "speed": 1,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 3,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "b_u13": {
+      "role": "гарнизон",
+      "profile": "поле",
+      "speed": 1,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 3,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "b_u14": {
+      "role": "гарнизон",
+      "profile": "поле",
+      "speed": 1,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 3,
+      "routes": [
+        "r_main"
+      ]
+    },
+    "b_u15": {
+      "role": "дозор",
+      "profile": "поле",
+      "speed": 1,
+      "reserve": 80,
+      "capacity": 80,
+      "readiness": 3,
+      "routes": [
+        "r_main"
+      ]
+    }
+  },
+  "formations": {
+    "a_u00": {
+      "owner": "alpha",
+      "node": "n00",
+      "control": 2,
+      "troops": {
+        "пехота": 40
+      },
+      "branch_limits": {
+        "пехота": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "a_u01": {
+      "owner": "alpha",
+      "node": "n01",
+      "control": 2,
+      "troops": {
+        "пехота": 40
+      },
+      "branch_limits": {
+        "пехота": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "a_u02": {
+      "owner": "alpha",
+      "node": "n02",
+      "control": 2,
+      "troops": {
+        "пехота": 40
+      },
+      "branch_limits": {
+        "пехота": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "a_u03": {
+      "owner": "alpha",
+      "node": "n10",
+      "control": 2,
+      "troops": {
+        "пехота": 40
+      },
+      "branch_limits": {
+        "пехота": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "a_u04": {
+      "owner": "alpha",
+      "node": "n11",
+      "control": 2,
+      "troops": {
+        "пехота": 40
+      },
+      "branch_limits": {
+        "пехота": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "a_u05": {
+      "owner": "alpha",
+      "node": "n12",
+      "control": 2,
+      "troops": {
+        "пехота": 40
+      },
+      "branch_limits": {
+        "пехота": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "a_u06": {
+      "owner": "alpha",
+      "node": "n20",
+      "control": 2,
+      "troops": {
+        "пехота": 40
+      },
+      "branch_limits": {
+        "пехота": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "a_u07": {
+      "owner": "alpha",
+      "node": "n21",
+      "control": 2,
+      "troops": {
+        "пехота": 40
+      },
+      "branch_limits": {
+        "пехота": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "a_u08": {
+      "owner": "alpha",
+      "node": "n22",
+      "control": 2,
+      "troops": {
+        "пехота": 40
+      },
+      "branch_limits": {
+        "пехота": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "a_u09": {
+      "owner": "alpha",
+      "node": "n30",
+      "control": 2,
+      "troops": {
+        "пехота": 40
+      },
+      "branch_limits": {
+        "пехота": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "a_u10": {
+      "owner": "alpha",
+      "node": "n31",
+      "control": 2,
+      "troops": {
+        "пехота": 40
+      },
+      "branch_limits": {
+        "пехота": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "a_u11": {
+      "owner": "alpha",
+      "node": "n32",
+      "control": 2,
+      "troops": {
+        "пехота": 40
+      },
+      "branch_limits": {
+        "пехота": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "a_u12": {
+      "owner": "alpha",
+      "node": "n40",
+      "control": 2,
+      "troops": {
+        "пехота": 40
+      },
+      "branch_limits": {
+        "пехота": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "a_u13": {
+      "owner": "alpha",
+      "node": "n41",
+      "control": 2,
+      "troops": {
+        "пехота": 40
+      },
+      "branch_limits": {
+        "пехота": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "a_u14": {
+      "owner": "alpha",
+      "node": "n42",
+      "control": 2,
+      "troops": {
+        "пехота": 40
+      },
+      "branch_limits": {
+        "пехота": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "a_u15": {
+      "owner": "alpha",
+      "node": "n00",
+      "control": 2,
+      "troops": {
+        "пехота": 40
+      },
+      "branch_limits": {
+        "пехота": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "a_u16": {
+      "owner": "alpha",
+      "node": "n01",
+      "control": 2,
+      "troops": {
+        "пехота": 40
+      },
+      "branch_limits": {
+        "пехота": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "a_u17": {
+      "owner": "alpha",
+      "node": "n02",
+      "control": 2,
+      "troops": {
+        "пехота": 40
+      },
+      "branch_limits": {
+        "пехота": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "a_u18": {
+      "owner": "alpha",
+      "node": "n10",
+      "control": 2,
+      "troops": {
+        "пехота": 40
+      },
+      "branch_limits": {
+        "пехота": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "a_u19": {
+      "owner": "alpha",
+      "node": "n11",
+      "control": 2,
+      "troops": {
+        "пехота": 40
+      },
+      "branch_limits": {
+        "пехота": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "a_u20": {
+      "owner": "alpha",
+      "node": "n12",
+      "control": 2,
+      "troops": {
+        "пехота": 40
+      },
+      "branch_limits": {
+        "пехота": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "a_u21": {
+      "owner": "alpha",
+      "node": "n20",
+      "control": 2,
+      "troops": {
+        "пехота": 40
+      },
+      "branch_limits": {
+        "пехота": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "a_u22": {
+      "owner": "alpha",
+      "node": "n21",
+      "control": 2,
+      "troops": {
+        "пехота": 40
+      },
+      "branch_limits": {
+        "пехота": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "a_u23": {
+      "owner": "alpha",
+      "node": "n22",
+      "control": 2,
+      "troops": {
+        "пехота": 40
+      },
+      "branch_limits": {
+        "пехота": 40
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "b_u00": {
+      "owner": "beta",
+      "node": "n06",
+      "control": 2,
+      "troops": {
+        "пехота": 30
+      },
+      "branch_limits": {
+        "пехота": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "b_u01": {
+      "owner": "beta",
+      "node": "n07",
+      "control": 2,
+      "troops": {
+        "пехота": 30
+      },
+      "branch_limits": {
+        "пехота": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "b_u02": {
+      "owner": "beta",
+      "node": "n08",
+      "control": 2,
+      "troops": {
+        "пехота": 30
+      },
+      "branch_limits": {
+        "пехота": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "b_u03": {
+      "owner": "beta",
+      "node": "n09",
+      "control": 2,
+      "troops": {
+        "пехота": 30
+      },
+      "branch_limits": {
+        "пехота": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "b_u04": {
+      "owner": "beta",
+      "node": "n16",
+      "control": 2,
+      "troops": {
+        "пехота": 30
+      },
+      "branch_limits": {
+        "пехота": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "b_u05": {
+      "owner": "beta",
+      "node": "n17",
+      "control": 2,
+      "troops": {
+        "пехота": 30
+      },
+      "branch_limits": {
+        "пехота": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "b_u06": {
+      "owner": "beta",
+      "node": "n18",
+      "control": 2,
+      "troops": {
+        "пехота": 30
+      },
+      "branch_limits": {
+        "пехота": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "b_u07": {
+      "owner": "beta",
+      "node": "n19",
+      "control": 2,
+      "troops": {
+        "пехота": 30
+      },
+      "branch_limits": {
+        "пехота": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "b_u08": {
+      "owner": "beta",
+      "node": "n26",
+      "control": 2,
+      "troops": {
+        "пехота": 30
+      },
+      "branch_limits": {
+        "пехота": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "b_u09": {
+      "owner": "beta",
+      "node": "n27",
+      "control": 2,
+      "troops": {
+        "пехота": 30
+      },
+      "branch_limits": {
+        "пехота": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "b_u10": {
+      "owner": "beta",
+      "node": "n28",
+      "control": 2,
+      "troops": {
+        "пехота": 30
+      },
+      "branch_limits": {
+        "пехота": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "b_u11": {
+      "owner": "beta",
+      "node": "n29",
+      "control": 2,
+      "troops": {
+        "пехота": 30
+      },
+      "branch_limits": {
+        "пехота": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "b_u12": {
+      "owner": "beta",
+      "node": "n36",
+      "control": 2,
+      "troops": {
+        "пехота": 30
+      },
+      "branch_limits": {
+        "пехота": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "b_u13": {
+      "owner": "beta",
+      "node": "n37",
+      "control": 2,
+      "troops": {
+        "пехота": 30
+      },
+      "branch_limits": {
+        "пехота": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "b_u14": {
+      "owner": "beta",
+      "node": "n38",
+      "control": 2,
+      "troops": {
+        "пехота": 30
+      },
+      "branch_limits": {
+        "пехота": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "b_u15": {
+      "owner": "beta",
+      "node": "n39",
+      "control": 2,
+      "troops": {
+        "пехота": 30
+      },
+      "branch_limits": {
+        "пехота": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    }
+  },
+  "field_battle": {
+    "defend_turns": 2,
+    "defend_bonus": 1
+  },
+  "fatigue": {
+    "march_loss": 5,
+    "battle_loss": 10,
+    "shortage_loss": 20,
+    "rest_recovery": 30
+  },
+  "reconnaissance": {
+    "mode": "estimate",
+    "delivery_delay": 1,
+    "reliability": {
+      "patrol": 65,
+      "post": 70,
+      "battle": 100
+    },
+    "watch_roles": [
+      "дозор",
+      "ударный",
+      "гарнизон"
+    ]
+  },
+  "command": {
+    "budget": {
+      "limit": 8,
+      "categories": {
+        "military": 7,
+        "diplomacy": 2
+      },
+      "costs": {
+        "military": 1,
+        "diplomacy": 1,
+        "economy": 1
+      }
+    },
+    "parallel": true
+  },
+  "wars": {
+    "w_ab": {
+      "parties": [
+        "alpha",
+        "beta"
+      ],
+      "initial": "war",
+      "goals": {
+        "g_east": {
+          "side": "alpha",
+          "node": "n47",
+          "state": "control",
+          "hold": 3
+        },
+        "g_west": {
+          "side": "beta",
+          "node": "n02",
+          "state": "control",
+          "hold": 3
+        }
+      }
+    }
+  },
+  "war_cost": {
+    "mode": "incremental",
+    "peace_threshold": 40,
+    "loss_weight": 1.0,
+    "turn_weight": 0.5
+  },
+  "war_support": {
+    "initial": 80,
+    "wars": {
+      "w_ab": {
+        "alpha": {},
+        "beta": {}
+      }
+    },
+    "peace_support": 15,
+    "recruit_min": 10,
+    "offense_min": 5,
+    "desertion_support": 2
+  },
+  "diplomatic_templates": {
+    "peace_tpl": {
+      "purpose": "peace",
+      "war": "w_ab",
+      "min_parties": 2,
+      "duration_default": 40,
+      "fields": {
+        "duration": {
+          "type": "int",
+          "min": 10,
+          "max": 120
+        },
+        "term_kind": {
+          "type": "choice",
+          "options": [
+            "white_peace"
+          ]
+        },
+        "payment_amount": {
+          "type": "int",
+          "min": 0,
+          "max": 300
+        }
+      },
+      "defaults": {
+        "duration": 40,
+        "term_kind": "white_peace",
+        "payment_amount": 10
+      }
+    }
+  },
+  "diplomacy": {
+    "limits": {
+      "max_open_per_actor": 3,
+      "context_limit": 6,
+      "context_bytes": 1400
+    },
+    "action_map": {
+      "dp_propose": {
+        "op": "propose",
+        "template": "peace_tpl",
+        "parties": [
+          "$self",
+          "$opponent"
+        ],
+        "params": {},
+        "amount_field": "payment_amount"
+      },
+      "dp_counter": {
+        "op": "counter",
+        "template": "peace_tpl",
+        "from_proposer": "$opponent",
+        "params": {},
+        "amount_field": "payment_amount"
+      },
+      "dp_sign": {
+        "op": "sign",
+        "template": "peace_tpl",
+        "actor": "$self",
+        "from_proposer": "$opponent"
+      },
+      "dp_reject": {
+        "op": "reject",
+        "template": "peace_tpl",
+        "actor": "$self",
+        "from_proposer": "$opponent"
+      }
+    }
+  },
+  "campaign": {
+    "assault_ratio": 1.5,
+    "bypass_ratio": 0.6,
+    "context_units": 12,
+    "context_intel": 12,
+    "context_edges": 32,
+    "pre_supply_factor": 30
+  },
+  "archive": {
+    "keep_turns": 16,
+    "milestone_every": 20
+  },
+  "depot_replenishment": {
+    "d_n00": {
+      "store": "st_n00",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n01": {
+      "store": "st_n01",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n02": {
+      "store": "st_n02",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n03": {
+      "store": "st_n03",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n04": {
+      "store": "st_n04",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n05": {
+      "store": "st_n05",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n06": {
+      "store": "st_n06",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n07": {
+      "store": "st_n07",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n08": {
+      "store": "st_n08",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n09": {
+      "store": "st_n09",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n10": {
+      "store": "st_n10",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n11": {
+      "store": "st_n11",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n12": {
+      "store": "st_n12",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n13": {
+      "store": "st_n13",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n14": {
+      "store": "st_n14",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n15": {
+      "store": "st_n15",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n16": {
+      "store": "st_n16",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n17": {
+      "store": "st_n17",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n18": {
+      "store": "st_n18",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n19": {
+      "store": "st_n19",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n20": {
+      "store": "st_n20",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n21": {
+      "store": "st_n21",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n22": {
+      "store": "st_n22",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n23": {
+      "store": "st_n23",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n24": {
+      "store": "st_n24",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n25": {
+      "store": "st_n25",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n26": {
+      "store": "st_n26",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n27": {
+      "store": "st_n27",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n28": {
+      "store": "st_n28",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n29": {
+      "store": "st_n29",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n30": {
+      "store": "st_n30",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n31": {
+      "store": "st_n31",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n32": {
+      "store": "st_n32",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n33": {
+      "store": "st_n33",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n34": {
+      "store": "st_n34",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n35": {
+      "store": "st_n35",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n36": {
+      "store": "st_n36",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n37": {
+      "store": "st_n37",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n38": {
+      "store": "st_n38",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n39": {
+      "store": "st_n39",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n40": {
+      "store": "st_n40",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n41": {
+      "store": "st_n41",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n42": {
+      "store": "st_n42",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n43": {
+      "store": "st_n43",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n44": {
+      "store": "st_n44",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n45": {
+      "store": "st_n45",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n46": {
+      "store": "st_n46",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n47": {
+      "store": "st_n47",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n48": {
+      "store": "st_n48",
+      "cost": 10,
+      "amount": 200
+    },
+    "d_n49": {
+      "store": "st_n49",
+      "cost": 10,
+      "amount": 200
+    }
+  }
+}

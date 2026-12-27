@@ -41,6 +41,8 @@ class Simulation:
         self.infrastructure = None
         self.closed: set[str] = set()
         self.money_external = 0
+        self.archive_rules = None
+        self.generations = None
         ScenarioLoader(self).load(scenario)
         self.order_budget = None
         self.pending_days = 0
@@ -130,6 +132,8 @@ class Simulation:
             self.society.begin_turn(self.turn, self.note)
         if self.institutions is not None:
             self.institutions.advance(self.turn, self.note)
+        if self.generations is not None:
+            self.generations.advance_personnel(self.turn, self.note)
         if self.knowledge is not None:
             self.knowledge.begin_turn(self.turn, self.note)
         if self.diplomacy is not None:

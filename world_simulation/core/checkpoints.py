@@ -66,6 +66,9 @@ class SimulationCheckpoint:
             **({'wars': sim.wars.snapshot()} if sim.wars.enabled else {}),
             **({'war_goals': sim.war_goals.snapshot()} if sim.war_goals is not None else {}),
             **({'war_support': sim.war_support.snapshot()} if sim.war_support is not None else {}),
+            **({'war_cost': sim.war_cost.snapshot()}
+               if sim.war_cost is not None and sim.war_cost.mode == 'incremental' else {}),
+            **({'generations': sim.generations.snapshot()} if getattr(sim, 'generations', None) is not None else {}),
             **({'pockets': sim.pockets.snapshot()} if sim.pockets is not None else {}),
             **({'settlements': sim.settlements.snapshot()} if sim.settlements.sites else {}),
             **({'fortifications': sim.fortifications.snapshot()} if sim.fortifications is not None else {}),
@@ -94,7 +97,7 @@ class SimulationCheckpoint:
 
     def save(self) -> dict:
         sim = self.sim
-        return checkpoint({
+        doc = checkpoint({
             'scenario': deepcopy(sim.scenario), 'turn': sim.turn, 'state': self.snapshot(),
             'queue': [list(entry) for entry in sorted(sim.queue)], 'serial': sim.messages.serial,
             'journal': deepcopy(sim.journal),
@@ -104,3 +107,7 @@ class SimulationCheckpoint:
             **({'planning': deepcopy(sim.current)} if sim.strategy.paused else {}),
             **({'pending_days': sim.pending_days} if sim.pending_days else {}),
         })
+        if getattr(sim, 'archive_rules', None) is not None:
+            from world_simulation.core.archive import build_archive_save
+            return build_archive_save(doc, sim.archive_rules)
+        return doc

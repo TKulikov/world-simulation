@@ -215,12 +215,12 @@ class Wars:
     def evidence(self, actor, sim):
         if not self.enabled:
             return
-        turns = [(row['turn'], row['entries']) for row in sim.journal]
+        from world_simulation.core.journal_index import get_journal_index
+        items = [(t, entry) for t, _, entry in get_journal_index(sim).for_kinds('war_status')]
         if sim.turn > len(sim.journal):
-            turns.append((sim.turn, sim.current))
-        for turn, entries in turns:
-            for entry in entries:
-                key = entry['subject']
-                if entry['kind'] == 'war_status' and actor in self.rules[key].parties:
-                    yield {**entry, 'id': record_id('war', key, turn), 'turn': turn,
-                           'observed': turn, 'source': 'состояние войны'}
+            items.extend((sim.turn, entry) for entry in sim.current if entry['kind'] == 'war_status')
+        for turn, entry in items:
+            key = entry['subject']
+            if entry['kind'] == 'war_status' and actor in self.rules[key].parties:
+                yield {**entry, 'id': record_id('war', key, turn), 'turn': turn,
+                       'observed': turn, 'source': 'состояние войны'}

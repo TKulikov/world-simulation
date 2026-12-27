@@ -425,6 +425,21 @@ class Units:
     def route_allowed(self, route, owner, *, known=False):
         return self.movement.route_allowed(route, owner, known=known)
 
+    def key_of(self, unit_obj):
+        import weakref
+        idx = getattr(self, '_unit_obj_index', None)
+        if idx is None:
+            idx = {}
+            self._unit_obj_index = idx
+        cand = idx.get(id(unit_obj))
+        if cand is not None and cand[0]() is unit_obj and self.units.get(cand[1]) is unit_obj:
+            return cand[1]
+        for key, other in self.units.items():
+            if other is unit_obj:
+                idx[id(unit_obj)] = (weakref.ref(unit_obj), key)
+                return key
+        return None
+
     def stop(self, unit):
         return self.movement.stop(unit)
 

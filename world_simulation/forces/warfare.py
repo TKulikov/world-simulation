@@ -431,10 +431,7 @@ class Warfare:
         return self.sim.units.node_holder(node)
 
     def _key_of_unit_obj(self, unit_obj):
-        for k, u in self.sim.units.units.items():
-            if u is unit_obj:
-                return k
-        return None
+        return self.sim.units.key_of(unit_obj)
 
     def unit_domain(self, key):
         if key in self.domain_assign:

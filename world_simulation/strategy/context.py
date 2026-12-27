@@ -97,14 +97,15 @@ class ContextBuilder:
                              'person': sim.politics.profiles[actor].offices[event.person],
                              'text': event.cause})
         if (mandate := sim.politics.mandate_for(actor)) is not None:
-            for turn, entries in [(row['turn'], row['entries']) for row in sim.journal] + [(sim.turn, sim.current)]:
-                for entry in entries:
-                    if (entry['kind'] == 'political_vote' and entry['subject'] == actor
-                            and entry['authorization_changed']):
-                        vote = entry['vote']
-                        rows.append({'id': record_id('war_vote', turn), 'turn': turn, 'observed': turn,
-                                     'source': mandate.rules.evidence_source, 'target': vote['target'],
-                                     'authorized': vote['authorized'], 'yes': vote['yes']})
+            from world_simulation.core.journal_index import get_journal_index
+            vote_iter = [(t, e) for t, _, e in get_journal_index(sim).for_kinds('political_vote') if t <= sim.turn]
+            vote_iter.extend((sim.turn, e) for e in sim.current if e['kind'] == 'political_vote')
+            for turn, entry in vote_iter:
+                if entry['subject'] == actor and entry['authorization_changed']:
+                    vote = entry['vote']
+                    rows.append({'id': record_id('war_vote', turn), 'turn': turn, 'observed': turn,
+                                 'source': mandate.rules.evidence_source, 'target': vote['target'],
+                                 'authorized': vote['authorized'], 'yes': vote['yes']})
         for row in sim.actor_reports:
             if row.actor == actor and row.turn <= sim.turn:
                 rows.append({**row.record(), 'id': record_id('report', row.id)})
@@ -113,17 +114,15 @@ class ContextBuilder:
                    'fortification_report': 'fortification',
                    'morale_crisis': 'morale_crisis', 'settlement_report': 'settlement',
                    'siege_report': 'siege', 'unit_supply_crisis': 'supply_crisis'}
-        for previous in sim.journal:
-            delivered = previous['turn'] + 1
-            if delivered > sim.turn:
-                continue
-            for index, entry in enumerate(previous['entries']):
-                if entry['kind'] in reports and entry['subject'] == actor:
-                    report = reports[entry['kind']]
-                    rows.append({**formation_event(entry, self.version, actor),
-                                 'id': record_id(report, previous['turn'], index),
-                                 'source': 'донесение формирования', 'turn': delivered,
-                                 'observed': previous['turn']})
+        from world_simulation.core.journal_index import get_journal_index
+        for rec_turn, index, entry in get_journal_index(sim).for_kinds(tuple(reports), ordered=True):
+            delivered = rec_turn + 1
+            if delivered <= sim.turn and entry['subject'] == actor:
+                report = reports[entry['kind']]
+                rows.append({**formation_event(entry, self.version, actor),
+                             'id': record_id(report, rec_turn, index),
+                             'source': 'донесение формирования', 'turn': delivered,
+                             'observed': rec_turn})
         rows.extend(sim.allegiances.evidence(actor))
         rows.extend(sim.wars.evidence(actor, sim))
         if sim.war_goals is not None:
@@ -463,15 +462,167 @@ class ContextBuilder:
         if any('escort_targets' in r for r in units.values()):
             body['operations']['escort'] = ('unit', 'node')
 
+        prof_set = {u.get('profile') or sim.units.units[k].profile for k, u in units.items() if k in sim.units.units}
+        supply_nodes = sorted({d.node for d in sim.depots.values()
+                               if d.field_issue_per_turn and d.profile in prof_set
+                               and (d.owner == actor or actor in d.authorized)}) if sim.depots else []
+        body['_campaign_cfg'] = sim.campaign_rules
+        self._compact_campaign_core(body, actor, units, intel, goal_nodes, supply_nodes)
+        body.pop('_campaign_cfg', None)
+        intel_sub = body.pop('_campaign_intel_sub', intel)
+        own_other = body.pop('_campaign_own_other', None)
         body['campaign'] = {
             'config': {k: deepcopy(v) for k, v in sim.campaign_rules.items()
                        if k not in CAMPAIGN_DEFAULTS or CAMPAIGN_DEFAULTS[k] != v},
             'node_owners': ({n: sim.map['places'][n].get('owner') for n in sorted(sim.nodes)}
                             if sim.map is not None else {}),
-            'intel': intel,
+            'intel': intel_sub,
             'command_budget': deepcopy(sim.command.budget) if sim.command is not None else None,
             'command_parallel': bool(sim.command.parallel) if sim.command is not None else False,
+            **({'supply_nodes': supply_nodes} if supply_nodes else {}),
+            **({'own_other': own_other} if own_other else {}),
         }
+
+    @staticmethod
+    def _compact_campaign_core(body, actor, units, intel, goal_nodes, supply_nodes=()):
+        from collections import Counter, deque
+        from world_simulation.strategy.campaign import make_graph
+
+        cfg = body.get('_campaign_cfg') or {}
+        max_u = cfg.get('context_units', 12)
+        max_intel = cfg.get('context_intel', 12)
+        max_edges = cfg.get('context_edges', 36)
+        turn = body.get('turn', 0)
+
+        def priority(key):
+            u = units[key]
+            pinned = bool(u.get('supply_crisis') or u.get('morale_crisis') or u.get('withdrawal')
+                          or 'assault' in u or u.get('siege_orders'))
+            relevant = bool(u.get('conflict_targets') or u['node'] in goal_nodes
+                            or u.get('pursuit_targets') or u.get('fort_orders') or u.get('settlement_orders'))
+            return (0 if pinned else 1, 0 if relevant else 2)
+
+        ordered = sorted(units, key=lambda k: (priority(k), k))
+        if len(ordered) <= max_u:
+            core_keys = ordered
+        else:
+            pinned = [k for k in ordered if priority(k)[0] == 0]
+            rest = [k for k in ordered if priority(k)[0] != 0]
+            keep_pinned = len(pinned) < max_u
+            if keep_pinned:
+                take = max_u - len(pinned)
+                offset = (turn * max(1, take)) % len(rest) if rest else 0
+                rotated = rest[offset:] + rest[:offset]
+                core_keys = sorted(pinned + rotated[:take])
+            else:
+                offset = (turn * max_u) % len(pinned)
+                rotated = pinned[offset:] + pinned[:offset]
+                core_keys = sorted(rotated[:max_u])
+
+        omitted = [k for k in units if k not in set(core_keys)]
+        core_conflict_nodes = {n for k in core_keys for n in (units[k].get('conflict_targets') or {})}
+        body['units'] = {k: units[k] for k in core_keys}
+
+        own_other = None
+        if omitted:
+            cnt = Counter(units[k]['node'] for k in omitted)
+            top_nodes = sorted(cnt, key=lambda n: (-cnt[n], n))[:6]
+            own_other = {
+                'count': len(omitted),
+                'headcount': sum(units[k].get('headcount', 0) or 0 for k in omitted),
+                'by_node': {n: cnt[n] for n in top_nodes},
+            }
+
+        if len(intel) > max_intel:
+            def intel_rank(n):
+                row = intel[n]
+                mid = max((sr.get('mid', 0) for sr in (row.get('sides') or {}).values()), default=0)
+                return (0 if n in goal_nodes else 1, 0 if n in core_conflict_nodes else 1, -mid, n)
+            kept_intel = sorted(intel, key=intel_rank)[:max_intel]
+            intel_sub = {n: intel[n] for n in sorted(kept_intel)}
+        else:
+            intel_sub = dict(intel)
+
+        # Сохраняем отфильтрованный intel в словаре, который положим в body['campaign']
+        body['_campaign_intel_sub'] = intel_sub
+
+        if 'map_edges' in body and len(body['map_edges']) > max_edges:
+            full_edges = body['map_edges']
+            graph = make_graph(full_edges.values())
+            closed_pairs = {frozenset(full_edges[n]) for n in body.get('closed_edges', []) if n in full_edges}
+            targets = sorted(set(goal_nodes) | core_conflict_nodes)
+            if not targets:
+                targets = sorted({u['node'] for u in body['units'].values()})
+            core_nodes = sorted({u['node'] for u in body['units'].values()})
+            needed = []
+            edge_by_pair = {}
+            for ek, pair in full_edges.items():
+                edge_by_pair.setdefault(frozenset(pair), []).append(ek)
+            if targets:
+                dist_all = {}
+                next_to = {}
+                q = deque()
+                for t in sorted(set(targets)):
+                    dist_all[t] = 0
+                    next_to[t] = None
+                    q.append(t)
+                while q:
+                    cur = q.popleft()
+                    for nb in sorted(graph.get(cur, ())):
+                        if nb in dist_all or frozenset((cur, nb)) in closed_pairs:
+                            continue
+                        dist_all[nb] = dist_all[cur] + 1
+                        next_to[nb] = cur
+                        q.append(nb)
+                for src in core_nodes:
+                    if src not in next_to:
+                        continue
+                    cur = src
+                    seen_guard = 0
+                    while next_to[cur] is not None and seen_guard <= len(full_edges):
+                        prev = next_to[cur]
+                        pair_key = frozenset((cur, prev))
+                        ekeys = sorted(edge_by_pair.get(pair_key, ()))
+                        if ekeys:
+                            needed.append(ekeys[0])
+                        cur = prev
+                        seen_guard += 1
+            if supply_nodes:
+                sdist = {}
+                snext = {}
+                q2 = deque()
+                for sn in sorted(set(supply_nodes)):
+                    sdist[sn] = 0
+                    snext[sn] = None
+                    q2.append(sn)
+                while q2:
+                    cur = q2.popleft()
+                    for nb in sorted(graph.get(cur, ())):
+                        if nb in sdist or frozenset((cur, nb)) in closed_pairs:
+                            continue
+                        sdist[nb] = sdist[cur] + 1
+                        snext[nb] = cur
+                        q2.append(nb)
+                for src in core_nodes:
+                    cur = src
+                    guard = 0
+                    while snext.get(cur) is not None and guard <= len(full_edges):
+                        prev = snext[cur]
+                        ekeys = sorted(edge_by_pair.get(frozenset((cur, prev)), ()))
+                        if ekeys:
+                            needed.append(ekeys[0])
+                        cur = prev
+                        guard += 1
+            core_node_set = set(core_nodes)
+            incident = sorted(ek for ek, pair in full_edges.items()
+                              if pair[0] in core_node_set or pair[1] in core_node_set)
+            path_set = set(needed)
+            path_sorted = sorted(path_set)
+            room = max(0, max_edges - len(path_sorted))
+            keep_edges = path_sorted + [ek for ek in incident if ek not in path_set][:room]
+            body['map_edges'] = {k: full_edges[k] for k in sorted(keep_edges)}
+
+        body['_campaign_own_other'] = own_other
 
     @staticmethod
     def _campaign_split_share(sim, key):
@@ -595,6 +746,29 @@ class ContextBuilder:
                     u.pop('split_share', None)
                     u.pop('merge_targets', None)
                 body['_trim_shares'] = True
+            elif (body.get('campaign') and not body.get('_trim_places')
+                  and body.get('known_places')):
+                keep_pl = ({u['node'] for u in body['units'].values()} | set(body['campaign'].get('intel', {})))
+                body['known_places'] = {n: v for n, v in body['known_places'].items() if n in keep_pl}
+                body['_trim_places'] = True
+            elif (body.get('campaign', {}).get('intel') and len(body['campaign']['intel']) > 6
+                  and not body.get('_trim_intel_top')):
+                camp = body['campaign']
+                prio_nodes = []
+                for u in body['units'].values():
+                    for n in u.get('conflict_targets', {}):
+                        if n in camp['intel'] and n not in prio_nodes:
+                            prio_nodes.append(n)
+                    if u['node'] in camp['intel'] and u['node'] not in prio_nodes:
+                        prio_nodes.append(u['node'])
+                keep_i = set(prio_nodes[:6])
+                if len(keep_i) < 6:
+                    for n in sorted(camp['intel']):
+                        if len(keep_i) >= 6:
+                            break
+                        keep_i.add(n)
+                camp['intel'] = {n: camp['intel'][n] for n in sorted(keep_i)}
+                body['_trim_intel_top'] = True
             elif (body.get('units') and not body.get('_trim_edges_local')
                   and any(len(u.get('edges', ())) > sum(1 for e in u.get('edges', ()) if u['node'] in e)
                           for u in body['units'].values())):
@@ -619,10 +793,35 @@ class ContextBuilder:
                   or (body.get('settlements') and any(v for v in body['settlements'].values()))):
                 body['fortifications'] = {n: {} for n in body.get('fortifications', {})}
                 body['settlements'] = {n: {} for n in body.get('settlements', {})}
+            elif body.get('campaign') and body.get('wars') and not body.get('_trim_wars_slim'):
+                slim_w = {}
+                for wk, w in body['wars'].items():
+                    slim_w[wk] = {
+                        'status': w.get('status'), 'parties': w.get('parties', []),
+                        'goals': {gid: {k: g[k] for k in ('side', 'node', 'settlement', 'nodes', 'status') if k in g}
+                                  for gid, g in (w.get('goals') or {}).items()},
+                    }
+                body['wars'] = slim_w
+                body['_trim_wars_slim'] = True
+            elif body.get('campaign') and not body.get('_trim_min_units'):
+                keep_k = ('besiegers', 'capacity', 'combat', 'conflict_targets', 'edges', 'effective_readiness', 'emergency_retreat', 'escort_targets', 'fatigue', 'field_issue_per_turn', 'flight_destinations', 'fort_orders', 'headcount', 'morale', 'morale_crisis', 'node', 'park_orders', 'park_targets', 'posted', 'pursuit_targets', 'readiness', 'recruitment', 'reserve', 'restricted_entry', 'service_orders', 'settlement_orders', 'siege_blockading', 'siege_orders', 'siege_prepared', 'siege_target', 'speed', 'supply_crisis', 'surrender_to', 'target', 'upkeep', 'withdrawal')
+                for u in body['units'].values():
+                    for k in list(u):
+                        if k not in keep_k:
+                            del u[k]
+                body['_trim_min_units'] = True
+            elif body.get('campaign') and body.get('previous'):
+                body['previous'] = None
+            elif body.get('campaign') and body.get('units') and any('field_issue_per_turn' in u for u in body['units'].values()):
+                for u in body['units'].values():
+                    u.pop('field_issue_per_turn', None)
+            elif body.get('campaign') and body['campaign'].get('intel'):
+                body['campaign']['intel'] = {}
             else:
                 break
         for flag in ('_trim_units_slim', '_trim_prev_slim', '_trim_camp_nodes', '_trim_shares',
-                     '_trim_edges_local', '_trim_intel_rows'):
+                     '_trim_edges_local', '_trim_intel_rows', '_trim_places', '_trim_intel_top',
+                     '_trim_wars_slim', '_trim_min_units'):
             body.pop(flag, None)
             body.pop(flag, None)
 

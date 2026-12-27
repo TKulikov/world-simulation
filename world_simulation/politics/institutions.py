@@ -592,6 +592,9 @@ class Institutions:
         wd = getattr(self.sim, 'war_dynamics', None)
         if wd is not None:
             wd.institutions_step(self, note)
+        gen = getattr(self.sim, 'generations', None)
+        if gen is not None:
+            gen.institutions_step(turn, note)
         reapply_goal_minima(self.sim)
         note('institutions_state', 'institutions', 'Снимок институтов власти на начало хода',
              turn=turn, snapshot=self._state_dict())

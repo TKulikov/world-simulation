@@ -6,6 +6,7 @@ from copy import deepcopy
 from dataclasses import asdict
 from typing import TYPE_CHECKING
 
+from world_simulation.core.archive import expand_archive_data
 from world_simulation.core.model import integer, named_records, require
 from world_simulation.core.persistence import read_checkpoint
 from world_simulation.economy.records import Debt, Depot, Reservation, Store
@@ -41,6 +42,8 @@ class CheckpointReader:
             return simulation
 
         data = deepcopy(read_checkpoint(document))
+        if 'archive' in data:
+            data = expand_archive_data(data)
         simulation = self.factory(data['scenario'])
         simulation.turn = data['turn']
         state = data['state']
@@ -125,6 +128,10 @@ class CheckpointReader:
             simulation.unions.restore(state.get('unions'), data['journal'], data.get('planning', ()))
         if simulation.war_dynamics is not None:
             simulation.war_dynamics.restore(state.get('war_dynamics'), data['journal'], data.get('planning', ()))
+        if simulation.war_cost is not None and simulation.war_cost.mode == 'incremental':
+            simulation.war_cost.restore(state.get('war_cost'), data['journal'], data.get('planning', ()))
+        if getattr(simulation, 'generations', None) is not None:
+            simulation.generations.restore(state.get('generations'), data['journal'], data.get('planning', ()))
         require(simulation.balance_ok(), 'Контрольная точка нарушает баланс ресурсов')
         simulation.journal = data['journal']
         if 'strategy' in data:

@@ -29,7 +29,7 @@ def read_checkpoint(document: dict) -> dict:
     if document.get('checksum') != fingerprint(data):
         raise ValueError('Нарушена целостность сохранения')
     expected = {'version', 'scenario', 'turn', 'state', 'queue', 'serial', 'journal'}
-    if not expected <= data.keys() <= expected | {'strategy', 'planning', 'pending_days', 'legacy_contacts_through'}:
+    if not expected <= data.keys() <= expected | {'strategy', 'planning', 'pending_days', 'legacy_contacts_through', 'archive'}:
         raise ValueError('Неполная контрольная точка')
     return data
 

@@ -138,14 +138,12 @@ class WarGoals:
         return rows
 
     def evidence(self, actor):
-        for turn in self.sim.journal:
-            delivered = turn['turn'] + 1
-            if delivered > self.sim.turn:
-                continue
-            for entry in turn['entries']:
-                if entry['kind'] == 'war_goal_achieved' and entry.get('side') == actor:
-                    yield {**entry, 'id': f"war_goal/{turn['turn']}/{entry['goal']}",
-                           'turn': delivered, 'observed': turn['turn'], 'source': 'итог цели войны'}
+        from world_simulation.core.journal_index import get_journal_index
+        for rec_turn, _, entry in get_journal_index(self.sim).for_kinds('war_goal_achieved'):
+            delivered = rec_turn + 1
+            if delivered <= self.sim.turn and entry.get('side') == actor:
+                yield {**entry, 'id': f"war_goal/{rec_turn}/{entry['goal']}",
+                       'turn': delivered, 'observed': rec_turn, 'source': 'итог цели войны'}
 
     def snapshot(self):
         result = {}

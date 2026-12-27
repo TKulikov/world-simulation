@@ -63,10 +63,7 @@ class Naval:
         return dist
 
     def _key_of(self, unit):
-        for key, other in self.sim.units.units.items():
-            if other is unit:
-                return key
-        return None
+        return self.sim.units.key_of(unit)
 
     def unit_edge_ok(self, unit, edge, owner):
         wf = getattr(self.sim, 'warfare', None)

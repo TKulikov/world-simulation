@@ -239,13 +239,41 @@ class WarSupport:
                         home[t] = home[e['subject']]
         return home
 
+    def _fold_home(self, home, entries):
+        for e in entries:
+            if e['kind'] == 'unit_order' and e.get('action') == 'split' and e.get('applied'):
+                t = e.get('target')
+                if t not in home and e.get('subject') in home:
+                    home[t] = home[e['subject']]
+        return home
+
+    def _current_homes(self):
+        cache = getattr(self, '_home_cache', None)
+        cursor = getattr(self, '_home_cursor', 0)
+        if cache is None or cursor > len(self.sim.journal):
+            cache = {k: row['node'] for k, row in self.sim.scenario.get('formations', {}).items()}
+            cursor = 0
+        new_records = self.sim.journal[cursor:]
+        if new_records:
+            cache = dict(cache)
+            for r in new_records:
+                self._fold_home(cache, r['entries'])
+            self._home_cache = cache
+            self._home_cursor = len(self.sim.journal)
+        else:
+            self._home_cache = cache
+            self._home_cursor = cursor
+        result = dict(self._home_cache)
+        self._fold_home(result, self.sim.current)
+        return result
+
     def advance(self, note):
         sim = self.sim
         claims = sim.contacts.claims
         settlements = ({node: {'holder': st.holder, 'unserved': st.unserved, 'ruins': getattr(st, 'ruins', 0)}
                         for node, st in sim.settlements.states.items()}
                        if sim.settlements is not None else {})
-        self._last_homes = self._homes_from_records(sim.journal, sim.current)
+        self._last_homes = self._current_homes()
         new_values = {wk: {side: {'side': row['side'], 'nodes': dict(row['nodes'])} for side, row in s.items()}
                       for wk, s in self.values.items()}
         for (war_key, side), rule in sorted(self.war_rules.items()):
@@ -275,7 +303,7 @@ class WarSupport:
         units = sim.units
         if sim.turn % self.desertion_interval != 0:
             return
-        self._last_homes = self._homes_from_records(sim.journal, sim.current)
+        self._last_homes = self._current_homes()
         homes = self._last_homes
         wf = getattr(sim, 'warfare', None)
         for key in sorted(units.units):
@@ -367,6 +395,7 @@ class WarSupport:
     def restore(self, state, journal):
         require(isinstance(state, dict), 'Некорректное состояние поддержки войны')
         values = self._copy_values(self.initial_values)
+        home = {k: row['node'] for k, row in self.sim.scenario.get('formations', {}).items()}
         last_state = None
         for index, record in enumerate(journal):
             rows = [e for e in record['entries'] if e['kind'] == 'war_support_state']
@@ -379,7 +408,8 @@ class WarSupport:
             settlements = {node: {'holder': row.get('holder'), 'unserved': row.get('unserved', 0),
                                   'ruins': row.get('ruins', 0)}
                            for node, row in raw_settlements.items()}
-            self._last_homes = self._homes_from_records(journal[:index], record['entries'])
+            self._fold_home(home, record['entries'])
+            self._last_homes = home
             entries = record['entries']
             support_events = [e for e in entries if e['kind'] == 'war_support']
             by_scope = {}
@@ -421,4 +451,6 @@ class WarSupport:
         require(state == expected and (last_state is None or last_state.get('values') == expected),
                 'Сохранённая поддержка войны расходится с журналом')
         self.values = self._copy_values(expected)
-        self._last_homes = self._homes_from_records(journal, None)
+        self._home_cache = dict(home)
+        self._home_cursor = len(journal)
+        self._last_homes = home
