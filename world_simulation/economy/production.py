@@ -56,6 +56,14 @@ class Production:
                           node=store.node, resource=store.resource, amount=amount, source=source,
                           reason='disease', **details)
             return False
+        covert = getattr(self.sim, 'covert', None)
+        if covert is not None and covert.production_blocked(key):
+            store = self.sim.stores[key]
+            self.sim.note('production_blocked', key, 'Выпуск приостановлен после диверсии',
+                          owner=store.owner, holder=self.sim.units.node_holder(store.node) if self.sim.units else store.owner,
+                          node=store.node, resource=store.resource, amount=amount, source=source,
+                          reason='sabotage', **details)
+            return False
         policy = getattr(self.sim, 'occupation_policy', None)
         override = policy.production_allowed(key) if policy is not None else None
         if override is not None:

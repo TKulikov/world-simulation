@@ -1,0 +1,480 @@
+{
+  "version": 2,
+  "start": "0101-01-01",
+  "days_per_turn": 3,
+  "seed": 41,
+  "nodes": [
+    "база",
+    "мост",
+    "обход",
+    "переправа",
+    "стан",
+    "даль"
+  ],
+  "edges": {
+    "e_bm": {
+      "nodes": [
+        "база",
+        "мост"
+      ],
+      "cost": 1
+    },
+    "e_mp": {
+      "nodes": [
+        "мост",
+        "переправа"
+      ],
+      "cost": 1
+    },
+    "e_bo": {
+      "nodes": [
+        "база",
+        "обход"
+      ],
+      "cost": 1
+    },
+    "e_op": {
+      "nodes": [
+        "обход",
+        "переправа"
+      ],
+      "cost": 2
+    },
+    "e_ps": {
+      "nodes": [
+        "переправа",
+        "стан"
+      ],
+      "cost": 1
+    },
+    "e_md": {
+      "nodes": [
+        "мост",
+        "даль"
+      ],
+      "cost": 1
+    }
+  },
+  "routes": {
+    "тракт": {
+      "edges": [
+        "e_bm",
+        "e_mp",
+        "e_bo",
+        "e_op",
+        "e_ps",
+        "e_md"
+      ],
+      "authority": "west"
+    }
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "база": {
+        "label": "База",
+        "source": "карта",
+        "provenance": "hypothesis",
+        "owner": "west"
+      },
+      "мост": {
+        "label": "Мост",
+        "source": "карта",
+        "provenance": "hypothesis"
+      },
+      "обход": {
+        "label": "Обход",
+        "source": "карта",
+        "provenance": "hypothesis"
+      },
+      "переправа": {
+        "label": "Переправа",
+        "source": "карта",
+        "provenance": "hypothesis",
+        "owner": "east"
+      },
+      "стан": {
+        "label": "Стан",
+        "source": "карта",
+        "provenance": "hypothesis",
+        "owner": "east"
+      },
+      "даль": {
+        "label": "Даль",
+        "source": "карта",
+        "provenance": "hypothesis",
+        "owner": "east"
+      }
+    },
+    "links": {
+      "e_bm": {
+        "nodes": [
+          "база",
+          "мост"
+        ],
+        "source": "карта",
+        "provenance": "hypothesis",
+        "edge": "e_bm"
+      },
+      "e_mp": {
+        "nodes": [
+          "мост",
+          "переправа"
+        ],
+        "source": "карта",
+        "provenance": "hypothesis",
+        "edge": "e_mp"
+      },
+      "e_bo": {
+        "nodes": [
+          "база",
+          "обход"
+        ],
+        "source": "карта",
+        "provenance": "hypothesis",
+        "edge": "e_bo"
+      },
+      "e_op": {
+        "nodes": [
+          "обход",
+          "переправа"
+        ],
+        "source": "карта",
+        "provenance": "hypothesis",
+        "edge": "e_op"
+      },
+      "e_ps": {
+        "nodes": [
+          "переправа",
+          "стан"
+        ],
+        "source": "карта",
+        "provenance": "hypothesis",
+        "edge": "e_ps"
+      },
+      "e_md": {
+        "nodes": [
+          "мост",
+          "даль"
+        ],
+        "source": "карта",
+        "provenance": "hypothesis",
+        "edge": "e_md"
+      }
+    }
+  },
+  "wallets": {
+    "west": 20,
+    "east": 20
+  },
+  "stores": {
+    "западный склад": {
+      "owner": "west",
+      "node": "база",
+      "resource": "grain",
+      "grain": 30
+    },
+    "переправный склад": {
+      "owner": "east",
+      "node": "переправа",
+      "resource": "grain",
+      "grain": 30
+    },
+    "стан_склад": {
+      "owner": "east",
+      "node": "стан",
+      "resource": "grain",
+      "grain": 20
+    }
+  },
+  "offers": {},
+  "caravans": {},
+  "depots": {},
+  "production_sites": {
+    "стан_склад": {
+      "amount": 2,
+      "interval": 1,
+      "starts": 1
+    }
+  },
+  "formations": {
+    "west_scout": {
+      "owner": "west",
+      "node": "база",
+      "control": 2,
+      "combat": 3,
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "west_guard": {
+      "owner": "west",
+      "node": "база",
+      "control": 2,
+      "combat": 3,
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "east_guard": {
+      "owner": "east",
+      "node": "переправа",
+      "control": 2,
+      "combat": 3,
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "east_far": {
+      "owner": "east",
+      "node": "даль",
+      "control": 2,
+      "combat": 3,
+      "scale": "ordinary",
+      "provenance": "example"
+    }
+  },
+  "units": {
+    "west_scout": {
+      "role": "дозор",
+      "profile": "пехота",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 20,
+      "readiness": 3,
+      "upkeep": 1,
+      "routes": [
+        "тракт"
+      ]
+    },
+    "west_guard": {
+      "role": "резерв",
+      "profile": "пехота",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 20,
+      "readiness": 3,
+      "upkeep": 1,
+      "routes": [
+        "тракт"
+      ]
+    },
+    "east_guard": {
+      "role": "гарнизон",
+      "profile": "пехота",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 20,
+      "readiness": 3,
+      "upkeep": 1,
+      "routes": [
+        "тракт"
+      ]
+    },
+    "east_far": {
+      "role": "гарнизон",
+      "profile": "пехота",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 20,
+      "readiness": 3,
+      "upkeep": 1,
+      "routes": [
+        "тракт"
+      ]
+    }
+  },
+  "actors": {
+    "west": {
+      "provenance": "example",
+      "resources": {
+        "золото": 20,
+        "материал": 10
+      },
+      "goals": [],
+      "actions": [
+        {
+          "id": "перевод агента",
+          "kind": "covert",
+          "resource": "перевод агента",
+          "amount": 1,
+          "cost": {},
+          "target": "переправа"
+        },
+        {
+          "id": "разведка переправы",
+          "kind": "covert",
+          "resource": "разведка агента",
+          "amount": 1,
+          "cost": {
+            "золото": 1
+          },
+          "target": "переправа"
+        },
+        {
+          "id": "поджог склада",
+          "kind": "covert",
+          "resource": "поджог склада",
+          "amount": 1,
+          "cost": {
+            "золото": 2
+          },
+          "target": "переправный склад"
+        },
+        {
+          "id": "обвал пути",
+          "kind": "covert",
+          "resource": "обвал пути",
+          "amount": 1,
+          "cost": {
+            "золото": 1
+          },
+          "target": "e_op"
+        },
+        {
+          "id": "ложный слух",
+          "kind": "covert",
+          "resource": "ложный слух",
+          "amount": 1,
+          "cost": {
+            "золото": 1
+          },
+          "target": "обход"
+        }
+      ]
+    },
+    "east": {
+      "provenance": "example",
+      "resources": {
+        "золото": 10
+      },
+      "goals": [],
+      "actions": []
+    }
+  },
+  "wars": {
+    "конфликт": {
+      "parties": [
+        "west",
+        "east"
+      ],
+      "initial": "war"
+    }
+  },
+  "reconnaissance": {
+    "delivery_delay": 1,
+    "fog_roads": true,
+    "mode": "estimate",
+    "reliability": {
+      "patrol": 65,
+      "post": 85,
+      "battle": 100
+    },
+    "channels": {
+      "маячки": {
+        "nodes": [
+          "база"
+        ],
+        "radius": 2,
+        "delay": 2,
+        "reliability": 80,
+        "cost": {
+          "материал": 1
+        }
+      },
+      "чуткие уши": {
+        "roles": [
+          "дозор"
+        ],
+        "radius": 1,
+        "delay": 1,
+        "reliability": 85
+      }
+    }
+  },
+  "resource_sources": {
+    "резерв энергии": {
+      "node": "база",
+      "owner": "west",
+      "capacity": 10,
+      "available": 6,
+      "recovery": 1
+    }
+  },
+  "covert": {
+    "report_delay": 1,
+    "agents": {
+      "агент_а": {
+        "owner": "west",
+        "node": "база",
+        "skill": 90
+      }
+    },
+    "operations": {
+      "перевод агента": {
+        "agent": "агент_а",
+        "kind": "move_agent",
+        "range": 2,
+        "cooldown": 1
+      },
+      "разведка агента": {
+        "agent": "агент_а",
+        "kind": "spy",
+        "cooldown": 2,
+        "cost": {
+          "золото": 1
+        }
+      },
+      "поджог склада": {
+        "agent": "агент_а",
+        "kind": "sabotage",
+        "target_kind": "store",
+        "amount": 5,
+        "chance": 100,
+        "cooldown": 2,
+        "cost": {
+          "золото": 2
+        }
+      },
+      "обвал пути": {
+        "agent": "агент_а",
+        "kind": "sabotage",
+        "target_kind": "edge",
+        "duration": 2,
+        "chance": 100,
+        "cooldown": 2,
+        "cost": {
+          "золото": 1
+        }
+      },
+      "ложный слух": {
+        "agent": "агент_а",
+        "kind": "disinform",
+        "recipient": "east",
+        "fake_side": "west",
+        "headcount": 18,
+        "count": 2,
+        "reliability": 85,
+        "report_kind": "patrol",
+        "cooldown": 2,
+        "cost": {
+          "золото": 1
+        }
+      }
+    }
+  },
+  "events": [
+    {
+      "turn": 2,
+      "edge": "e_mp",
+      "open": false,
+      "notify": {}
+    }
+  ],
+  "unit_orders": [
+    {
+      "turn": 3,
+      "authority": "west",
+      "unit": "west_scout",
+      "action": "move",
+      "target": "мост"
+    }
+  ]
+}

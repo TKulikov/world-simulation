@@ -47,6 +47,7 @@ class Council:
         self.posts = None
         self.energy = None
         self.effects = None
+        self.covert = None
         self.units = None
         self.survey = None
         self.domain = None
@@ -145,6 +146,10 @@ class Council:
         self.effects = effects
         self.handlers['effect'] = effects.apply_action
 
+    def attach_covert(self, covert):
+        self.covert = covert
+        self.handlers['covert'] = covert.apply_action
+
     def actor_view(self, actor):
         actions = self.actions[actor]
         if domain := self.domains.get(actor):
@@ -156,6 +161,10 @@ class Council:
             for action in actions:
                 if action.kind == 'effect':
                     limits[action.id] = self.effects.unavailable(actor, action)
+        if self.covert is not None:
+            for action in actions:
+                if action.kind == 'covert':
+                    limits[action.id] = self.covert.unavailable(actor, action)
         return View(actor, self.turn, dict(self.resources[actor]), self.goals[actor],
                     actions, () if actor in self.split_parents else tuple(self.inboxes[actor]),
                     frozenset(self.pending[actor]),

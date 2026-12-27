@@ -377,9 +377,11 @@ class ContextBuilder:
                 body['decision_history'] = body['decision_history'][1:]
             elif body.get('unit_history'):
                 body['unit_history'] = body['unit_history'][1:]
-            elif body.get('map_edges'):
-                body.pop('map_edges')
-                body.pop('closed_edges', None)
+            elif body.get('reconnaissance'):
+                compact = {node: {'observed': row.get('observed'), 'holder': row.get('holder'),
+                                  'sides': row.get('sides', {})}
+                           for node, row in body['reconnaissance'].items()}
+                body['reconnaissance'] = compact if compact != body['reconnaissance'] else {}
             else:
                 break
 
@@ -491,6 +493,8 @@ class ContextBuilder:
             body['war_support'] = sim.war_support.visible(actor)
         if sim.effects is not None:
             body['effects'] = sim.effects.visible(actor)
+        if sim.covert is not None:
+            body['covert'] = sim.covert.visible(actor)
         if sim.obligations is not None:
             body['obligations'] = sim.obligations.summary(actor)
         if sim.occupation_policy is not None:
@@ -502,7 +506,11 @@ class ContextBuilder:
                                'visibility': current['visibility']}
         if sim.recon is not None or sim.war_goals is not None or sim.disease is not None:
             body['map_edges'] = {key: list(edge.nodes) for key, edge in sorted(sim.edges.items())}
-            body['closed_edges'] = sorted(sim.closed)
+            if sim.recon is not None and sim.recon.fog_roads:
+                body['closed_edges'] = sim.recon.known_closed_edges(actor)
+                body['road_knowledge'] = sim.recon.roads_for(actor)
+            else:
+                body['closed_edges'] = sorted(sim.closed)
         self._add_politics(body, actor, actions, accords)
         if units and self.version >= 3:
             types = sim.units.troops.types

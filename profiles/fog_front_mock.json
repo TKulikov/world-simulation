@@ -1,0 +1,187 @@
+{
+  "provider": "mock",
+  "fallback": "wait",
+  "mock": {
+    "west": {
+      "1": {
+        "reason": "Тайная операция на ходу 1",
+        "objective": "Выполнение программы тайной кампании",
+        "review_turn": 2,
+        "steps": [
+          {
+            "id": "a1",
+            "op": "action",
+            "args": {
+              "action": "перевод агента"
+            },
+            "earliest": 1,
+            "after": []
+          }
+        ]
+      },
+      "2": {
+        "reason": "Тайная операция на ходу 2",
+        "objective": "Выполнение программы тайной кампании",
+        "review_turn": 3,
+        "steps": [
+          {
+            "id": "a2",
+            "op": "action",
+            "args": {
+              "action": "разведка переправы"
+            },
+            "earliest": 2,
+            "after": []
+          }
+        ]
+      },
+      "3": {
+        "reason": "Ожидание готовности на ходу 3",
+        "objective": "Выполнение программы тайной кампании",
+        "review_turn": 4,
+        "steps": [
+          {
+            "id": "w3",
+            "op": "wait",
+            "args": {},
+            "earliest": 3,
+            "after": []
+          }
+        ]
+      },
+      "4": {
+        "reason": "Тайная операция на ходу 4",
+        "objective": "Выполнение программы тайной кампании",
+        "review_turn": 5,
+        "steps": [
+          {
+            "id": "a4",
+            "op": "action",
+            "args": {
+              "action": "поджог склада"
+            },
+            "earliest": 4,
+            "after": []
+          }
+        ]
+      },
+      "5": {
+        "reason": "Ожидание готовности на ходу 5",
+        "objective": "Выполнение программы тайной кампании",
+        "review_turn": 6,
+        "steps": [
+          {
+            "id": "w5",
+            "op": "wait",
+            "args": {},
+            "earliest": 5,
+            "after": []
+          }
+        ]
+      },
+      "6": {
+        "reason": "Тайная операция на ходу 6",
+        "objective": "Выполнение программы тайной кампании",
+        "review_turn": 7,
+        "steps": [
+          {
+            "id": "a6",
+            "op": "action",
+            "args": {
+              "action": "обвал пути"
+            },
+            "earliest": 6,
+            "after": []
+          }
+        ]
+      },
+      "7": {
+        "reason": "Ожидание готовности на ходу 7",
+        "objective": "Выполнение программы тайной кампании",
+        "review_turn": 8,
+        "steps": [
+          {
+            "id": "w7",
+            "op": "wait",
+            "args": {},
+            "earliest": 7,
+            "after": []
+          }
+        ]
+      },
+      "8": {
+        "reason": "Тайная операция на ходу 8",
+        "objective": "Выполнение программы тайной кампании",
+        "review_turn": 9,
+        "steps": [
+          {
+            "id": "a8",
+            "op": "action",
+            "args": {
+              "action": "ложный слух"
+            },
+            "earliest": 8,
+            "after": []
+          }
+        ]
+      },
+      "9": {
+        "reason": "Ожидание готовности на ходу 9",
+        "objective": "Выполнение программы тайной кампании",
+        "review_turn": 10,
+        "steps": [
+          {
+            "id": "w9",
+            "op": "wait",
+            "args": {},
+            "earliest": 9,
+            "after": []
+          }
+        ]
+      },
+      "10": {
+        "reason": "Ожидание готовности на ходу 10",
+        "objective": "Выполнение программы тайной кампании",
+        "review_turn": 11,
+        "steps": [
+          {
+            "id": "w10",
+            "op": "wait",
+            "args": {},
+            "earliest": 10,
+            "after": []
+          }
+        ]
+      },
+      "11": {
+        "reason": "Ожидание готовности на ходу 11",
+        "objective": "Выполнение программы тайной кампании",
+        "review_turn": 12,
+        "steps": [
+          {
+            "id": "w11",
+            "op": "wait",
+            "args": {},
+            "earliest": 11,
+            "after": []
+          }
+        ]
+      },
+      "12": {
+        "reason": "Ожидание готовности на ходу 12",
+        "objective": "Выполнение программы тайной кампании",
+        "review_turn": 13,
+        "steps": [
+          {
+            "id": "w12",
+            "op": "wait",
+            "args": {},
+            "earliest": 12,
+            "after": []
+          }
+        ]
+      }
+    },
+    "east": {}
+  }
+}

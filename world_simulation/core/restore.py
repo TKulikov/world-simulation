@@ -303,6 +303,8 @@ class CheckpointReader:
             simulation.irregular.restore(state.get('irregular'), data['journal'])
         if simulation.effects is not None:
             simulation.effects.restore(state.get('effects'), data['journal'], data.get('planning', ()))
+        if simulation.covert is not None:
+            simulation.covert.restore(state.get('covert'), data['journal'], data.get('planning', ()))
         if simulation.siege_parks is not None:
             simulation.siege_parks.restore(state['siege_parks'])
         if simulation.recon is not None:

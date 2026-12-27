@@ -50,6 +50,7 @@ from world_simulation.transport.records import (
     Caravan, DestinationEvent, Edge, PermitEvent, RoadEvent, Route,
 )
 from world_simulation.world.crises import World
+from world_simulation.world.covert import Covert
 from world_simulation.world.effects import Effects
 from world_simulation.world.geography import Scales, regional_map
 from world_simulation.world.settlements import Settlements
@@ -93,7 +94,7 @@ class ScenarioLoader:
                     'seasons', 'naval', 'irregular', 'morale', 'disease', 'service', 'war_support',
                     'tactical_profile', 'allowed_scales', 'resource_sources', 'extractable_resources',
                     'losable_resources', 'movement_domains', 'effects', 'effect_events', 'allegiance_contracts',
-                    'command', 'group_order_templates'}
+                    'command', 'group_order_templates', 'covert'}
         require(isinstance(scenario, dict), 'Сценарий должен быть объектом JSON')
         require(required <= scenario.keys(), f'В сценарии отсутствуют поля: {sorted(required - scenario.keys())}')
         require(scenario.keys() <= required | optional,
@@ -275,6 +276,11 @@ class ScenarioLoader:
         sim = self.sim
         sim.resources = (Resources(scenario, sim.stores, sim.nodes, owners)
                           if has_resource_blocks(scenario) else None)
+        if sim.recon is not None:
+            for cid, cfg in sim.recon.channels.items():
+                sc = cfg['source_cost']
+                require(not sc or sim.resources is not None and set(sc) <= set(sim.resources.sources),
+                        f'{cid}: source_cost канала ссылается на неизвестный источник')
         sim.production = Production(sim, scenario)
         if sim.council is not None:
             sim.council.energy = sim.resources
@@ -298,3 +304,6 @@ class ScenarioLoader:
         sim.effects = Effects(sim, scenario) if 'effects' in scenario else None
         if sim.effects is not None and sim.council is not None:
             sim.council.attach_effects(sim.effects)
+        sim.covert = Covert(sim, scenario['covert']) if 'covert' in scenario else None
+        if sim.covert is not None and sim.council is not None:
+            sim.council.attach_covert(sim.covert)

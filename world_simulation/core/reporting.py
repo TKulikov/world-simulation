@@ -276,6 +276,7 @@ class SimulationReports:
             **({'local_services': services} if (services := sim.allegiances.services.visible(actor)) else {}),
             **({'diplomatic_accords': accords} if (accords := sim.allegiances.accords.visible(actor)) else {}),
             **({'reconnaissance': sim.recon.visible(actor)} if sim.recon is not None else {}),
+            **({'covert': sim.covert.visible(actor)} if sim.covert is not None else {}),
             **({'local_control': control} if (control := sim.allegiances.feudal.known_nodes(actor)) else {}),
             'transit': sim.council.transit_until(actor, known=True),
             'commitments': self.commitments(actor),

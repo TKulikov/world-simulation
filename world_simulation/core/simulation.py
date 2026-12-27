@@ -35,6 +35,7 @@ class Simulation:
         self.checkpoints = SimulationCheckpoint(self)
         self.reporting = SimulationReports(self)
         self.effects = None
+        self.covert = None
         ScenarioLoader(self).load(scenario)
         self.order_budget = None
         self.pending_days = 0
@@ -99,6 +100,8 @@ class Simulation:
         self.scales.step(self.turn, self.note)
         if self.effects is not None:
             self.effects.advance_turn(self.turn, self.note)
+        if self.covert is not None:
+            self.covert.advance_turn(self.turn, self.note)
         if self.surveys is not None:
             self.surveys.step(self.turn, self.note)
         self.fleet.reports.deliver()
