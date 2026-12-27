@@ -1,0 +1,18 @@
+{
+  "provider": "mock",
+  "fallback": "wait",
+  "mock": {
+    "alpha": {
+      "1": {
+        "reason": "Проверить действия очереди эффектов и производства формирований.",
+        "objective": "Поставить эффект в очередь и запустить производство отряда.",
+        "review_turn": 10,
+        "steps": [
+          {"id": "s_shield", "op": "action", "args": {"action": "wf_act_shield"}, "earliest": 1, "after": []},
+          {"id": "s_build", "op": "action", "args": {"action": "wf_act_build"}, "earliest": 2, "after": ["s_shield"]},
+          {"id": "s_bad", "op": "action", "args": {"action": "wf_act_bad"}, "earliest": 3, "after": ["s_build"]}
+        ]
+      }
+    }
+  }
+}

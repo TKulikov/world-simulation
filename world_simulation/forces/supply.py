@@ -142,6 +142,10 @@ class UnitSupply:
         return True
 
     def consume(self, key, unit, assault_arrival, arrivals, note):
+        wf = getattr(self.roster.simulation, 'warfare', None)
+        if wf is not None and wf.food_override(key):
+            wf.consume_food(key, unit, note)
+            return
         roster = self.roster
         if self.issue(key, note, in_field=unit.target is not None or assault_arrival):
             return

@@ -134,6 +134,9 @@ class Sieges:
     def isolated(self, node, defender, sieges):
         sim = self.units.simulation
         blocked = {siege.edge for siege in sieges if sim.wars.hostile(siege.owner, defender)}
+        wf = getattr(sim, 'warfare', None)
+        if wf is not None:
+            blocked |= wf.blockade_edges_against(node, defender)
         return all(edge in sim.closed or sim.road_hazard(edge) is not None or edge in blocked
                    for edge, road in sim.edges.items() if node in road.nodes)
 

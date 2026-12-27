@@ -290,6 +290,7 @@ class SimulationReports:
             **({'diplomacy': sim.diplomacy.visible(actor)} if sim.diplomacy is not None else {}),
             **({'unions': sim.unions.visible(actor)} if sim.unions is not None else {}),
             **({'war_dynamics': sim.war_dynamics.visible(actor)} if sim.war_dynamics is not None else {}),
+            **({'warfare': sim.warfare.visible(actor)} if sim.warfare is not None else {}),
             **({'local_control': control} if (control := sim.allegiances.feudal.known_nodes(actor)) else {}),
             'transit': sim.council.transit_until(actor, known=True),
             'commitments': self.commitments(actor),

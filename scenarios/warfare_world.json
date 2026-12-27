@@ -1,0 +1,854 @@
+{
+  "version": 2,
+  "start": "2000-01-01",
+  "days_per_turn": 3,
+  "seed": 29,
+  "nodes": [
+    "бухта",
+    "остров",
+    "гавань",
+    "верфь",
+    "даль",
+    "перекрёсток"
+  ],
+  "wallets": {
+    "alpha": 200,
+    "beta": 120,
+    "gamma": 80
+  },
+  "edges": {
+    "w1": {
+      "nodes": [
+        "бухта",
+        "остров"
+      ],
+      "cost": 3
+    },
+    "w2": {
+      "nodes": [
+        "остров",
+        "гавань"
+      ],
+      "cost": 6
+    },
+    "l1": {
+      "nodes": [
+        "бухта",
+        "верфь"
+      ],
+      "cost": 1
+    },
+    "l2": {
+      "nodes": [
+        "верфь",
+        "даль"
+      ],
+      "cost": 1
+    },
+    "l3": {
+      "nodes": [
+        "даль",
+        "перекрёсток"
+      ],
+      "cost": 2
+    },
+    "l4": {
+      "nodes": [
+        "бухта",
+        "перекрёсток"
+      ],
+      "cost": 2
+    }
+  },
+  "routes": {
+    "водная_дорога": {
+      "edges": [
+        "w1",
+        "w2"
+      ],
+      "authority": "alpha"
+    },
+    "сухая_дорога": {
+      "edges": [
+        "l1",
+        "l2"
+      ],
+      "authority": "alpha"
+    },
+    "дальний_тракт": {
+      "edges": [
+        "l3",
+        "l4"
+      ],
+      "authority": "gamma"
+    }
+  },
+  "stores": {
+    "s_бухта": {
+      "owner": "alpha",
+      "node": "бухта",
+      "grain": 400
+    },
+    "s_остров": {
+      "owner": "beta",
+      "node": "остров",
+      "grain": 400
+    },
+    "s_гавань": {
+      "owner": "beta",
+      "node": "гавань",
+      "grain": 400
+    },
+    "s_верфь": {
+      "owner": "alpha",
+      "node": "верфь",
+      "grain": 400
+    },
+    "s_даль": {
+      "owner": "beta",
+      "node": "даль",
+      "grain": 400
+    },
+    "s_пер": {
+      "owner": "gamma",
+      "node": "перекрёсток",
+      "grain": 300
+    },
+    "пища_b": {
+      "owner": "alpha",
+      "node": "бухта",
+      "grain": 150,
+      "resource": "пища"
+    },
+    "пища_v": {
+      "owner": "alpha",
+      "node": "верфь",
+      "grain": 150,
+      "resource": "пища"
+    },
+    "пища_о": {
+      "owner": "beta",
+      "node": "остров",
+      "grain": 150,
+      "resource": "пища"
+    },
+    "плиты_v": {
+      "owner": "alpha",
+      "node": "верфь",
+      "grain": 80,
+      "resource": "плиты"
+    },
+    "плиты_о": {
+      "owner": "beta",
+      "node": "остров",
+      "grain": 80,
+      "resource": "плиты"
+    }
+  },
+  "offers": {},
+  "caravans": {},
+  "map": {
+    "scale": "regional",
+    "places": {
+      "бухта": {
+        "label": "бухта",
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "остров": {
+        "label": "остров",
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "гавань": {
+        "label": "гавань",
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "верфь": {
+        "label": "верфь",
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "даль": {
+        "label": "даль",
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      },
+      "перекрёсток": {
+        "label": "перекрёсток",
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "owner": "gamma"
+      }
+    },
+    "links": {
+      "w1": {
+        "nodes": [
+          "бухта",
+          "остров"
+        ],
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "edge": "w1"
+      },
+      "w2": {
+        "nodes": [
+          "остров",
+          "гавань"
+        ],
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "edge": "w2"
+      },
+      "l1": {
+        "nodes": [
+          "бухта",
+          "верфь"
+        ],
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "edge": "l1"
+      },
+      "l2": {
+        "nodes": [
+          "верфь",
+          "даль"
+        ],
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "edge": "l2"
+      },
+      "l3": {
+        "nodes": [
+          "даль",
+          "перекрёсток"
+        ],
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "edge": "l3"
+      },
+      "l4": {
+        "nodes": [
+          "бухта",
+          "перекрёсток"
+        ],
+        "source": "Нейтральный пример",
+        "provenance": "hypothesis",
+        "edge": "l4"
+      }
+    }
+  },
+  "troop_types": {
+    "пехотин": {
+      "branch": "пехота",
+      "quality": 100
+    },
+    "существо_тип": {
+      "branch": "звери",
+      "quality": 110
+    },
+    "машина_тип": {
+      "branch": "машины",
+      "quality": 120
+    }
+  },
+  "formations": {
+    "отряд_a": {
+      "owner": "alpha",
+      "node": "бухта",
+      "control": 1,
+      "troops": {
+        "пехотин": 20
+      },
+      "branch_limits": {
+        "пехота": 20
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "отряд_a2": {
+      "owner": "alpha",
+      "node": "бухта",
+      "control": 1,
+      "troops": {
+        "пехотин": 20
+      },
+      "branch_limits": {
+        "пехота": 20
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "флот_a": {
+      "owner": "alpha",
+      "node": "бухта",
+      "control": 1,
+      "troops": {
+        "пехотин": 20
+      },
+      "branch_limits": {
+        "пехота": 20
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "флот_a2": {
+      "owner": "alpha",
+      "node": "бухта",
+      "control": 1,
+      "troops": {
+        "пехотин": 20
+      },
+      "branch_limits": {
+        "пехота": 20
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "отряд_b": {
+      "owner": "beta",
+      "node": "остров",
+      "control": 1,
+      "troops": {
+        "пехотин": 10
+      },
+      "branch_limits": {
+        "пехота": 10
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "отряд_b2": {
+      "owner": "beta",
+      "node": "гавань",
+      "control": 1,
+      "troops": {
+        "пехотин": 10
+      },
+      "branch_limits": {
+        "пехота": 10
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "флот_b": {
+      "owner": "beta",
+      "node": "гавань",
+      "control": 1,
+      "troops": {
+        "пехотин": 30
+      },
+      "branch_limits": {
+        "пехота": 30
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "флот_b2": {
+      "owner": "beta",
+      "node": "даль",
+      "control": 1,
+      "troops": {
+        "пехотин": 12
+      },
+      "branch_limits": {
+        "пехота": 12
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "летун_b": {
+      "owner": "beta",
+      "node": "даль",
+      "control": 1,
+      "troops": {
+        "пехотин": 15
+      },
+      "branch_limits": {
+        "пехота": 15
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "летун_a": {
+      "owner": "alpha",
+      "node": "верфь",
+      "control": 1,
+      "troops": {
+        "пехотин": 15
+      },
+      "branch_limits": {
+        "пехота": 15
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "прыжок_b": {
+      "owner": "beta",
+      "node": "даль",
+      "control": 1,
+      "troops": {
+        "пехотин": 15
+      },
+      "branch_limits": {
+        "пехота": 15
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "прыжок_a": {
+      "owner": "alpha",
+      "node": "бухта",
+      "control": 1,
+      "troops": {
+        "пехотин": 15
+      },
+      "branch_limits": {
+        "пехота": 15
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "конструкт_b": {
+      "owner": "beta",
+      "node": "остров",
+      "control": 1,
+      "troops": {
+        "машина_тип": 12
+      },
+      "branch_limits": {
+        "машины": 12
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    },
+    "существо_a": {
+      "owner": "alpha",
+      "node": "бухта",
+      "control": 1,
+      "troops": {
+        "существо_тип": 12
+      },
+      "branch_limits": {
+        "звери": 12
+      },
+      "scale": "ordinary",
+      "provenance": "hypothesis"
+    }
+  },
+  "units": {
+    "отряд_a": {
+      "role": "боевой",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 20,
+      "capacity": 20,
+      "routes": [
+        "водная_дорога",
+        "сухая_дорога",
+        "дальний_тракт"
+      ],
+      "mobility": "ground"
+    },
+    "отряд_a2": {
+      "role": "боевой",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 20,
+      "capacity": 20,
+      "routes": [
+        "водная_дорога",
+        "сухая_дорога",
+        "дальний_тракт"
+      ],
+      "mobility": "ground"
+    },
+    "флот_a": {
+      "role": "боевой",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 20,
+      "capacity": 20,
+      "routes": [
+        "водная_дорога"
+      ],
+      "mobility": "naval"
+    },
+    "флот_a2": {
+      "role": "боевой",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 20,
+      "capacity": 20,
+      "routes": [
+        "водная_дорога"
+      ],
+      "mobility": "naval"
+    },
+    "отряд_b": {
+      "role": "боевой",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 20,
+      "capacity": 20,
+      "routes": [
+        "водная_дорога",
+        "сухая_дорога",
+        "дальний_тракт"
+      ],
+      "mobility": "ground"
+    },
+    "отряд_b2": {
+      "role": "боевой",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 20,
+      "capacity": 20,
+      "routes": [
+        "водная_дорога",
+        "сухая_дорога",
+        "дальний_тракт"
+      ],
+      "mobility": "ground"
+    },
+    "флот_b": {
+      "role": "боевой",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 20,
+      "capacity": 20,
+      "routes": [
+        "водная_дорога"
+      ],
+      "mobility": "naval"
+    },
+    "флот_b2": {
+      "role": "боевой",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 20,
+      "capacity": 20,
+      "routes": [
+        "водная_дорога",
+        "сухая_дорога",
+        "дальний_тракт"
+      ],
+      "mobility": "ground"
+    },
+    "летун_b": {
+      "role": "боевой",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 20,
+      "capacity": 20,
+      "routes": [
+        "водная_дорога",
+        "сухая_дорога",
+        "дальний_тракт"
+      ],
+      "mobility": "flight"
+    },
+    "летун_a": {
+      "role": "боевой",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 20,
+      "capacity": 20,
+      "routes": [
+        "водная_дорога",
+        "сухая_дорога",
+        "дальний_тракт"
+      ],
+      "mobility": "flight"
+    },
+    "прыжок_b": {
+      "role": "боевой",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 20,
+      "capacity": 20,
+      "routes": [
+        "водная_дорога",
+        "сухая_дорога",
+        "дальний_тракт"
+      ],
+      "mobility": "flight"
+    },
+    "прыжок_a": {
+      "role": "боевой",
+      "profile": "гарнизон",
+      "speed": 1,
+      "reserve": 20,
+      "capacity": 20,
+      "routes": [
+        "водная_дорога",
+        "сухая_дорога",
+        "дальний_тракт"
+      ],
+      "mobility": "flight"
+    },
+    "конструкт_b": {
+      "role": "боевой",
+      "profile": "машина",
+      "speed": 1,
+      "reserve": 20,
+      "capacity": 20,
+      "routes": [
+        "водная_дорога"
+      ],
+      "mobility": "naval"
+    },
+    "существо_a": {
+      "role": "боевой",
+      "profile": "существо",
+      "speed": 1,
+      "reserve": 20,
+      "capacity": 20,
+      "routes": [
+        "водная_дорога",
+        "сухая_дорога",
+        "дальний_тракт"
+      ],
+      "mobility": "ground"
+    }
+  },
+  "settlements": {
+    "бухта": {
+      "store": "s_бухта",
+      "population": 16,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 10,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    },
+    "остров": {
+      "store": "s_остров",
+      "population": 16,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 10,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    },
+    "гавань": {
+      "store": "s_гавань",
+      "population": 16,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 10,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    }
+  },
+  "wars": {
+    "война_а_б": {
+      "parties": [
+        "alpha",
+        "beta"
+      ],
+      "initial": "war"
+    },
+    "война_г_б": {
+      "parties": [
+        "gamma",
+        "beta"
+      ],
+      "initial": "peace"
+    }
+  },
+  "naval": {
+    "edges": {
+      "w1": "sea",
+      "w2": "sea"
+    },
+    "bases": {
+      "alpha": [
+        "бухта"
+      ],
+      "beta": [
+        "гавань"
+      ]
+    },
+    "base_range": 2,
+    "ferry": {
+      "флот_a": 30,
+      "флот_a2": 30
+    },
+    "intercept_loss": 0.3
+  },
+  "actors": {
+    "alpha": {
+      "provenance": "hypothesis",
+      "resources": {
+        "серебро": 100,
+        "детали": 40
+      },
+      "goals": [],
+      "actions": [
+        {
+          "id": "wf_act_shield",
+          "kind": "warfare",
+          "resource": "серебро",
+          "amount": 1,
+          "cost": {},
+          "duration": 1,
+          "period": 3,
+          "starts": 1
+        },
+        {
+          "id": "wf_act_build",
+          "kind": "warfare",
+          "resource": "серебро",
+          "amount": 1,
+          "cost": {},
+          "duration": 1,
+          "period": 3,
+          "starts": 1
+        },
+        {
+          "id": "wf_act_bad",
+          "kind": "warfare",
+          "resource": "серебро",
+          "amount": 1,
+          "cost": {},
+          "duration": 1,
+          "period": 4,
+          "starts": 1
+        }
+      ]
+    },
+    "beta": {
+      "provenance": "hypothesis",
+      "resources": {
+        "серебро": 100,
+        "детали": 40
+      },
+      "goals": [],
+      "actions": []
+    },
+    "gamma": {
+      "provenance": "hypothesis",
+      "resources": {
+        "серебро": 100,
+        "детали": 40
+      },
+      "goals": [],
+      "actions": []
+    }
+  },
+  "rations_per_supply": {
+    "гарнизон": 2,
+    "машина": 2,
+    "существо": 2
+  },
+  "warfare": {
+    "combat": {
+      "enabled": false
+    },
+    "context_bytes": 3200,
+    "effects_queue": {
+      "stacking": {
+        "shield": "max",
+        "combat": "sum"
+      },
+      "effects": {
+        "щит_хода": {
+          "target": "side",
+          "cost": {
+            "серебро": 2
+          },
+          "modifiers": [
+            {
+              "kind": "combat",
+              "value": 5.0,
+              "duration": 1
+            }
+          ]
+        },
+        "починка_готовности": {
+          "target": "unit",
+          "cost": {
+            "серебро": 1
+          },
+          "primitives": [
+            {
+              "op": "unit_readiness",
+              "delta": 0.2
+            }
+          ]
+        }
+      },
+      "intents": [
+        {
+          "turn": 2,
+          "stage": "post_battle",
+          "effect": "починка_готовности",
+          "actor": "alpha",
+          "target": "отряд_a"
+        }
+      ]
+    },
+    "unit_projects": {
+      "recipes": {
+        "грузовой_профиль": {
+          "node": "верфь",
+          "troops": {
+            "пехотин": 6
+          },
+          "unit_profile": "гарнизон",
+          "mobility": "ground",
+          "inputs": [
+            {
+              "store": "плиты_v",
+              "amount": 4
+            }
+          ],
+          "pool_cost": {
+            "серебро": 2
+          },
+          "duration": 2,
+          "workers": 0,
+          "capacity": 10
+        }
+      }
+    },
+    "action_map": {
+      "wf_act_shield": {
+        "op": "queue_effect",
+        "effect": "щит_хода",
+        "target": "alpha",
+        "stage": "pre_battle"
+      },
+      "wf_act_build": {
+        "op": "produce_unit",
+        "recipe": "грузовой_профиль"
+      },
+      "wf_act_bad": {
+        "op": "produce_unit",
+        "recipe": "несуществующий_рецепт"
+      }
+    }
+  }
+}

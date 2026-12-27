@@ -167,8 +167,11 @@ class Disease:
         turn = sim.turn
         shortage_events = {e['subject'] for e in sim.current if e['kind'] == 'unit_shortage'}
         node_stats = {}
+        wf = getattr(sim, 'warfare', None)
         for key, form in units.forms.items():
             if key not in units.units:
+                continue
+            if wf is not None and not wf.unit_trait(key, 'disease'):
                 continue
             unit = units.units[key]
             node = form.node
@@ -201,6 +204,9 @@ class Disease:
             form = units.forms[key]
             node = form.node
             t = 0
+            if wf is not None and not wf.unit_trait(key, 'disease'):
+                treated_map[key] = 0
+                continue
             if s_n > 0 and stationary_map[key] and node in free_left:
                 t = min(s_n, free_left[node])
                 free_left[node] -= t
@@ -209,6 +215,8 @@ class Disease:
         new_sick, new_streak, new_risk = {}, {}, {}
         rows_out = {}
         for key in sorted(units.units):
+            if wf is not None and not wf.unit_trait(key, 'disease'):
+                continue
             form, unit = units.forms[key], units.units[key]
             node = form.node
             fit = dict(form.troops or {})
@@ -299,7 +307,7 @@ class Disease:
             }
 
         self.sick, self.streak = new_sick, new_streak
-        self.risk = {key: self.risk[key] for key in sorted(units.units) if key in self.risk}
+        self.risk = {key: self.risk[key] for key in sorted(units.units) if key in rows_out and key in self.risk}
         risk_map = {key: compute_risk(rows_out[key]['components']) for key in sorted(rows_out)}
         note('disease_state', 'disease', 'Состояние болезней за ход', turn=turn,
              sick=dict(sorted(self.sick.items())), streak=dict(sorted(self.streak.items())),

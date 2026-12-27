@@ -198,6 +198,11 @@ class Battles:
         for node, groups in sorted(by_node.items()):
             if node in skip or node in self.disputes:
                 continue
+            wf = getattr(self.units.simulation, 'warfare', None)
+            if wf is not None and wf.blocks_legacy_battle(node):
+                for gkeys in groups.values():
+                    occupied.update(gkeys)
+                continue
             contacts = self.units.contacts
             holder = contacts.claims.get(node, {}).get(OCCUPATION)
             if self.units.simulation.wars.enabled or node in self.units.simulation.settlements.sites:
@@ -287,15 +292,27 @@ class Battles:
                     side: sum(engaged[k] for k in sides[side]) + sum(e.values()) + sum(extra.values())
                     for side, (e, _, extra) in fb_effects.items()
                 }
-            if fb is not None:
+            wf_eff = wf.legacy_battle_modifiers(sides, node) if wf is not None else {}
+            for side in sides:
+                effective[side] += sum(wf_eff.get(side, {}).values())
+            effects_map = {}
+            for side in sides:
+                row_eff = {}
+                if fb_effects is not None:
+                    fe, _, ex = fb_effects[side]
+                    for name, pts in {**fe, **ex}.items():
+                        row_eff[name] = combat_value(pts)
+                for name, pts in wf_eff.get(side, {}).items():
+                    row_eff[name] = combat_value(pts)
+                effects_map[side] = row_eff
+            if fb is not None or wf_eff:
+                bf_extra = ({'people': {side: data['people'] for side, (_, data, _) in fb_effects.items()},
+                             'front_people': {side: data['front_people'] for side, (_, data, _) in fb_effects.items()},
+                             'reserve_people': {side: data['reserve_people'] for side, (_, data, _) in fb_effects.items()},
+                             'base': {side: combat_value(sum(engaged[k] for k in sides[side]))
+                                      for side in (owner, opponent)}} if fb_effects else {})
                 note('battle_factors', node, 'Вклад факторов перед боем', turn=turn, sides=sides,
-                     people={side: data['people'] for side, (_, data, _) in fb_effects.items()},
-                     front_people={side: data['front_people'] for side, (_, data, _) in fb_effects.items()},
-                     reserve_people={side: data['reserve_people'] for side, (_, data, _) in fb_effects.items()},
-                     base={side: combat_value(sum(engaged[k] for k in sides[side]))
-                           for side in (owner, opponent)},
-                     effects={side: {name: combat_value(pts) for name, pts in {**eff, **extra}.items()}
-                              for side, (eff, _, extra) in fb_effects.items()},
+                     **bf_extra, effects=effects_map,
                      totals={side: combat_value(points) for side, points in effective.items()})
             if defenders and self.units.simulation.gear is not None:
                 self.units.simulation.gear.check_battle(participants, note)
@@ -338,9 +355,7 @@ class Battles:
                                     node=node, continuing=key in self.assaults, **position_record)
             note('battle', node, 'Бой за узел' if defenders else 'Узел занят без боя',
                  turn=turn, sides=sides, rolls=rolls, winner=winner, **losses,
-                 **({'effects': {side: {name: combat_value(pts) for name, pts in {**eff, **extra}.items()}
-                                 for side, (eff, _, extra) in fb_effects.items()}}
-                    if fb is not None else {}),
+                 **({'effects': effects_map} if (fb is not None or wf_eff) else {}),
                  **self.units.simulation.wars.reference(sides),
                  strength={side: combat_value(points) for side, points in strength.items()},
                  scores={side: combat_value(points) for side, points in scores.items()},
@@ -392,6 +407,9 @@ class Battles:
     def coalition_step(self, turn, node, attack_groups, recipient, opponent, holder, occupied, note):
         units = self.units
         sim = units.simulation
+        wf = getattr(sim, 'warfare', None)
+        if wf is not None and wf.blocks_legacy_battle(node):
+            return True
         wars, contacts = sim.wars, units.contacts
         attack_owners = sorted(attack_groups)
         opponent = opponent if opponent is not None else next(iter(sorted(

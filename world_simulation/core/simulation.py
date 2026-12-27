@@ -147,6 +147,8 @@ class Simulation:
         self.scales.step(self.turn, self.note)
         if self.effects is not None:
             self.effects.advance_turn(self.turn, self.note)
+        if self.warfare is not None:
+            self.warfare.begin_turn(self.turn, self.note)
         if self.covert is not None:
             self.covert.advance_turn(self.turn, self.note)
         if self.surveys is not None:
@@ -214,6 +216,8 @@ class Simulation:
             self.contacts.step(self.turn, self.note,
                                self.scales.tactical_nodes(),
                                occupied)
+            if self.warfare is not None:
+                self.warfare.after_contacts(self.turn, self.note)
             if self.units is not None:
                 self.units.retreats.advance(self.note)
             if self.service is not None:

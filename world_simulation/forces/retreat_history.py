@@ -95,6 +95,18 @@ def check_capture(retreats, event, state, orders, previous, surrendered):
     retreats.prisoners.held.setdefault((war, owner), Counter()).update(counts)
 
 
+def check_partial_capture(retreats, event, state):
+    war, owner, captor = event.get('war'), event.get('owner'), event.get('captor')
+    counts = event.get('troops')
+    require(isinstance(war, str) and war in retreats.sim.wars.rules
+            and state['wars'][war]['status'] != 'peace'
+            and isinstance(owner, str) and isinstance(captor, str) and owner != captor
+            and isinstance(counts, dict) and counts and retreats.units.troops.valid_counts(counts)
+            and integer(event.get('people'), 1) and event['people'] == sum(counts.values()),
+            'Некорректная запись частичного пленения в бою')
+    retreats.prisoners.held.setdefault((war, owner), Counter()).update(counts)
+
+
 def check_release(retreats, event, state):
     war, owner = event.get('war'), event['subject']
     require(isinstance(war, str) and war in retreats.sim.wars.rules, 'Неизвестная война при освобождении пленных')
@@ -225,6 +237,8 @@ def restore_retreats(retreats, data):
             elif kind == 'unit_captured':
                 check_capture(retreats, event, state, orders, previous, surrendered)
                 vacated.discard(key)
+            elif kind == 'unit_taken_prisoner':
+                check_partial_capture(retreats, event, state)
             elif kind == 'prisoners_released':
                 check_release(retreats, event, state)
             elif kind in ('prisoners_exchanged', 'wd_prisoners_returned'):

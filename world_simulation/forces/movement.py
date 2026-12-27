@@ -56,7 +56,9 @@ class Movement:
         roster = self.roster
         policy = getattr(roster.simulation, 'occupation_policy', None)
         naval = getattr(roster.simulation, 'naval', None)
-        return ((policy is None or policy.road_allowed(edge, owner))
+        wf = getattr(roster.simulation, 'warfare', None)
+        return ((wf is None or wf.allows_edge(unit, edge, owner, live=live))
+                and (policy is None or policy.road_allowed(edge, owner))
                 and (naval is None or naval.unit_edge_ok(unit, edge, owner))
                 and edge not in roster.simulation.closed and roster.simulation.road_hazard(edge) is None
                 and roster.sieges.blockade(edge, owner, live=live) is None

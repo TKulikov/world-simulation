@@ -268,6 +268,9 @@ class Units:
                 self.supply.consume(key, unit, assault_arrival, arrivals, note)
         if naval is not None:
             naval.after_movement(on_water, note)
+        wf = getattr(self.simulation, 'warfare', None)
+        if wf is not None:
+            wf.after_movement(note)
         if self.fatigue is not None:
             for key in sorted(self.movement.moved):
                 self.fatigue.apply(key, 'march', self.fatigue.cfg['march_loss'], note)
@@ -286,7 +289,7 @@ class Units:
         self.battles.step(turn, arrivals, occupied, note)
         if self.fatigue is not None:
             battle_keys = {key for event in self.simulation.current[mark:]
-                           if event['kind'] in ('battle', 'contact') and event.get('rolls')
+                           if event['kind'] in ('battle', 'contact', 'battle_stage') and event.get('rolls')
                            for keys in event.get('sides', {}).values() for key in keys}
             for key in sorted(battle_keys):
                 if key in self.units:

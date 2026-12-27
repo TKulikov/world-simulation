@@ -310,7 +310,10 @@ class Contacts:
         care = care.care if care is not None else None
         if care is not None:
             wounded_map = {}
+            wf = getattr(getattr(self.units, 'simulation', None), 'warfare', None)
             for key, lost in troops.items():
+                if wf is not None and not wf.unit_trait(key, 'heal'):
+                    continue
                 row = {kind: count * care.percent // 100 for kind, count in lost.items()
                        if count * care.percent // 100 > 0}
                 if row:

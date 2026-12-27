@@ -69,6 +69,9 @@ class Naval:
         return None
 
     def unit_edge_ok(self, unit, edge, owner):
+        wf = getattr(self.sim, 'warfare', None)
+        if wf is not None and wf.handles_naval_bases() and unit.mobility == 'naval':
+            return wf.naval_edge_ok(self, unit, edge, owner)
         if unit.mobility == 'flight':
             return True
         if unit.mobility == 'naval':
@@ -98,7 +101,9 @@ class Naval:
 
     def ferry_available(self, node, owner):
         units = self.sim.units
-        return sum(self.ferry.get(key, 0) for key, unit in units.units.items()
+        wf = getattr(self.sim, 'warfare', None)
+        return sum(int(self.ferry.get(key, 0) * (wf.ferry_factor(key) if wf is not None else 1.0))
+                   for key, unit in units.units.items()
                    if unit.mobility == 'naval' and units.forms[key].owner == owner
                    and units.forms[key].troops and key not in units.retreats.active
                    and units.contacts.present(key, node))
@@ -122,6 +127,9 @@ class Naval:
                     note('naval_landing', key, 'Высадка с переправы через водное ребро',
                          edge=edge_key, node=form.node, owner=form.owner)
 
+        wf = getattr(self.sim, 'warfare', None)
+        if wf is not None and wf.skip_legacy_water_intercept():
+            return
         for key, unit in sorted(units.units.items()):
             edge_key = unit.edge
             if edge_key not in self.water or unit.target is None:

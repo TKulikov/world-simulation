@@ -110,7 +110,8 @@ class ActorActions:
             if problem is not None:
                 council.note('actor_blocked', actor, problem, action=action.id)
                 return False
-            if council.handlers[action.kind](actor, action) is False:
+            handler = council.handlers.get(action.kind)
+            if handler is None or handler(actor, action) is False:
                 council.note('actor_blocked', actor, 'Действие больше недоступно', action=action.id)
                 return False
             for source, amount in action.mana.items():

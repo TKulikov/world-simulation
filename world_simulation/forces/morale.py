@@ -68,10 +68,18 @@ class Morale:
     def value(self, key):
         return self.values.get(key, self.base_initial)
 
+    def _trait_on(self, key, flag='morale'):
+        wf = getattr(self.sim, 'warfare', None)
+        return wf is None or (wf.unit_trait(key, flag) and (flag != 'morale' or key in self.values))
+
     def can_assault(self, key):
+        if not self._trait_on(key):
+            return True
         return self.value(key) >= self.cfg['attack_min']
 
     def can_stand(self, key):
+        if not self._trait_on(key):
+            return True
         return self.value(key) > self.cfg['rout_threshold']
 
     def describe(self, key):
@@ -81,6 +89,8 @@ class Morale:
         return {'morale': value, 'morale_state': state}
 
     def apply(self, key, cause, delta, note, *, absolute=False, **extra):
+        if not self._trait_on(key):
+            return
         current = self.value(key)
         if self.applied.get(key, {}).get(cause) == self.sim.turn:
             return current
@@ -217,7 +227,7 @@ class Morale:
                 encircled.update((event.get('unit') or event['subject'],))
                 for keys in event.get('sides', {}).values():
                     encircled.update(keys)
-            if kind in ('battle', 'contact') and event.get('sides') and 'winner' in event:
+            if kind in ('battle', 'contact', 'battle_stage') and event.get('sides') and 'winner' in event:
                 winner = event.get('winner')
                 for side, keys in event['sides'].items():
                     for key in keys:
@@ -233,6 +243,8 @@ class Morale:
                             outcomes[key] = result
 
         for key in sorted(list(units.units)):
+            if not self._trait_on(key):
+                continue
             form = units.forms[key]
             if not form.troops:
                 continue
@@ -281,7 +293,7 @@ class Morale:
                 self.home.pop(key, None)
 
         for key in sorted(list(units.units)):
-            if key not in self.values:
+            if key not in self.values or not self._trait_on(key, 'desertion') or not self._trait_on(key):
                 continue
             value = self.value(key)
             self.crisis[key] = self.crisis.get(key, 0) + 1 if value <= self.cfg['desertion_threshold'] else 0
@@ -303,7 +315,7 @@ class Morale:
                     units.marches.pop(key, None)
 
         for key in sorted(list(units.units)):
-            if key not in self.values or self.can_stand(key):
+            if key not in self.values or not self._trait_on(key) or self.can_stand(key):
                 continue
             form = units.forms[key]
             enemy_present = sim.wars.enabled and any(

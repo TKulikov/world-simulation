@@ -523,6 +523,8 @@ class ContextBuilder:
             body['unions'] = sim.unions.visible(actor)
         if sim.war_dynamics is not None:
             body['war_dynamics'] = sim.war_dynamics.visible(actor)
+        if sim.warfare is not None:
+            body['warfare'] = sim.warfare.visible(actor)
         if sim.obligations is not None:
             body['obligations'] = sim.obligations.summary(actor)
         if sim.occupation_policy is not None:

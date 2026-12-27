@@ -131,6 +131,9 @@ class Service:
         return result
 
     def quality_points(self, key, points):
+        wf = getattr(self.sim, 'warfare', None)
+        if wf is not None and not wf.unit_trait(key, 'aging'):
+            return points
         exp_milli = self.exp.get(key, 0)
         if not exp_milli or points <= 0:
             return points
@@ -151,6 +154,9 @@ class Service:
         return 1_000_000 if stage is None else stage['disease_milli'] * 1000
 
     def field_ready(self, key):
+        wf = getattr(self.sim, 'warfare', None)
+        if wf is not None and not wf.unit_trait(key, 'aging'):
+            return True
         return key not in self.cadre
 
     def can_demobilize(self, key):
@@ -315,13 +321,16 @@ class Service:
         sim = self.sim
         battle_keys, train_keys = set(), set()
         for event in sim.current:
-            if event['kind'] in ('battle', 'contact') and event.get('rolls'):
+            if event['kind'] in ('battle', 'contact', 'battle_stage') and event.get('rolls'):
                 for keys in event.get('sides', {}).values():
                     battle_keys.update(k for k in keys if k in units.units)
             if event['kind'] == 'unit_order' and event.get('action') == 'defend' and event.get('applied'):
                 train_keys.add(event['subject'])
 
         for key in sorted(units.units):
+            wf = getattr(self.sim, 'warfare', None)
+            if wf is not None and (not wf.unit_trait(key, 'aging') or key not in self.exp):
+                continue
             form = units.forms[key]
             headcount = sum((form.troops or {}).values())
             if headcount > 0:

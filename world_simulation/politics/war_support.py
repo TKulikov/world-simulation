@@ -277,10 +277,13 @@ class WarSupport:
             return
         self._last_homes = self._homes_from_records(sim.journal, sim.current)
         homes = self._last_homes
+        wf = getattr(sim, 'warfare', None)
         for key in sorted(units.units):
             form = units.forms[key]
             headcount = sum((form.troops or {}).values())
             if headcount <= 0:
+                continue
+            if wf is not None and not wf.unit_trait(key, 'desertion'):
                 continue
             home_node = homes.get(key, form.node)
             s_val = self.support_for(form.owner, home_node)

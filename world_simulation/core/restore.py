@@ -70,6 +70,8 @@ class CheckpointReader:
         if simulation.wars.enabled:
             # До структурных расколов доступны исходные полномочия сторон.
             restore_wars(simulation, data)
+        if simulation.warfare is not None:
+            simulation.warfare.restore(state.get('warfare'), data['journal'], data.get('planning', ()))
         self._actors(simulation, state)
         self._world(simulation, state, completed, data['journal'], data.get('planning', ()))
         if data['version'] == 2 and simulation.contacts is not None:

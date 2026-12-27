@@ -70,7 +70,7 @@ class TroopBalance:
     def changes(events):
         # Донесения дублируют исход того же боя и не меняют численность.
         for event in events:
-            if event['kind'] in ('battle', 'contact'):
+            if event['kind'] in ('battle', 'contact', 'battle_stage'):
                 wounded_map = event.get('wounded_troops', {})
                 for key, lost in event.get('troop_losses', {}).items():
                     wounded = wounded_map.get(key, {})
@@ -84,6 +84,10 @@ class TroopBalance:
                         yield key, 'wounded', wounded
             elif event['kind'] == 'unit_desertion':
                 yield event['subject'], 'desertions', event['troop_losses']
+            elif event['kind'] in ('transport_losses', 'unit_casualties'):
+                yield event['subject'], 'casualties', event['troop_losses']
+            elif event['kind'] == 'unit_taken_prisoner':
+                yield event['subject'], 'captured', event['troops']
             elif event['kind'] == 'unit_captured':
                 yield event['subject'], 'captured', event['troops']
             elif event['kind'] == 'unit_disarmed':
@@ -105,6 +109,15 @@ class TroopBalance:
 
     def record(self, events, *, saved_forms=None):
         forms = self.formations if saved_forms is None else saved_forms
+        for event in events:
+            if event['kind'] == 'unit_produced':
+                counts = event['troops']
+                owner = event['owner']
+                require(isinstance(owner, str) and self.troops.valid_counts(counts),
+                        'Некорректные данные производства формирования в журнале')
+                self.expected.update(counts)
+                self.history.setdefault(owner, {}).setdefault('recruited', Counter()).update(counts)
+                self.limits.update(event.get('branch_limits') or {})
         for key, category, counts in self.changes(events):
             require(key in forms and self.troops.valid_counts(counts),
                     'Некорректное изменение численности формирования')
