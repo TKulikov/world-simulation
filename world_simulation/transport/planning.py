@@ -117,7 +117,7 @@ class CaravanPlanner:
             for key, offer in sim.offers.items():
                 source = sim.stores[offer.source]
                 if (source.resource != store.resource or source.owner == caravan.owner or not offer.permits(caravan.owner)
-                        or not sim.trade.can_buy(caravan.owner, offer, toll=toll)
+                        or not sim.trade.can_buy(caravan.owner, offer, toll=toll, offer_key=key)
                         or not sim.market.get(key, False)):
                     continue
                 load = int(source.node not in caravan.supply_nodes)
@@ -141,14 +141,14 @@ class CaravanPlanner:
                     ), None)
                     if returning is not None:
                         arrival = load_turn + 1 + sim.fleet.navigation.travel_turns(caravan, returning)
-                        choices.append((arrival, offer.price + toll, -offer.amount, bool(permit),
+                        choices.append((arrival, sim.trade.price_of(key) + toll, -offer.amount, bool(permit),
                                         key, permit or '', action, outward.edges, load_turn, False))
                     elif permit is None and outward.edges:
-                        funds = sim.trade.available_funds(caravan.owner) - (0 if offer.payment_delay else offer.price)
+                        funds = sim.trade.available_funds(caravan.owner) - (0 if offer.payment_delay else sim.trade.price_of(key))
                         for arrival, relay_toll in self.deferred_pass(
                             caravan, source, store, load_turn, reserve - unload, funds,
                         ):
-                            choices.append((arrival, offer.price + relay_toll, -offer.amount, True,
+                            choices.append((arrival, sim.trade.price_of(key) + relay_toll, -offer.amount, True,
                                             key, '', action, outward.edges, load_turn, True))
         if not choices:
             return None

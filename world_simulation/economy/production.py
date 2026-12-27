@@ -36,6 +36,7 @@ class Production:
                                              and (key in sim.harvests.schedule or key in mine_stores))),
                     f'{key}: production_sites требует существующий склад и выпуск, урожай или добычу')
         self.produced = dict.fromkeys(self.sites, 0)
+        self.consumed_inputs: dict[str, int] = {}
 
     def foreign_holder(self, key):
         if key not in self.sites:
@@ -117,6 +118,10 @@ class Production:
         for key, amount in self.produced.items():
             resource = self.sim.stores[key].resource
             totals[resource] = totals.get(resource, 0) + amount
+        rec = getattr(self.sim, 'recipes', None)
+        if rec is not None:
+            for resource, amount in rec.total_out.items():
+                totals[resource] = totals.get(resource, 0) + amount
         return totals
 
     def restore(self, state, turn, journal=None, planning=()):

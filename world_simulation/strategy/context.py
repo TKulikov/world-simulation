@@ -499,6 +499,16 @@ class ContextBuilder:
             body['infrastructure'] = sim.infrastructure.visible(actor)
         if sim.demography is not None:
             body['demography'] = sim.demography.visible(actor)
+        if sim.labor is not None:
+            body['labor'] = sim.labor.visible(actor)
+        if sim.recipes is not None:
+            body['recipes'] = sim.recipes.visible(actor)
+        if sim.market_pricing is not None:
+            body['market_pricing'] = sim.market_pricing.visible(actor)
+        if sim.fiscal is not None:
+            body['fiscal'] = sim.fiscal.visible(actor)
+        if sim.finance is not None:
+            body['finance'] = sim.finance.visible(actor)
         if sim.obligations is not None:
             body['obligations'] = sim.obligations.summary(actor)
         if sim.occupation_policy is not None:

@@ -65,12 +65,14 @@ class Inventory:
         expected = dict(sim.initial_inventory)
         for resource, amount in sim.production.totals(sim.turn).items():
             expected[resource] += amount
+        for resource, amount in getattr(sim.production, 'consumed_inputs', {}).items():
+            expected[resource] = expected.get(resource, 0) - amount
         expected_supply = dict(sim.initial_supply)
         for profile, amount in sim.depot_supply.totals().items():
             expected_supply[profile] += amount
         return (self.inventory_totals() == expected
                 and (sim.resources is None or sim.resources.balance_ok())
-                and sum(sim.wallets.values()) == sim.initial_money
+                and sum(sim.wallets.values()) == sim.initial_money + getattr(sim, 'money_external', 0)
                 and sim.fleet.supply.supply_totals() == expected_supply
                 and all(sim.trade.reserved_stock(key) <= store.grain for key, store in sim.stores.items())
                 and all(sim.trade.available_funds(owner) >= 0 and sim.trade.available_credit(owner) >= 0

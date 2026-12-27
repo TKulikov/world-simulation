@@ -1,0 +1,461 @@
+{
+  "version": 2,
+  "start": "0100-01-01",
+  "days_per_turn": 1,
+  "seed": 19,
+  "market_delay": 1,
+  "nodes": [
+    "град",
+    "перевал",
+    "порт"
+  ],
+  "edges": {
+    "дорога_верх": {
+      "nodes": [
+        "град",
+        "перевал"
+      ],
+      "cost": 1
+    },
+    "дорога_низ": {
+      "nodes": [
+        "перевал",
+        "порт"
+      ],
+      "cost": 1
+    }
+  },
+  "routes": {
+    "тракт": {
+      "edges": [
+        "дорога_верх",
+        "дорога_низ"
+      ],
+      "authority": "west",
+      "toll": 1
+    }
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "град": {
+        "label": "град",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "west"
+      },
+      "перевал": {
+        "label": "перевал",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "west"
+      },
+      "порт": {
+        "label": "порт",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "east"
+      }
+    },
+    "links": {
+      "дорога_верх": {
+        "nodes": [
+          "град",
+          "перевал"
+        ],
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "edge": "дорога_верх"
+      },
+      "дорога_низ": {
+        "nodes": [
+          "перевал",
+          "порт"
+        ],
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "edge": "дорога_низ"
+      }
+    }
+  },
+  "wallets": {
+    "west": 120,
+    "east": 300,
+    "гильдия": 1,
+    "казна_запад": 60,
+    "казна_восток": 40
+  },
+  "stores": {
+    "амбар_града": {
+      "owner": "west",
+      "node": "град",
+      "grain": 300,
+      "resource": "grain"
+    },
+    "запас_запада": {
+      "owner": "west",
+      "node": "град",
+      "grain": 10,
+      "resource": "grain"
+    },
+    "склад_сукна": {
+      "owner": "west",
+      "node": "град",
+      "grain": 30,
+      "resource": "сукно"
+    },
+    "склад_сбыта": {
+      "owner": "east",
+      "node": "порт",
+      "grain": 20,
+      "resource": "сукно"
+    }
+  },
+  "production_sites": {
+    "амбар_града": {
+      "amount": 25,
+      "starts": 1
+    },
+    "склад_сукна": {
+      "amount": 5,
+      "starts": 1
+    }
+  },
+  "offers": {
+    "сукно_гибкое": {
+      "source": "склад_сукна",
+      "amount": 3,
+      "price": 10
+    },
+    "сукно_твердое": {
+      "source": "склад_сукна",
+      "amount": 3,
+      "price": 14
+    }
+  },
+  "caravans": {
+    "обоз_а": {
+      "owner": "east",
+      "node": "порт",
+      "destination": "склад_сбыта",
+      "supply_nodes": [],
+      "permits": {
+        "тракт": null
+      },
+      "allowed_routes": [
+        "тракт"
+      ],
+      "reserve": 15,
+      "capacity": 15,
+      "toll_limit": 5,
+      "profile": "обоз"
+    },
+    "обоз_б": {
+      "owner": "east",
+      "node": "порт",
+      "destination": "склад_сбыта",
+      "supply_nodes": [],
+      "permits": {
+        "тракт": null
+      },
+      "allowed_routes": [
+        "тракт"
+      ],
+      "reserve": 15,
+      "capacity": 15,
+      "toll_limit": 5,
+      "profile": "обоз"
+    }
+  },
+  "depots": {
+    "обозная_станция": {
+      "owner": "east",
+      "node": "порт",
+      "profile": "обоз",
+      "stock": 300
+    },
+    "перевал_склад": {
+      "owner": "east",
+      "node": "перевал",
+      "profile": "обоз",
+      "stock": 300
+    }
+  },
+  "actors": {
+    "west": {
+      "provenance": "example",
+      "resources": {
+        "серебро": 100
+      },
+      "goals": [],
+      "actions": []
+    },
+    "east": {
+      "provenance": "example",
+      "resources": {
+        "серебро": 100
+      },
+      "goals": [],
+      "actions": []
+    },
+    "гильдия": {
+      "provenance": "example",
+      "resources": {
+        "серебро": 50
+      },
+      "goals": [],
+      "actions": []
+    }
+  },
+  "credit_limits": {
+    "west": 100,
+    "east": 100,
+    "гильдия": 100
+  },
+  "troop_types": {
+    "воин": {
+      "branch": "пехота",
+      "quality": 100,
+      "speed": 1
+    }
+  },
+  "formations": {
+    "стража_0": {
+      "owner": "west",
+      "node": "град",
+      "control": 1,
+      "troops": {
+        "воин": 8
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "стража_1": {
+      "owner": "west",
+      "node": "перевал",
+      "control": 1,
+      "troops": {
+        "воин": 8
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "стража_2": {
+      "owner": "east",
+      "node": "порт",
+      "control": 1,
+      "troops": {
+        "воин": 8
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    }
+  },
+  "units": {
+    "стража_0": {
+      "role": "стража",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "routes": [
+        "тракт"
+      ]
+    },
+    "стража_1": {
+      "role": "стража",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "routes": [
+        "тракт"
+      ]
+    },
+    "стража_2": {
+      "role": "стража",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "routes": [
+        "тракт"
+      ]
+    }
+  },
+  "settlements": {
+    "град": {
+      "store": "амбар_града",
+      "population": 80,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 12,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    },
+    "порт": {
+      "store": "склад_сбыта",
+      "population": 24,
+      "people_per_unit": 3,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 12,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    }
+  },
+  "unit_orders": [],
+  "recipes": {
+    "сукно_прямой_цикл": {
+      "inputs": [],
+      "outputs": [
+        {
+          "store": "склад_сукна",
+          "amount": 4
+        }
+      ],
+      "duration": 1,
+      "workers": 0
+    }
+  },
+  "market_pricing": {
+    "offers": {
+      "сукно_гибкое": {
+        "base_price": 10,
+        "min_price": 6,
+        "max_price": 80,
+        "stock_ref": 8,
+        "stock_elasticity": 0.8,
+        "demand_elasticity": 0.2,
+        "storage_discount": 0.01
+      }
+    }
+  },
+  "fiscal": {
+    "polities": {
+      "west": {
+        "production_tax": {
+          "rate": 0.2,
+          "unit_value": {
+            "сукно": 2
+          }
+        },
+        "trade_duty": {
+          "rate": 0.1,
+          "min_fee": 1
+        },
+        "money_levy": {
+          "amount": 4,
+          "interval": 5,
+          "starts": 5
+        },
+        "efficiency": 0.75,
+        "max_collect_per_turn": 30,
+        "overload_rate": 0.25,
+        "tax_drag": 1.5,
+        "expenses": {
+          "admin_per_node": 1,
+          "army_per_soldier": 1,
+          "court_cost": 2,
+          "recipients": {
+            "court": "казна_восток"
+          },
+          "projects": [
+            {
+              "name": "мосты",
+              "cost": 3,
+              "interval": 4
+            }
+          ]
+        },
+        "treasury": "казна_запад",
+        "in_kind_tribute": {
+          "store": "запас_запада",
+          "per_settlement": 3,
+          "interval": 4,
+          "starts": 2
+        }
+      },
+      "east": {
+        "production_tax": {
+          "rate": 0.1,
+          "unit_value": {
+            "сукно": 2
+          }
+        },
+        "treasury": "казна_восток"
+      }
+    }
+  },
+  "finance": {
+    "interest_rate": 0.04,
+    "penalty_rate": 0.05,
+    "default_after": 1,
+    "default_rate_bonus": 0.05,
+    "loans": [
+      {
+        "id": "кредит_растяжка",
+        "debtor": "east",
+        "creditor": "west",
+        "principal": 40,
+        "due": 12,
+        "rate": 0.05
+      },
+      {
+        "id": "кредит_должник",
+        "debtor": "гильдия",
+        "creditor": "east",
+        "principal": 40,
+        "due": 2,
+        "rate": 0.06,
+        "collateral": {
+          "resource": "серебро",
+          "amount": 30
+        }
+      }
+    ],
+    "collateral": {
+      "resource": "серебро",
+      "amount": 10
+    },
+    "restructures": [
+      {
+        "turn": 6,
+        "debt": "loan:кредит_растяжка",
+        "due": 20,
+        "rate": 0.02
+      }
+    ],
+    "emissions": [
+      {
+        "turn": 4,
+        "amount": 120,
+        "recipient": "west"
+      },
+      {
+        "turn": 5,
+        "amount": 120,
+        "recipient": "west"
+      },
+      {
+        "turn": 6,
+        "amount": 60,
+        "recipient": "гильдия"
+      }
+    ],
+    "inflation": {
+      "threshold": 0.05,
+      "sensitivity": 0.5,
+      "window": 2
+    }
+  }
+}

@@ -40,6 +40,7 @@ class Simulation:
         self.climate = None
         self.infrastructure = None
         self.closed: set[str] = set()
+        self.money_external = 0
         ScenarioLoader(self).load(scenario)
         self.order_budget = None
         self.pending_days = 0
@@ -106,6 +107,14 @@ class Simulation:
         if self.demography is not None:
             self.demography.begin_turn(self.turn, self.note)
         self.production.advance(self.turn)
+        if self.labor is not None:
+            self.labor.begin_turn(self.turn, self.note)
+        if self.recipes is not None:
+            self.recipes.advance(self.turn, self.note)
+        if self.finance is not None:
+            self.finance.begin_turn(self.turn, self.note)
+        if self.market_pricing is not None:
+            self.market_pricing.advance_turn(self.turn, self.note)
         self.scales.step(self.turn, self.note)
         if self.effects is not None:
             self.effects.advance_turn(self.turn, self.note)
@@ -213,6 +222,12 @@ class Simulation:
             self.convoys.advance(self.note)
         if self.war_support is not None:
             self.war_support.advance(self.note)
+        if self.market_pricing is not None:
+            self.market_pricing.end_turn(self.note)
+        if self.fiscal is not None:
+            self.fiscal.advance(self.note)
+        if self.finance is not None:
+            self.finance.advance(self.turn, self.note)
         if self.council is not None and not self.council.balance_ok():
             raise RuntimeError('Нарушен баланс ресурсов акторов')
         if not self.inventory.balance_ok():

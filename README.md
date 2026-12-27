@@ -1875,6 +1875,135 @@ python -B turns.py inspect /tmp/dv_full.json --actor запад > /tmp/dv_west.j
 python -B -m unittest tests.test_demography
 ```
 
+## Экономика: рецепты, труд, рынок, казна и кредит
+
+Этап 9 добавляет пять необязательных верхнеуровневых блоков сценария: `recipes` (конверсия ресурсов по рецептам), `labor` (занятость по отраслям и квалификация), `market_pricing` (динамические рыночные цены), `fiscal` (налоги, пошлины, подати и бюджет казны) и `finance` (кредиты, проценты, дефолт, залог, реструктуризация и эмиссия денег с инфляцией). Все названия ресурсов, квалификаций и отраслей задаёт сценарий. Без новых блоков поведение `production_sites`, фиксированных `offers`, `debts` и кошельков не меняется (проверено побайтово на 38 прежних сценариях).
+
+### Рецепты производства (`recipes`, 9.1)
+
+`recipes` — непустой объект `{id_рецепта: параметры}`. Поля рецепта:
+
+- `inputs` — список входов `[{store, amount}]` (целое `amount >= 1`, склады из `stores`, склады в списке не повторяются; `store` с ресурсом топлива или энергии задаёт расход энергии/топлива). По умолчанию `[]` (рецепт без расходуемых материалов).
+- `outputs` — непустой список выходов `[{store, amount}]` (склады не повторяются, несколько позиций дают сопутствующие выходы).
+- `duration` (целое ≥ 1, по умолчанию 1) — длительность цикла в ходах: партия, запущенная на ходу `t`, выдаёт результат на ходу `t + duration`.
+- `workers` (целое ≥ 0, по умолчанию 0) и `skill` (необязательное имя уровня из `labor.skills`) — потребность в работниках и квалификации. Если `workers > 0` или `skill` задан, требуется блок `labor` (и `skill` должен входить в `labor.skills`).
+- `efficiency` — КПД выпуска от 0 (не включая) до 1 включительно (до 4 знаков, по умолчанию 1.0): выходы умножаются на КПД (потери остаются в потреблённых материалах).
+- `partial` (булево, по умолчанию `false`) — при `false` партия запускается только при наличии всех входов в полном объёме, иначе пишется `recipe_blocked` (`reason: "inputs"`). При `true` допускается частичный цикл при наличии ненулевой доли каждого входа: доля цикла `scale_ppm = min(1_000_000, min_i(avail_i * 1e6 // amount_i))`, списывается фактическая доля каждого входа (не менее 1 единицы и не больше свободного остатка над бронью), выходы масштабируются на `scale_ppm`.
+- `slots` (целое ≥ 1, по умолчанию 1) — максимум одновременно идущих партий этого рецепта; `interval` (целое ≥ 1, по умолчанию 1) — пауза в ходах между запусками после старта партии (`cooldown`).
+- `season_factors` — необязательный объект `{имя_периода_из_seasons: множитель}`: если блок `seasons` есть и текущий период указан, множитель умножается на выпуск (иначе 1.0).
+- Оборудование: `initial_condition` (0..100, по умолчанию 100), `wear_per_cycle` (пункты износа за запуск, по умолчанию 0), `min_condition` (нижняя граница коэффициента в процентах, по умолчанию 0) и `repair_per_turn` (починка за ход, пока по рецепту нет активных партий, до 100). Коэффициент состояния партии `cond_factor = max(min_condition, condition_at_start) / 100`.
+- `node` — необязательный узел привязки рецепта для труда и фискальной нагрузки (по умолчанию узел первого склада выхода).
+
+Итоговый коэффициент выпуска партии при завершении: `factor = (scale_ppm / 1e6) × efficiency × cond_factor × season_mult × labor_factor × fiscal_factor`, где `labor_factor` — от 9.2, а `fiscal_factor` — от 9.4 (`output_factor(node)`). Каждый выход даёт `int(amount × factor)` единиц (при положительном значении); выдача идёт через `production.allows_output` (учитываются эпидемии `disease`, саботаж `covert`, `occupation_policy` и контроль производства — при запрете пишется `production_blocked`, товар не создаётся). Выданные единицы попадают в `recipes.total_out[resource]`, а потреблённые материалы вычитаются прямо из `store.grain` (соблюдая бронь обозов) и суммируются в `recipes.consumed[resource]` и `production.consumed_inputs`. В `Production.totals` и `Inventory.balance_ok` обе суммы учтены, поэтому инвентарный баланс товаров сходится точно. Прежние `production_sites` продолжают работать своими безматериальными правилами и могут снабжать рецепты первой ступени.
+
+Стадия: `recipes.advance` вызывается в `begin_turn` сразу после `production.advance` (сначала завершение партий с `due_turn <= turn` и починка, затем старт новых партий). События: `recipe_started` (с `batch`, `recipe`, `due_turn`, `scale_ppm`, `consumed` по складам, `workers_assigned`, `labor_factor`, `cond_factor`), `recipe_output` (`amount`, `resource`, `recipe`, `batch`), `recipe_finished`, `recipe_blocked` (`reason`), `recipe_state` (снимок модуля за ход, записывается в конце `advance`).
+
+### Труд, занятость и квалификация (`labor`, 9.2)
+
+Блок `labor` требует `actors` (`council`, для оплаты обучения):
+
+- `workers` — `{узел: целое ≥ 0}`, начальный/базовый трудовой пул для узлов. Если в сценарии есть `demography`, пул узла динамический и равен `demography.working_people(node)` (трудоспособная группа за вычетом больных).
+- `alpha` — параметр замещения капитала трудом (`0..2`, по умолчанию 1.0): `labor_factor = min(1, assigned / required) ** alpha` (при `required = 0` равен 1). Нехватка работников уменьшает выпуск партии пропорционально этой степени, полные входы при этом уже израсходованы.
+- `skills` — `{уровень: {rank (уникальный целый ≥ 0), share (начальная доля, сумма > 0), train_turns (≥ 1, если в уровень ведёт обучение), train_cost ({ресурс_пула: стоимость_на_человека})}}`. Уровни упорядочены по `rank` (сортировка `(rank, имя)`). Работник рецепта с `skill` набирается только из уровней с `rank >= rank(skill)` (сначала ближайший подходящий ранг, берегя высших специалистов).
+- `priority` — порядок приоритета отраслей (по умолчанию `['military', 'sector', 'training', 'construction', 'production']`; неуказанные отрасли идут после перечисленных в алфавитном порядке). Отрасли учёта: `military` (резерв и служащие когорты `mobilization` по узлам), `training` (активные обучающие группы), `production` (работники активных партий рецептов), `construction` (`workers` активных `node`-проектов `infrastructure` в этом узле) и пользовательские сектора из `sector_workers`.
+- `sector_workers` — `{узел: {отрасль: число}}` для явного закрепления работников за сценарными отраслями (например сбор урожая, торговля/перевозки, армия — кроме четырёх зарезервированных имён).
+- `training` — список программ `{id, node, skill, from_skill?, payer, size?, interval?, starts?}`: на кратных `interval` ходах начиная с `starts` из `from_skill` (или ближайшего более низкого свободного ранга) отбирается `size` свободных работников, плата `train_cost` за каждого списывается из пула `council.resources[payer]` (с учётом `retained` и пересчётом `net_production`, баланс ресурсов акторов сходится; при нехватке денег берётся доступное меньшее число или `labor_training_blocked` с `reason: "cost"`). Обучающиеся не могут быть одновременно назначены на работу (`free_in_skill` вычитает обучающихся и уже занятых в партиях). По истечении `train_turns` работники переходят в `skill` с событием `labor_trained`, и их группа в `skill_stock` пересчитывается через `allocate` методом наибольших остатков, так что сумма `skills` по узлу всегда равна текущему пулу.
+
+Модель занятости: `sector_assignments` распределяет `pool` жадно по `priority` (`assigned[sector] = min(demand, остаток)`), сумма назначенных всегда `<= pool`, а `free = pool - sum(assigned) >= 0` — один и тот же человек не может одновременно работать на выпуске, строить, обучаться и служить. `free_for_new(node, sector)` возвращает резерв для нового набора в отрасль после удовлетворения более высокоприоритетных отраслей и текущей занятости самой отрасли. `Mobilization.limit_people` при наличии `labor` добавляет границу `('labor', labor.free_for_new(..., 'military'))` к существующим границам (отказ с `reason: 'labor'`). Порядок `labor.begin_turn` в `begin_turn` идёт после `production.advance` и перед `recipes.advance` и пишет события `labor_training`, `labor_trained`, `labor_training_blocked` и итоговый `labor_state`.
+
+### Ценообразование от спроса и предложения (`market_pricing`, 9.3)
+
+Блок `market_pricing` содержит необязательные `defaults` и обязательный непустой `offers` — список ключей `offers` сценария, которые получают динамическую цену. Предложения, не перечисленные в `market_pricing.offers`, сохраняют прежний фиксированный `price`.
+
+Параметры предложения (`defaults` и переопределения в `offers[ключ]`):
+
+- `base_price` (целое ≥ 1, по умолчанию `offer.price` или 1) — базовая цена;
+- `stock_ref` (целое ≥ 1, по умолчанию `offer.amount * 3`) — эталонный свободный запас склада;
+- `stock_elasticity` (≥ 0, по умолчанию 0.5) и `demand_elasticity` (≥ 0, по умолчанию 0.15) — эластичность по запасу и по спросу;
+- `min_price` (≥ 1) и `max_price` (≥ `min_price`) — границы цены (по умолчанию `max(1, base // 2)` и `base * 3`);
+- `storage_discount` (0..1, по умолчанию 0.02) — скидка/потеря цены за срок хранения без продаж (`(1 - storage_discount) ** min(unsold_turns, 50)`);
+- `max_demand` (≥ 1, по умолчанию `offer.amount * 50`) — потолок накопленного невыполненного спроса.
+
+Целевая цена считается по формуле: `base_price × (stock_ref / max(1, stock)) ** stock_elasticity × (1 + demand / offer.amount) ** demand_elasticity × storage_factor × inflation`, округляется до целого и ограничивается `[min_price, max_price]`. Здесь `stock` — свободный запас `store.grain - store.minimum - reserved_stock` источника предложения, `demand` — невыполненный спрос (`book_trade` увеличивает `demand`, `purchase` уменьшает его и сбрасывает `unsold_turns` в 0), а `inflation` — индекс инфляции из `finance`.
+
+Котировки публикуются в `begin_turn` (после производства и рецептов, до торговли хода) с задержкой `market_delay`: при `market_delay: 0` новая цена применяется сразу в этом ходу (`price_published` с `effective = turn`), при `market_delay > 0` ставится в очередь `pending` (`price_scheduled` с `effective = turn + market_delay`) и применяется в `begin_turn` хода `effective` до торгов этого хода (`price_published`). Состояние `demand`, `unsold` и брони цен (`locked` по ключу брони `reservations`) меняется по ходу сделок в `Trade` и записывается в снимок `pricing_state` в конце хода. Бронирование фиксирует цену партии до погрузки или отмены брони (`booking` с `price`, дальше `available_funds`, `available_credit`, `purchase` используют зафиксированную цену).
+
+`Trade.price_of(offer_key)` и планировщик покупок обозов (`CaravanPlanner.plan_purchase`) сравнивают варианты по цене покупки с учётом пошлин и платы прохода: итоговая стоимость выбора в планировщике — `price_of(key) + toll` (и `relay_toll` на пересадках), проверка средств идёт через `can_buy` с `offer_key` (включает цену рынка, пошлину `fiscal` и плату прохода `toll`). Существующий риск и длительность пути (выбор маршрута, проходы, время доставки `arrival` в кортеже выбора) учитываются тем же механизмом планировщика. В `inspect` и контексте стратегии `market_pricing` показывает опубликованные цены.
+
+### Налоги, пошлины, подать и казна (`fiscal`, 9.4)
+
+Блок `fiscal` задаёт `polities` — объект `{актор_политии: правила}` (ключ также должен быть в `wallets`). Полития собирает налоги с узлов, которые сейчас удерживает она (`_holder(node)` — держатель оккупации/узла, пересчитывается каждый ход при смене контроля).
+
+Поля правил политии:
+
+- `treasury` — ключ кошелька казны в `wallets` (по умолчанию сам ключ актора политии). Выделение отдельного кошелька казны позволяет собирать налоги с кошельков производителей той же стороны реальными перечислениями между кошельками; самоизъятие с кошелька казны в саму себя исключается.
+- `production_tax` — `{rate (0..1), unit_value: {ресурс: денежная_стоимость_единицы ≥ 1}}`: налог с выпуска на складах в удерживаемых узлах по событиям хода `production`, `grain_harvest`, `extraction` и `recipe_output`. Начисленное (`assessed`) по каждому плательщику `store.owner` умножается на `efficiency`, ограничивается общим `max_collect_per_turn` (если задан) и остатком кошелька плательщика — в казну уходит только собранное (`collected`), несобранная часть остаётся у плательщика (`fiscal_tax` с `assessed`, `collected`, `paid_by`, `efficiency`, `cap`).
+- `efficiency` (0..1, по умолчанию 1) — эффективность управления при взыскании; `max_collect_per_turn` (≥ 1 или `null`) — административный потолок денежных поступлений за ход.
+- `trade_duty` — `{rate (0..1), min_fee (≥ 0)}` — пошлина с торговых сделок: `duty_for(offer_key) = max(min_fee, price × rate)` для предложений с узлов-источников, удерживаемых политией с `trade_duty`. Пошлина учитывается в `can_buy` (вместе с ценой и проходом) и взимается наличными при `purchase` с покупателя в кошелёк казны источника с событием `fiscal_duty` (не меняет тело `Debt` при покупке в кредит).
+- `money_levy` — `{amount, interval (по умолчанию 5), starts (по умолчанию 1)}` — периодический денежный сбор с поселений (`settlements.sites[node].store` в удерживаемых узлах): платит кошелёк владельца склада поселения (не более остатка), получает казна (`fiscal_levy`).
+- `in_kind_tribute` — `{store, per_settlement, interval, starts}` — натуральная подать: перенос `per_settlement` единиц со складов поселений в казённый склад `store` (переносятся только склады того же `resource`, не выше свободного остатка над бронью). Перемещение идёт между `store.grain` напрямую — общее количество товара в мире неизменно, инвентарный баланс сходится (`fiscal_tribute` с `total` и `by_node`).
+- Перегрузка налогообложения: `overload_rate` (0..1, по умолчанию 0.3) и `tax_drag` (≥ 0, по умолчанию 1.0) — при ставке `production_tax.rate > overload_rate` множитель выпуска рецептов на узлах политии равен `max(0.1, 1 - tax_drag * (rate / overload_rate - 1))` (`output_factor(node)`). Чрезмерный налог снижает выпуск и может снижать реальный сбор (проверено сравнением ветвей при 0.2 и 0.9).
+- `expenses` — расходы казны за ход (выполняются в `fiscal.advance` в конце `step` до проверок балансов):
+  - `admin_per_node` — за каждый удерживаемый узел; `army_per_soldier` — за каждого бойца формирований `owner == полития`; `fort_per_site` — за укрепление в удерживаемых узлах; `court_cost` — фиксированное содержание двора/органа; `projects` — `[{name, cost, interval?, recipient?}]` публичные проекты с выплатой на кратных `interval` ходах;
+  - `recipients` — необязательный словарь `{admin|army|fort|court: кошелёк_получателя}`; `recipient` проекта или `recipients` переводят деньги в другой кошелёк (перечисление между кошельками, сумма денег в мире неизменна). Без получателя оплата уходит во внешний сток денежного оборота: списывается с `money_external` (событие `fiscal_external`), и `sum(wallets) == initial_money + money_external` остаётся истинным.
+  - Все выплаты ограничены фактическим кошельком казны: при пустой казне платится только остаток, кошелёк не становится отрицательным, а непокрытая часть записывается в `unpaid`/`unpaid` итог `fiscal_budget` (по одному событию на политию в ход, где `items` содержит `{item, due, paid, unpaid, recipient}`).
+
+В `state.fiscal` хранятся накопленные `collected`, `spent` и `external` — при `restore` они пересчитываются из событий журнала (`fiscal_tax`, `fiscal_levy`, `fiscal_duty`, `fiscal_budget`, `fiscal_external`) и сверяются. `inspect` и контекст стратегии показывают блок `fiscal` только самому актору-политии.
+
+### Кредит, дефолт и денежная масса (`finance`, 9.5)
+
+Расширяет существующие `sim.debts` и `credit_limits`, не меняя поля `Debt` (`debtor, creditor, principal, due`) — проценты, ставки, дефолты и залоги ведутся отдельно в `state.finance`. Должники любых долгов обязаны быть в `credit_limits` (требование восстановления долгов).
+
+Поля `finance`:
+
+- `interest_rate` — процентная ставка за ход (число ≥ 0 до 5 знаков, по умолчанию 0) на остаток `principal`: в конце каждого хода начисляется в `interest[долг]` с точным ppm-накопителем `carry` (`total = carry + principal * ppm`, `int = total // 1e6`, `carry = total % 1e6`, округлительного дрейфа нет).
+- `penalty_rate` — дополнительная ставка просрочки на ходы `turn > due`; `default_rate_bonus` — дополнительная ставка на ходы просрочки и после наступления дефолта должника. Вся сумма `total_due(key, debt) = principal + interest[key]` (проценты и штрафы вместе) взимается через `Trade.service_debts`: переводится между кошельками, `Debt` удаляется, `debt_paid` получает поля `amount`, `principal` и `interest`. При недостатке средств долг остаётся открытым (как прежде), а в `debt_overdue` пишется текущая сумма к оплате `amount`.
+- `default_after` (целое ≥ 0, по умолчанию 1) — число ходов просрочки `turn - due` до признания дефолта; `credit_ban` (булево, по умолчанию `true`) — запрет нового кредита у должника в дефолте (`available_credit` возвращает 0, поэтому `can_buy` для отсрочки отклоняется); `default_rate_bonus` повышает ставку. `rehabilitate_on_pay` (по умолчанию `true`) — когда у должника не остаётся просроченных долгов, дефолт снимается (`credit_restored`), и кредит снова доступен.
+- Залог (`collateral` глобальный `{resource, amount}` по умолчанию или в записи кредита): при дефолте переводит до `amount` единиц ресурса `resource` из пула `council.resources[debtor]` в пул `council.resources[creditor]` один раз на долг (`debt_collateral`). Перевод между пулами не меняет общий объём пулов (`council.totals()`), поэтому баланс ресурсов акторов сходится без правки `net_production`. Учёт `seized` исключает повторное взыскание.
+- Сценарные кредиты `loans` — список `{id, debtor, creditor, principal, due (≥ 2), rate?, collateral?}`: выдаются в `begin_turn` хода 1 (перевод `principal` с кошелька `creditor` на кошелёк `debtor`, запись `Debt` под ключом `loan:<id>`, индивидуальная ставка `rate` и событие `debt_created`). Новые кредиты при покупке с отсрочкой (`Trade.purchase`) регистрируются через `finance.on_debt_created`.
+- Реструктуризация: `restructures` — список `{turn, debt, due, rate?}` (плановая реструктуризация на ходу `turn` в `finance.advance`, если долг ещё не погашен; иначе `debt_restructure_skipped`) и метод `sim.finance.restructure(debt_key, new_due, rate=None)` для вызова из соглашений/контроллеров внутри хода. Сдвигает `Debt.due` (с сохранением уже начисленных процентов), при указании `rate` меняет индивидуальную ставку долга и пишет `debt_restructured` (`previous_due`, `due`, `rate`). Новый срок обязан быть `>= max(2, текущий ход)`. При восстановлении сроки всех `sim.debts` перепроверяются по журналу `debt_created`/`debt_restructured`/`debt_paid` (подмена `due` в снимке отклоняется).
+- Эмиссия денег `emissions` — список `{turn, amount, recipient}` (на ходу `turn` начисляет `amount` в кошелёк `recipient`, увеличивая `emitted_total` и `money_external` и пиша `money_emitted`).
+- Инфляция `inflation` — необязательный `{threshold (по умолчанию 0.05), sensitivity (по умолчанию 1.0), window (целое ≥ 1, по умолчанию 5)}`: каждый ход сохраняется замер `[turn, денежная_масса (sum wallets), поток_выпуска (приращение суммы выпуска за ход)]` длиной до `2*window`. На заполненном окне из двух половин сравниваются темп роста денежной массы `(M_now - M_old) / max(1, M_old)` и темп роста среднего потока выпуска второй половины к первой. Когда разность темпов превышает `threshold`, инфляционный коэффициент `inflation_ppm` (старт `1_000_000` = 1.0) увеличивается на `(excess - threshold) × sensitivity` (в ppm, событие `money_inflation`). `inflation_factor()` множит целевые цены `market_pricing`.
+
+В `state.finance` хранятся `loans_started`, `interest`, `carry`, `rates`, `defaults`, `seized`, `emitted`, `inflation_ppm`, `samples`, `prev_y`. При `restore` каждый завершённый ход сверяется с журнальным `finance_state` и корневым снимком хода, сумма `emitted` сверяется с журналом `money_emitted`, а `money_external` отдельно пересчитывается как сумма эмиссий минус внешние расходы казны `fiscal_external` и сравнивается с сохранением (после чего проверяется `balance_ok()`). При ручной паузе внутри хода корневой снимок проверяется по активным долгам, срокам, ставкам и журналу плана.
+
+### Нейтральные примеры и проверки
+
+Сценарий [scenarios/industry_chain.json](scenarios/industry_chain.json) (`шахта` — `долина` — `порт`, три стороны `west`, `east` и обозной склад, `seed: 77`) показывает 9.1–9.2:
+
+- Трёхступенчатая цепочка: обогащение (`руда → концентрат`, 1 ход) → плавка (`концентрат + уголь → металл`, 2 хода, КПД 0.8, сезонный множитель) → сборка (`металл → изделие`, 2 хода, квалификация `мастер`).
+- Трудовой пул с навыками `рабочий` и `мастер`, программа обучения `мастеров` в порту (оплата `инструментами` из пула `west`), приоритет `military` над строительством и производством, секторная занятость транспорта и мобилизация на `долине` с привязкой к поселению (`settlement` и граница трудового пула).
+- На 12 ходах с профилем MockAgent: потреблено 48 руды, 12 концентрата, 6 угля и 15 металла, выпущено 44 концентрата, 20 металла (по КПД 0.8) и 12 изделий; проведено 3 обучения с выпуском специалистов; все балансы инвентаря, казны ресурсов и мобилизации сходятся.
+
+Сценарий [scenarios/market_treasury.json](scenarios/market_treasury.json) (`град — перевал — порт`, политии `west` и `east`, купеческий должник `гильдия`, `market_delay: 1`, `seed: 19`) объединяет 9.3–9.5:
+
+- Два предложения сукна с одного склада: гибкое `сукно_гибкое` (динамическая цена от запаса, спроса и хранения в границах 6..80, отложенные котировки с задержкой `market_delay`) и фиксированное `сукно_твердое` (цена всегда 14). Два обоза `east` снабжаются со складов профиля `обоз` и приобретают партии (`booking`, `load`), платя пошлину в `казна_запад`.
+- Фискальная модель `west` с казной `казна_запад`: налог с выпуска (эффективность 0.75, потолок 30), пошлина 10%, денежный сбор по 4 раз в 5 ходов, натуральная подать зерном на склад `запас_запада`, расходы на администрацию, армию, укрепления, двор (перечислением другой казне) и публичные проекты.
+- Кредитная дуга за 24 хода: кредит `кредит_должник` на `гильдия` не гасится в срок, на ходу 3 наступает дефолт (`debt_default`), залог переводит 30 серебра пула от должника к кредитору (`debt_collateral`), до хода 7 кредит ограничен; после денежной эмиссии долг гасится на ходу 7 с процентами (`debt_paid`), кредит восстанавливается (`credit_restored`). Второй кредит `кредит_растяжка` на ходу 6 реструктурирован с переносом срока на 20-й ход. Эмиссии денег в казну `west` приводят к 5 всплескам `money_inflation` и росту инфляционного коэффициента примерно до 1.55. Кошелёк `казна_запад` на конец хода 24 равен 0 — выплаты ограничиваются его остатком без отрицательного остатка.
+
+Команды проверки из корня репозитория:
+
+```sh
+python -B turns.py validate scenarios/industry_chain.json
+python -B turns.py run scenarios/industry_chain.json --turns 12 --strategy profiles/industry_chain_mock.json --save /tmp/ic_full.json --summary > /tmp/ic_summary.json
+python -B turns.py run scenarios/industry_chain.json --turns 4 --strategy profiles/industry_chain_mock.json --save /tmp/ic_part.json > /dev/null
+python -B turns.py resume /tmp/ic_part.json --turns 8 --strategy profiles/industry_chain_mock.json --save /tmp/ic_res.json > /dev/null
+cmp /tmp/ic_full.json /tmp/ic_res.json
+python -B turns.py resume /tmp/ic_part.json --turns 8 --replay /tmp/ic_full.json --save /tmp/ic_rep.json > /dev/null
+cmp /tmp/ic_full.json /tmp/ic_rep.json
+python -B turns.py inspect /tmp/ic_full.json --actor west > /tmp/ic_west.json
+python -B turns.py validate scenarios/market_treasury.json
+python -B turns.py run scenarios/market_treasury.json --turns 24 --strategy profiles/market_treasury_mock.json --save /tmp/mt_full.json --summary > /tmp/mt_summary.json
+python -B turns.py run scenarios/market_treasury.json --turns 9 --strategy profiles/market_treasury_mock.json --save /tmp/mt_part.json > /dev/null
+python -B turns.py resume /tmp/mt_part.json --turns 15 --strategy profiles/market_treasury_mock.json --save /tmp/mt_res.json > /dev/null
+cmp /tmp/mt_full.json /tmp/mt_res.json
+python -B turns.py resume /tmp/mt_part.json --turns 15 --replay /tmp/mt_full.json --save /tmp/mt_rep.json > /dev/null
+cmp /tmp/mt_full.json /tmp/mt_rep.json
+python -B turns.py run scenarios/market_treasury.json --turns 24 --save /tmp/mt_plain.json > /dev/null
+python -B turns.py inspect /tmp/mt_full.json --actor west > /tmp/mt_west.json
+python -B -m unittest tests.test_economy
+```
+
 ## Структура проекта
 
 В корне находится `turns.py` для командной строки. Для Python доступны оба импорта

@@ -869,11 +869,12 @@ class Demography:
             if prev is not None:
                 require(begin_snap['births'] >= prev['births'] and begin_snap['deaths'] >= prev['deaths'],
                         'Демография: счётчики рождений и смертей не могут убывать')
-                tier_events = {e['node']: (e['previous'], e['tier'])
-                               for e in record['entries'] if e['kind'] == 'demography_tier'}
-                changed_tiers = {n: (prev['tiers'][n], begin_snap['tiers'][n])
-                                 for n in valid_nodes if prev['tiers'][n] != begin_snap['tiers'][n]}
-                require(tier_events == changed_tiers, 'Смена типа поселения не совпадает с журналом')
+                if self.tiers_cfg is not None:
+                    tier_events = {e['node']: (e['previous'], e['tier'])
+                                   for e in record['entries'] if e['kind'] == 'demography_tier'}
+                    changed_tiers = {n: (prev['tiers'][n], begin_snap['tiers'][n])
+                                     for n in valid_nodes if prev['tiers'][n] != begin_snap['tiers'][n]}
+                    require(tier_events == changed_tiers, 'Смена типа поселения не совпадает с журналом')
             arrivals = {}
             for e in record['entries']:
                 if e['kind'] == 'demography_arrived':

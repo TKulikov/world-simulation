@@ -54,6 +54,11 @@ from world_simulation.world.covert import Covert
 from world_simulation.world.effects import Effects
 from world_simulation.world.climate import Climate
 from world_simulation.world.demography import Demography
+from world_simulation.economy.labor import Labor
+from world_simulation.economy.recipes import Recipes
+from world_simulation.economy.pricing import MarketPricing
+from world_simulation.economy.fiscal import Fiscal
+from world_simulation.economy.finance import Finance
 from world_simulation.world.infrastructure import Infrastructure
 from world_simulation.world.spaces import SpaceHierarchy, parse_space_layers
 from world_simulation.world.geography import Scales, regional_map
@@ -105,7 +110,7 @@ class ScenarioLoader:
                     'tactical_profile', 'allowed_scales', 'resource_sources', 'extractable_resources',
                     'losable_resources', 'movement_domains', 'effects', 'effect_events', 'allegiance_contracts',
                     'command', 'group_order_templates', 'covert', 'space_layers', 'climate', 'infrastructure',
-                    'demography'}
+                    'demography', 'labor', 'recipes', 'market_pricing', 'fiscal', 'finance'}
         require(isinstance(scenario, dict), 'Сценарий должен быть объектом JSON')
         require(required <= scenario.keys(), f'В сценарии отсутствуют поля: {sorted(required - scenario.keys())}')
         require(scenario.keys() <= required | optional,
@@ -334,6 +339,11 @@ class ScenarioLoader:
                               if 'infrastructure' in scenario else None)
         if sim.infrastructure is not None and sim.council is not None:
             sim.council.attach_infrastructure(sim.infrastructure)
+        sim.labor = Labor(sim, scenario['labor']) if 'labor' in scenario else None
+        sim.recipes = Recipes(sim, scenario['recipes']) if 'recipes' in scenario else None
+        sim.market_pricing = MarketPricing(sim, scenario['market_pricing']) if 'market_pricing' in scenario else None
+        sim.fiscal = Fiscal(sim, scenario['fiscal']) if 'fiscal' in scenario else None
+        sim.finance = Finance(sim, scenario['finance']) if 'finance' in scenario else None
         sim.covert = Covert(sim, scenario['covert']) if 'covert' in scenario else None
         if sim.covert is not None and sim.council is not None:
             sim.council.attach_covert(sim.covert)

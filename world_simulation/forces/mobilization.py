@@ -93,6 +93,9 @@ class Mobilization:
             dem = getattr(self.sim, 'demography', None)
             if dem is not None:
                 bounds.append(('labor', dem.working_people(rule['settlement'])))
+            labor_mod = getattr(self.sim, 'labor', None)
+            if labor_mod is not None and (rule['settlement'] or node) in self.sim.nodes:
+                bounds.append(('labor', labor_mod.free_for_new(rule['settlement'] or node, 'military')))
         if rule['money_per_person']:
             bounds.append(('money', max(0, self.sim.wallets.get(owner, 0) // rule['money_per_person'])))
         limit, reason = people, None

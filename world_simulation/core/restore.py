@@ -57,7 +57,7 @@ class CheckpointReader:
         require(integer(simulation.pending_days) and simulation.pending_days < simulation.days_per_turn,
                 'Некорректный остаток игровых дней')
         optional_state = {'reservations', 'evacuations', 'debts', 'scales', 'surveys', 'political_splits',
-                          'store_losses'}
+                          'store_losses', 'money_external'}
         require(set(state) - optional_state - simulation.politics.state_fields == set(simulation.snapshot()),
                 'Неизвестный состав сохранённого состояния')
         simulation.politics.restore(state)
@@ -90,6 +90,23 @@ class CheckpointReader:
             simulation.infrastructure.restore(state.get('infrastructure'), data['journal'], simulation.turn)
         if simulation.climate is not None:
             simulation.climate.restore(state.get('climate'), data['journal'], completed)
+        if simulation.labor is not None:
+            simulation.labor.restore(state.get('labor'), data['journal'], data.get('planning', ()))
+        if simulation.recipes is not None:
+            simulation.recipes.restore(state.get('recipes'), data['journal'], data.get('planning', ()))
+        if simulation.market_pricing is not None:
+            simulation.market_pricing.restore(state.get('market_pricing'), data['journal'], data.get('planning', ()),
+                                              state.get('reservations', {}))
+        if simulation.fiscal is not None:
+            simulation.fiscal.restore(state.get('fiscal'), data['journal'], data.get('planning', ()))
+        if simulation.finance is not None:
+            simulation.finance.restore(state.get('finance'), data['journal'], data.get('planning', ()))
+        ext_in = sum(e['amount'] for r in data['journal'] for e in r['entries'] if e['kind'] == 'money_emitted')
+        ext_in += sum(e['amount'] for e in data.get('planning', ()) if e['kind'] == 'money_emitted')
+        ext_out = sum(e['amount'] for r in data['journal'] for e in r['entries'] if e['kind'] == 'fiscal_external')
+        ext_out += sum(e['amount'] for e in data.get('planning', ()) if e['kind'] == 'fiscal_external')
+        require(state.get('money_external', 0) == ext_in - ext_out, 'Баланс внешней эмиссии денег расходится с журналом')
+        simulation.money_external = ext_in - ext_out
         require(simulation.balance_ok(), 'Контрольная точка нарушает баланс ресурсов')
         simulation.journal = data['journal']
         if 'strategy' in data:

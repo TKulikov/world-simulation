@@ -1,0 +1,435 @@
+{
+  "version": 2,
+  "start": "0100-01-01",
+  "days_per_turn": 1,
+  "seed": 77,
+  "nodes": [
+    "шахта",
+    "долина",
+    "порт"
+  ],
+  "edges": {
+    "тракт_1": {
+      "nodes": [
+        "шахта",
+        "долина"
+      ],
+      "cost": 1
+    },
+    "тракт_2": {
+      "nodes": [
+        "долина",
+        "порт"
+      ],
+      "cost": 1
+    }
+  },
+  "routes": {
+    "тракт": {
+      "edges": [
+        "тракт_1",
+        "тракт_2"
+      ],
+      "authority": "west"
+    }
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "шахта": {
+        "label": "шахта",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "west"
+      },
+      "долина": {
+        "label": "долина",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "west"
+      },
+      "порт": {
+        "label": "порт",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "east"
+      }
+    },
+    "links": {
+      "тракт_1": {
+        "nodes": [
+          "шахта",
+          "долина"
+        ],
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "edge": "тракт_1"
+      },
+      "тракт_2": {
+        "nodes": [
+          "долина",
+          "порт"
+        ],
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "edge": "тракт_2"
+      }
+    }
+  },
+  "wallets": {
+    "west": 200,
+    "east": 200
+  },
+  "stores": {
+    "склад_руды": {
+      "owner": "west",
+      "node": "шахта",
+      "grain": 60,
+      "resource": "руда"
+    },
+    "амбар_шахты": {
+      "owner": "west",
+      "node": "шахта",
+      "grain": 200,
+      "resource": "grain"
+    },
+    "склад_угля": {
+      "owner": "west",
+      "node": "долина",
+      "grain": 40,
+      "resource": "уголь"
+    },
+    "склад_концентрата": {
+      "owner": "west",
+      "node": "долина",
+      "grain": 0,
+      "resource": "концентрат"
+    },
+    "склад_металла": {
+      "owner": "west",
+      "node": "долина",
+      "grain": 0,
+      "resource": "металл"
+    },
+    "амбар_долины": {
+      "owner": "west",
+      "node": "долина",
+      "grain": 200,
+      "resource": "grain"
+    },
+    "склад_изделий": {
+      "owner": "east",
+      "node": "порт",
+      "grain": 0,
+      "resource": "изделие"
+    },
+    "амбар_порта": {
+      "owner": "east",
+      "node": "порт",
+      "grain": 200,
+      "resource": "grain"
+    }
+  },
+  "production_sites": {
+    "склад_руды": {
+      "amount": 6,
+      "starts": 1
+    },
+    "склад_угля": {
+      "amount": 3,
+      "starts": 1
+    },
+    "амбар_шахты": {
+      "amount": 20,
+      "starts": 1
+    },
+    "амбар_долины": {
+      "amount": 25,
+      "starts": 1
+    },
+    "амбар_порта": {
+      "amount": 25,
+      "starts": 1
+    }
+  },
+  "offers": {},
+  "caravans": {},
+  "depots": {},
+  "actors": {
+    "west": {
+      "provenance": "example",
+      "resources": {
+        "люди": 80,
+        "инструменты": 300
+      },
+      "goals": [],
+      "actions": []
+    },
+    "east": {
+      "provenance": "example",
+      "resources": {
+        "люди": 60,
+        "инструменты": 100
+      },
+      "goals": [],
+      "actions": []
+    }
+  },
+  "credit_limits": {
+    "west": 100,
+    "east": 100
+  },
+  "troop_types": {
+    "воин": {
+      "branch": "пехота",
+      "quality": 100,
+      "speed": 1,
+      "recruit_from": "люди",
+      "rations": 1,
+      "training_turns": 0
+    }
+  },
+  "formations": {
+    "отряд_0": {
+      "owner": "west",
+      "node": "шахта",
+      "control": 1,
+      "troops": {
+        "воин": 10
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "отряд_1": {
+      "owner": "west",
+      "node": "долина",
+      "control": 1,
+      "troops": {
+        "воин": 10
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "отряд_2": {
+      "owner": "east",
+      "node": "порт",
+      "control": 1,
+      "troops": {
+        "воин": 10
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    }
+  },
+  "units": {
+    "отряд_0": {
+      "role": "стража",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "routes": [
+        "тракт"
+      ]
+    },
+    "отряд_1": {
+      "role": "стража",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "routes": [
+        "тракт"
+      ]
+    },
+    "отряд_2": {
+      "role": "стража",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "routes": [
+        "тракт"
+      ]
+    }
+  },
+  "reinforcement_sites": {
+    "долина": {
+      "troops": {
+        "воин": {
+          "actor": "west",
+          "store": "амбар_долины",
+          "cost": 1,
+          "amount": 20,
+          "authorized": []
+        }
+      }
+    }
+  },
+  "settlements": {
+    "шахта": {
+      "store": "амбар_шахты",
+      "population": 60,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 12,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    },
+    "долина": {
+      "store": "амбар_долины",
+      "population": 80,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 12,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    },
+    "порт": {
+      "store": "амбар_порта",
+      "population": 70,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 12,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    }
+  },
+  "unit_orders": [],
+  "labor": {
+    "workers": {
+      "шахта": 60,
+      "долина": 80,
+      "порт": 70
+    },
+    "alpha": 1.0,
+    "priority": [
+      "military",
+      "training",
+      "construction",
+      "production"
+    ],
+    "skills": {
+      "рабочий": {
+        "rank": 0,
+        "share": 0.85
+      },
+      "мастер": {
+        "rank": 1,
+        "share": 0.15,
+        "train_turns": 3,
+        "train_cost": {
+          "инструменты": 2
+        }
+      }
+    },
+    "sector_workers": {
+      "долина": {
+        "транспорт": 5
+      }
+    },
+    "training": [
+      {
+        "id": "школа_порта",
+        "node": "порт",
+        "skill": "мастер",
+        "payer": "west",
+        "size": 4,
+        "interval": 4,
+        "starts": 1
+      }
+    ]
+  },
+  "recipes": {
+    "обогащение": {
+      "inputs": [
+        {
+          "store": "склад_руды",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "store": "склад_концентрата",
+          "amount": 4
+        }
+      ],
+      "duration": 1,
+      "workers": 4,
+      "skill": "рабочий",
+      "node": "долина",
+      "interval": 1
+    },
+    "плавка": {
+      "inputs": [
+        {
+          "store": "склад_концентрата",
+          "amount": 2
+        },
+        {
+          "store": "склад_угля",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "store": "склад_металла",
+          "amount": 5
+        }
+      ],
+      "duration": 2,
+      "workers": 6,
+      "skill": "рабочий",
+      "efficiency": 0.8,
+      "season_factors": {
+        "зима": 0.5
+      },
+      "node": "долина",
+      "interval": 1
+    },
+    "сборка": {
+      "inputs": [
+        {
+          "store": "склад_металла",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "store": "склад_изделий",
+          "amount": 3
+        }
+      ],
+      "duration": 2,
+      "workers": 8,
+      "skill": "мастер",
+      "node": "порт",
+      "interval": 1
+    }
+  },
+  "mobilization": {
+    "sites": {
+      "долина": {
+        "troop": "воин",
+        "settlement": "долина",
+        "service_turns": 10,
+        "money_per_person": 0
+      }
+    }
+  }
+}
