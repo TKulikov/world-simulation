@@ -13,6 +13,7 @@ from world_simulation.strategy.plans import ActorReport, validate_reports
 from world_simulation.transport.records import DestinationEvent, PermitEvent, RoadEvent
 from world_simulation.world.geography import ScaleEvent
 from world_simulation.world.records import Intervention, KitOrder
+from world_simulation.world.effects import EffectEvent, effect_event_record
 from world_simulation.world.surveys import SurveyResult
 
 if TYPE_CHECKING:
@@ -52,6 +53,8 @@ class ScenarioEvents:
         if sim.world is not None:
             sources['crisis_orders'] = (Intervention, sim.world.orders, sim.world.validate_orders)
             sources['kit_orders'] = (KitOrder, sim.world.kit_orders, sim.world.validate_kits)
+        if sim.effects is not None:
+            sources['effect_events'] = (EffectEvent, sim.effects.events, sim.effects.validate_events)
         require(bool(document) and set(document) <= sources.keys()
                 and all(isinstance(value, list) and all(isinstance(row, dict) for row in value)
                         for value in document.values()),
@@ -68,6 +71,6 @@ class ScenarioEvents:
             current = sources[key][1]
             current.extend(events)
             serialize = {'political_events': PoliticalEvent.record, 'war_events': WarEvent.record,
-                         'actor_reports': ActorReport.record,
+                         'actor_reports': ActorReport.record, 'effect_events': effect_event_record,
                          'unit_orders': UnitOrder.record}.get(key, asdict)
             sim.scenario[key] = [serialize(event) for event in current]

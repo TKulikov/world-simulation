@@ -34,6 +34,7 @@ class Simulation:
         self.inventory = Inventory(self)
         self.checkpoints = SimulationCheckpoint(self)
         self.reporting = SimulationReports(self)
+        self.effects = None
         ScenarioLoader(self).load(scenario)
         self.order_budget = None
         self.pending_days = 0
@@ -94,6 +95,8 @@ class Simulation:
             self.recon.deliver()
         self.production.advance(self.turn)
         self.scales.step(self.turn, self.note)
+        if self.effects is not None:
+            self.effects.advance_turn(self.turn, self.note)
         if self.surveys is not None:
             self.surveys.step(self.turn, self.note)
         self.fleet.reports.deliver()
@@ -111,6 +114,7 @@ class Simulation:
                     self.succession.apply_split(split)
             self.politics.advance()
             self.council.advance(self.turn, self.note)
+            self.allegiances.feudal.advance_tribute(self.note)
         self.settlements.sync_control()
         if self.units is not None:
             self.units.retreats.prune(self.note)
@@ -155,7 +159,7 @@ class Simulation:
         self.allegiances.devastation.advance()
         if self.contacts is not None:
             self.contacts.step(self.turn, self.note,
-                               {node for node, scale in self.scales.focus.items() if scale == 'pf2e'},
+                               self.scales.tactical_nodes(),
                                occupied)
             if self.units is not None:
                 self.units.retreats.advance(self.note)
@@ -253,6 +257,13 @@ class Simulation:
 
     def inventory_totals(self) -> dict[str, int]:
         return self.inventory.inventory_totals()
+
+    def inventory_losses(self) -> dict[str, int]:
+        result = dict(self.inventory.extra_destroyed)
+        if self.resources is not None:
+            for resource, amount in self.resources.destroyed.items():
+                result[resource] = result.get(resource, 0) + amount
+        return result
 
     def balance_ok(self) -> bool:
         return self.inventory.balance_ok() and (

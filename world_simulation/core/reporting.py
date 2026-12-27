@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import asdict
 from typing import TYPE_CHECKING
 
+from world_simulation.core.compat import legacy_source_view_key
 from world_simulation.core.dispatcher import Commitment, record_id
 from world_simulation.core.model import require
 from world_simulation.forces.battles import DISPUTE_OBJECTIVE
@@ -90,7 +91,7 @@ class SimulationReports:
     def summary(self) -> dict:
         sim = self.sim
         recent = sim.journal[-1] if sim.journal else None
-        changes = {'darkness_event', 'mobile_threat', 'front', 'crisis_effect', 'crisis_transfer', 'contact', 'battle', 'battle_pending', 'booking_cancelled', 'debt_overdue', 'political_vote',
+        changes = {'darkness_event', 'mobile_threat', 'front', 'crisis_effect', 'crisis_transfer', 'contact', 'battle', 'battle_pending', 'booking_cancelled', 'debt_overdue', 'political_vote', 'effect_applied',
                    'actor_treaty', 'actor_split', 'political_crisis', 'political_support',
                    'political_independence', 'political_recognition', 'shortage',
                    'political_service', 'political_local_service', 'political_control', 'political_coalition',
@@ -150,7 +151,7 @@ class SimulationReports:
             **({'domain': sim.world.domain.snapshot()} if sim.world and sim.world.domain else {}),
             **({'mobile_threats': roaming} if sim.world and (roaming := {
                 key: domain.snapshot() for key, domain in sim.world.domains.items()
-                if domain.kind == 'roaming' and sim.world.fronts[key].status == 'active'
+                if not domain.primary and sim.world.fronts[key].status == 'active'
             }) else {}),
             **({'political_weight': sim.allegiances.weight()} if sim.allegiances.regions else {}),
             **({'wars': war_summary(sim.wars, sim.journal)} if sim.wars.enabled else {}),
@@ -187,8 +188,8 @@ class SimulationReports:
                            if entry['kind'] == 'report' and 'Противоречивое' in entry['text']]
                           if recent else []),
             'gm_requests': list(pending.values()) + dispute_requests + [
-                {'node': node, 'scale': 'pf2e', 'text': 'Требуется исход детальной сцены'}
-                for node, scale in sim.scales.focus.items() if scale == 'pf2e'
+                {'node': node, 'scale': scale, 'text': 'Требуется исход детальной сцены'}
+                for node, scale in sim.scales.focus.items() if sim.scales.is_tactical(node)
             ] + ([{'crisis': key, 'node': sim.world.fronts[key].location or front.node, 'scene': front.scene,
                    'toward': front.toward, 'author_intent': front.author_intent}
                   for key, front in sim.world.crises.items() if front.scene is not None
@@ -259,7 +260,7 @@ class SimulationReports:
             },
             'goals': [asdict(goal) for goal in view.goals],
             'projects': [asdict(project) for project in view.projects],
-            'mana': view.mana,
+            legacy_source_view_key(): view.mana,
             'posts': ({key: holder for key, holder in sim.contacts.holders.items()
                        if sim.contacts.posts[key].owner == actor} if sim.contacts is not None else {}),
             'relations': view.relations,

@@ -304,7 +304,7 @@ class UnitCommands:
                     roster.battles.assaults[key] = assault
                     return True
             if order.via is not None:
-                if unit.mobility != 'ground' or not roster.movement.local_path([form.node, *order.via, target]):
+                if not roster.mobility.can_march(key) or not roster.movement.local_path([form.node, *order.via, target]):
                     return False
                 target = order.via[0]
             emergency = (order.action == 'retreat' and order.via is None and unit.reserve < unit.upkeep
@@ -332,7 +332,7 @@ class UnitCommands:
                           if set(record.nodes) == {form.node, target}]
             if key in roster.retreats.active:
                 candidates.sort(key=lambda name: roster.simulation.edges[name].cost)
-            if emergency and roster.simulation.scales.focus.get(target) == 'pf2e':
+            if emergency and roster.simulation.scales.is_tactical(target):
                 return False
             edge = next((edge for edge in candidates if roster.movement.allowed(unit, edge, form.owner)
                          and (not emergency or roster.simulation.edges[edge].cost <= speed)), None)

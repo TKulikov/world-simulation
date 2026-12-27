@@ -40,7 +40,7 @@ class Retreats:
 
     def affected(self, key, *, crossing):
         unit = self.units.units.get(key)
-        return (unit is not None and unit.mobility == 'ground' and self.units.forms[key].troops
+        return (unit is not None and self.sim.mobility.ground_capable(key) and self.units.forms[key].troops
                 and (crossing or key not in self.active))
 
     def defeat(self, war, winner, sides, node, note, *, approaches=(), crossing=False):
@@ -96,7 +96,7 @@ class Retreats:
     def safe_destination(self, key, target):
         state = self.active[key]
         sim, units = self.sim, self.units
-        return (target not in state.approaches and sim.scales.focus.get(target) != 'pf2e'
+        return (target not in state.approaches and not sim.scales.is_tactical(target)
                 and units.node_holder(target) in (None, state.owner)
                 and sim.politics.allows_move(state.owner, target, units.units[key])
                 and not any(sim.wars.hostile(state.owner, form.owner) and units.contacts.present(other, target)
@@ -108,7 +108,7 @@ class Retreats:
         units, sim = self.units, self.sim
         unit = units.units[key]
         speed = units.movement.speed(key)
-        if not speed or unit.target is not None or sim.scales.focus.get(state.node) == 'pf2e':
+        if not speed or unit.target is not None or sim.scales.is_tactical(state.node):
             return []
         choices = {}
         for edge, road in sim.edges.items():
@@ -151,8 +151,8 @@ class Retreats:
     def surrender_to(self, key, *, verify=False):
         units = self.units
         form, unit = units.forms[key], units.units[key]
-        if (not form.troops or unit.mobility != 'ground' or unit.target is not None
-                or self.sim.scales.focus.get(form.node) == 'pf2e'
+        if (not form.troops or not self.sim.mobility.ground_capable(key) or unit.target is not None
+                or self.sim.scales.is_tactical(form.node)
                 or self.sim.allegiances.commander(key, form.owner) != form.owner):
             return None
         if state := self.active.get(key):
@@ -178,7 +178,7 @@ class Retreats:
         self.surrenders.clear()
         for key, state in sorted(self.active.items()):
             unit = self.units.units[key]
-            if key in captures or self.sim.scales.focus.get(state.node) == 'pf2e':
+            if key in captures or self.sim.scales.is_tactical(state.node):
                 continue
             blocked = unit.target is None and not self.exits(key)
             turns = state.blocked_turns + 1 if blocked else 0

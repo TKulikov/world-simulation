@@ -31,7 +31,7 @@ class SiegeParks:
         self.units = simulation.units
         self.definitions = named_records({'siege_parks': definitions}, 'siege_parks', ParkDefinition)
         for key, definition in self.definitions.items():
-            require(key in self.units.units and self.units.units[key].mobility == 'ground'
+            require(key in self.units.units and self.sim.mobility.ground_capable(key)
                     and isinstance(definition.store, str) and definition.store in simulation.stores
                     and combat_rating(definition.damage) and definition.damage > 0
                     and integer(definition.cost, 1) and integer(definition.deploy_turns, 1),
@@ -80,7 +80,7 @@ class SiegeParks:
     def use(self, key, order, note):
         deployment = self.active.get(key)
         if (deployment is None or order.target != deployment.target or order.turn < deployment.ready_turn
-                or self.sim.scales.focus.get(order.target) == 'pf2e'
+                or self.sim.scales.is_tactical(order.target)
                 or order.authority != deployment.authority or not self.matches(key, deployment, established=True)
                 or not self.supplied(key) or not self.sim.fortifications.remaining(order.target)):
             return False

@@ -55,7 +55,7 @@ class OccupationPolicy:
         for key, unit in units.units.items():
             form = units.forms.get(key)
             if (form is not None and form.owner == holder and form.troops
-                    and unit.mobility == 'ground' and key not in units.retreats.active
+                    and self.sim.mobility.ground_capable(key) and key not in units.retreats.active
                     and units.contacts.present(key, node)):
                 total += sum(form.troops.values())
         return total
@@ -81,7 +81,7 @@ class OccupationPolicy:
 
     def advance(self, note):
         for node, rule in sorted(self.rules.items()):
-            if self.sim.scales.focus.get(node) == 'pf2e':
+            if self.sim.scales.is_tactical(node):
                 continue
             row = self.states[node]
             info = self.conditions(node)

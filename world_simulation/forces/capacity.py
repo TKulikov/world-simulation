@@ -70,7 +70,7 @@ class RoadCapacity:
         graph = {}
         for edge_key, edge in self.sim.edges.items():
             if roster.movement.allowed(unit, edge_key, owner) and all(
-                    roster.node_holder(end) in (None, owner) and self.sim.scales.focus.get(end) != 'pf2e'
+                    roster.node_holder(end) in (None, owner) and not self.sim.scales.is_tactical(end)
                     for end in edge.nodes):
                 left, right = edge.nodes
                 seasons = getattr(self.sim, 'seasons', None)

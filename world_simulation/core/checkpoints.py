@@ -29,6 +29,8 @@ class SimulationCheckpoint:
                 for key, caravan in sim.caravans.items()
             },
             'closed_edges': sorted(sim.closed),
+            **({'store_losses': dict(sim.inventory.extra_destroyed)} if sim.inventory.extra_destroyed else {}),
+            **({'effects': sim.effects.snapshot()} if sim.effects is not None else {}),
             **({'surveys': sim.surveys.snapshot()} if sim.surveys is not None and (sim.surveys.requests or sim.surveys.findings) else {}),
             **({'recon': sim.recon.snapshot()} if sim.recon is not None else {}),
             **({'units': sim.units.snapshot()} if sim.units is not None else {}),

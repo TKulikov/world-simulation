@@ -1,0 +1,88 @@
+{
+  "provider": "mock",
+  "fallback": "wait",
+  "mock": {
+    "east": {
+      "1": {
+        "reason": "Ожидание хода переговоров.",
+        "objective": "Подготовить предложение",
+        "review_turn": 2,
+        "steps": [
+          {
+            "id": "e_wait",
+            "op": "wait",
+            "args": {},
+            "earliest": 1,
+            "after": []
+          }
+        ]
+      },
+      "2": {
+        "reason": "Предложение договора подчинения.",
+        "objective": "Заключить договор",
+        "review_turn": 8,
+        "steps": [
+          {
+            "id": "offer",
+            "op": "action",
+            "args": {
+              "action": "предложить протекторат"
+            },
+            "earliest": 2,
+            "after": []
+          }
+        ]
+      }
+    },
+    "west": {
+      "1": {
+        "reason": "Применение эффекта по известной цели.",
+        "objective": "Снизить готовность защитника переправы",
+        "review_turn": 3,
+        "steps": [
+          {
+            "id": "pulse",
+            "op": "action",
+            "args": {
+              "action": "импульс по страже"
+            },
+            "earliest": 1,
+            "after": []
+          }
+        ]
+      },
+      "3": {
+        "reason": "Повтор импульса после перезарядки.",
+        "objective": "Ослабить защитника ещё раз",
+        "review_turn": 4,
+        "steps": [
+          {
+            "id": "pulse2",
+            "op": "action",
+            "args": {
+              "action": "импульс по страже"
+            },
+            "earliest": 3,
+            "after": []
+          }
+        ]
+      },
+      "4": {
+        "reason": "Принятие предложения договора.",
+        "objective": "Принять протекторат",
+        "review_turn": 9,
+        "steps": [
+          {
+            "id": "accept",
+            "op": "action",
+            "args": {
+              "action": "принять протекторат"
+            },
+            "earliest": 4,
+            "after": []
+          }
+        ]
+      }
+    }
+  }
+}

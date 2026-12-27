@@ -429,7 +429,7 @@ class Contacts:
         pending_nodes = {node for node, _ in self.pending}
         for node, groups in sorted(by_node.items()):
             if (node in assault_targets or node in scene_nodes or node in pending_nodes
-                    or sim.scales.focus.get(node) == 'pf2e'):
+                    or sim.scales.is_tactical(node)):
                 continue
             sides = {owner: sorted(keys) for owner, keys in sorted(groups.items()) if keys}
             owners = sorted(sides)

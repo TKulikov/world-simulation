@@ -56,7 +56,8 @@ class CheckpointReader:
         simulation.pending_days = data.get('pending_days', 0)
         require(integer(simulation.pending_days) and simulation.pending_days < simulation.days_per_turn,
                 'Некорректный остаток игровых дней')
-        optional_state = {'reservations', 'evacuations', 'debts', 'scales', 'surveys', 'political_splits'}
+        optional_state = {'reservations', 'evacuations', 'debts', 'scales', 'surveys', 'political_splits',
+                          'store_losses'}
         require(set(state) - optional_state - simulation.politics.state_fields == set(simulation.snapshot()),
                 'Неизвестный состав сохранённого состояния')
         simulation.politics.restore(state)
@@ -125,6 +126,10 @@ class CheckpointReader:
         require(set(state['wallets']) == set(simulation.wallets)
                 and all(integer(amount) for amount in state['wallets'].values()), 'Неверные остатки казны')
         simulation.wallets = dict(state['wallets'])
+        losses = state.get('store_losses', {})
+        require(isinstance(losses, dict) and all(isinstance(r, str) and integer(v) for r, v in losses.items()),
+                'Некорректный учёт потерянных запасов эффектов')
+        simulation.inventory.extra_destroyed = dict(losses)
         store_resources = {key: store.resource for key, store in simulation.stores.items()}
         initial_depots = simulation.depots
         caravan_resources = {key: store_resources[caravan.destination] for key, caravan in simulation.caravans.items()}
@@ -251,7 +256,7 @@ class CheckpointReader:
         if simulation.war_goals is not None:
             simulation.war_goals.restore(state.get('war_goals'), data['journal'])
         if simulation.allegiances.enabled:
-            simulation.allegiances.restore(state['allegiances'])
+            simulation.allegiances.restore(state['allegiances'], data['journal'])
         if simulation.fortifications is not None:
             simulation.fortifications.restore(state['fortifications'], data['journal'])
         if simulation.units is not None:
@@ -295,6 +300,8 @@ class CheckpointReader:
                                           data.get('planning', ()))
         if simulation.irregular is not None:
             simulation.irregular.restore(state.get('irregular'), data['journal'])
+        if simulation.effects is not None:
+            simulation.effects.restore(state.get('effects'), data['journal'], data.get('planning', ()))
         if simulation.siege_parks is not None:
             simulation.siege_parks.restore(state['siege_parks'])
         if simulation.recon is not None:

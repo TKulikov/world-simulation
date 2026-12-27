@@ -90,7 +90,7 @@ class Movement:
                 continue
             visited.add(node)
             for target, cost, edge in graph.get(node, ()):
-                if (target in visited or sim.scales.focus.get(target) == 'pf2e'
+                if (target in visited or sim.scales.is_tactical(target)
                         or roster.entry_restricted(target, form.owner)
                         or not sim.politics.allows_move(form.owner, target, unit)):
                     continue
@@ -101,7 +101,7 @@ class Movement:
     def start_march(self, key, order, note):
         roster = self.roster
         unit = roster.units[key]
-        if (unit.mobility != 'ground' or unit.target is not None or unit.reserve < unit.upkeep
+        if (not roster.mobility.can_march(key) or unit.target is not None or unit.reserve < unit.upkeep
                 or key in roster.contacts.holders.values()):
             return False
         plan = self.march_path(key, order.target)
@@ -236,7 +236,7 @@ class Movement:
         if unit.mobility == 'flight':
             return unit.reserve >= unit.upkeep
         if key in roster.retreats.active and (
-                sim.scales.focus.get(roster.forms[key].node) == 'pf2e'
+                sim.scales.is_tactical(roster.forms[key].node)
                 or not roster.retreats.safe_destination(key, unit.target)):
             return False
         if key not in roster.battles.assaults and roster.entry_restricted(unit.target, owner):
@@ -248,7 +248,7 @@ class Movement:
         return self.allowed(unit, unit.edge, owner) and (
             unit.reserve >= unit.upkeep or unit.retreating
             and roster.supply_crises.allows_withdrawal(key, unit.target)
-            and sim.edges[unit.edge].cost <= speed and sim.scales.focus.get(unit.target) != 'pf2e')
+            and sim.edges[unit.edge].cost <= speed and not sim.scales.is_tactical(unit.target))
 
     def crossing_sides(self, turn, edge, groups):
         """Разделяем независимые встречи. В прежних сценариях был один контакт на ребро."""
@@ -287,7 +287,7 @@ class Movement:
         for key, unit in sorted(roster.units.items()):
             if (unit.edge is not None and key not in escorts
                     and (roster.simulation.wars.enabled or key not in roster.battles.assaults)
-                    and roster.simulation.scales.focus.get(unit.target) != 'pf2e'
+                    and not roster.simulation.scales.is_tactical(unit.target)
                     and self.can_advance(key, unit)):
                 approaches.setdefault(unit.edge, []).append(key)
         occupied = set()
@@ -344,7 +344,7 @@ class Movement:
         assault_arrival = False
         if unit.target is not None:
             if key in roster.retreats.active and any(
-                    roster.simulation.scales.focus.get(node) == 'pf2e' for node in (form.node, unit.target)):
+                    roster.simulation.scales.is_tactical(node) for node in (form.node, unit.target)):
                 # Ведущий временно ведёт сцену на одном из концов дороги. Пройденная часть сохраняется.
                 return False
             flying = unit.mobility == 'flight'
@@ -359,7 +359,7 @@ class Movement:
                 note('unit_blocked', key, 'Перелёт прерван' if flying else 'Формирование остановлено на ребре',
                      **({'crisis': hazard} if hazard is not None else {}),
                      **({'siege': blockade} if blockade is not None else {}))
-            elif roster.simulation.scales.focus.get(unit.target) != 'pf2e':
+            elif not roster.simulation.scales.is_tactical(unit.target):
                 cap = roster.simulation.capacity
                 if (cap is not None and not flying and unit.edge in cap.limits
                         and not cap.take('unit', key, unit.edge)):

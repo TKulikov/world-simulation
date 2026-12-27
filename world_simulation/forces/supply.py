@@ -80,7 +80,7 @@ class UnitSupply:
         form, unit = roster.forms[key], roster.units[key]
         if (not self.field_depots or not form.troops or unit.target is not None or key in roster.marches
                 or key in roster.retreats.active
-                or key in roster.battles.assaults or sim.scales.focus.get(form.node) == 'pf2e'):
+                or key in roster.battles.assaults or sim.scales.is_tactical(form.node)):
             return {}
         holder = roster.node_holder(form.node)
         accords = sim.allegiances.accords

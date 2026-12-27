@@ -58,7 +58,7 @@ def regional_map(data, nodes, edges, owners, fortifications=()):
     return data
 
 
-SCALES = frozenset({'continental', 'regional', 'hex', 'pf2e'})
+from world_simulation.core.compat import LEGACY_SCALE_NAMES, legacy_tactical_scale
 
 
 @dataclass(frozen=True)
@@ -71,15 +71,28 @@ class ScaleEvent:
 class Scales:
     def __init__(self, data, nodes):
         self.nodes = set(nodes)
+        self.tactical_profile = data.get('tactical_profile', legacy_tactical_scale())
+        extra = data.get('allowed_scales', [])
+        require(isinstance(self.tactical_profile, str) and self.tactical_profile
+                and isinstance(extra, list) and all(isinstance(s, str) and s for s in extra),
+                'scale: некорректный тактический профиль или список масштабов')
+        self.allowed = set(LEGACY_SCALE_NAMES) | set(extra) | {self.tactical_profile}
+        self.tactical = frozenset({self.tactical_profile})
         self.focus: dict[str, str] = {}
         self.events = [ScaleEvent(**record) for record in data.get('scale_events', [])]
         self.validate(self.events)
+
+    def is_tactical(self, node):
+        return self.focus.get(node) in self.tactical
+
+    def tactical_nodes(self):
+        return {node for node in self.focus if self.is_tactical(node)}
 
     def validate(self, events):
         seen = set()
         for event in events:
             key = (event.turn, event.node)
-            require(integer(event.turn, 1) and event.node in self.nodes and event.scale in SCALES
+            require(integer(event.turn, 1) and event.node in self.nodes and event.scale in self.allowed
                     and key not in seen, 'Некорректная или повторная смена масштаба')
             seen.add(key)
 
@@ -91,5 +104,5 @@ class Scales:
 
     def restore(self, focus):
         require(isinstance(focus, dict) and focus.keys() <= self.nodes
-                and all(scale in SCALES for scale in focus.values()), 'Некорректный масштаб сохранения')
+                and all(scale in self.allowed for scale in focus.values()), 'Некорректный масштаб сохранения')
         self.focus = dict(focus)

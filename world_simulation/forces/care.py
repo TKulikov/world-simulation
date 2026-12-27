@@ -112,7 +112,7 @@ class WoundedCare:
             if edge_key in blocked_edges or sim.road_hazard(edge_key) is not None:
                 continue
             left, right = edge.nodes
-            if sim.scales.focus.get(left) == 'pf2e' or sim.scales.focus.get(right) == 'pf2e':
+            if sim.scales.is_tactical(left) or sim.scales.is_tactical(right):
                 continue
             graph.setdefault(left, []).append(right)
             graph.setdefault(right, []).append(left)

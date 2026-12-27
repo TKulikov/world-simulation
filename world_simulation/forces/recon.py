@@ -55,7 +55,7 @@ class Recon:
         return found
 
     def add(self, gathered, actor, node, source, kind, exclude_owner):
-        if self.sim.scales.focus.get(node) == 'pf2e':
+        if self.sim.scales.is_tactical(node):
             return
         key = (actor, node)
         slot = gathered.setdefault(key, {'sources': set(), 'reliability': 0, 'units': {}, 'kinds': set()})

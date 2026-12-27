@@ -114,8 +114,9 @@ class ActorActions:
                 council.note('actor_blocked', actor, 'Действие больше недоступно', action=action.id)
                 return False
             for source, amount in action.mana.items():
-                council.energy.spend_mana(source, amount)
-                council.note('mana_spent', actor, 'Израсходована мана источника', source=source, amount=amount)
+                council.energy.spend_source(source, amount)
+                council.note(council.energy.spend_event, actor, council.energy.spend_text,
+                             source=source, amount=amount)
             for key, cost in action.cost.items():
                 pool[key] -= cost
                 council.net_production[key] = council.net_production.get(key, 0) - cost

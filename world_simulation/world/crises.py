@@ -1,9 +1,11 @@
 """Мировые события и свидетельства в общем календаре."""
 
+from dataclasses import replace
+
+from world_simulation.core.compat import legacy_kit_resource, parse_crisis_payload
 from world_simulation.core.dispatcher import MessageQueue
 from world_simulation.core.model import integer, named_records, require
-from world_simulation.economy.resources import CRYSTALS
-from world_simulation.world.darkness import MobileDomain
+from world_simulation.world.mobile_domain import MobileDomain
 from world_simulation.world.equipment import Equipment
 from world_simulation.world.progression import CrisisProgression
 from world_simulation.world.records import (
@@ -21,7 +23,9 @@ class World:
         self.edges = data.get('edges', {})
         self.personalities = named_records(data, 'personalities', Personality) if 'personalities' in data else {}
         self.allocations: dict[str, KitOrder] = {}
-        self.kits = named_records(data, 'elite_kits', Kit) if 'elite_kits' in data else {}
+        raw_kits = named_records(data, 'elite_kits', Kit) if 'elite_kits' in data else {}
+        self.kits = {key: (kit if kit.resource is not None else replace(kit, resource=legacy_kit_resource()))
+                     for key, kit in raw_kits.items()}
         actors = council.resources if council is not None else {}
         for key, person in self.personalities.items():
             require(key in actors and isinstance(person.source, str) and person.source
@@ -35,13 +39,14 @@ class World:
         carriers = set()
         for key, kit in self.kits.items():
             require(kit.owner in actors and isinstance(kit.source, str) and kit.source
-                    and isinstance(kit.mandate, str) and kit.mandate and kit.resource == 'singularity'
+                    and isinstance(kit.mandate, str) and kit.mandate and isinstance(kit.resource, str) and kit.resource
                     and (kit.overload is None or isinstance(kit.overload, str))
                     and (kit.carrier is None or kit.carrier in self.personalities and kit.carrier not in carriers),
                     f'{key}: некорректный комплект или носитель')
             if kit.carrier is not None:
                 carriers.add(kit.carrier)
-        self.crises = named_records(data, 'crises', Crisis) if 'crises' in data else {}
+        self.crises = (named_records({'crises': {key: parse_crisis_payload(row) for key, row in data['crises'].items()}},
+                                     'crises', Crisis) if 'crises' in data else {})
         self.fronts = {key: Front() for key in self.crises}
         self.messages = MessageQueue()
         self.reports = {actor: [] for actor in council.resources} if council else {}
@@ -77,9 +82,9 @@ class World:
                     f'{key}: некорректный список свидетелей')
             require(isinstance(crisis.mana_loss, dict) and all(
                 resources is not None and source in resources.sources and integer(amount, 1)
-                for source, amount in crisis.mana_loss.items()), f'{key}: неизвестный источник маны')
+                for source, amount in crisis.mana_loss.items()), f'{key}: неизвестный источник ресурса')
             require(isinstance(crisis.inventory_loss, dict) and all(
-                resources is not None and store in stores and stores[store].resource in CRYSTALS
+                resources is not None and store in stores and stores[store].resource in resources.crisis_losable
                 and integer(amount, 1) for store, amount in crisis.inventory_loss.items()),
                 f'{key}: некорректная утрата партии')
             require(isinstance(crisis.mine_blockade, list) and all(
@@ -106,9 +111,9 @@ class World:
             self.conditions[key] = triggers, counter
         self.domains = {key: MobileDomain(self, key, crisis.domain)
                         for key, crisis in self.crises.items() if crisis.domain}
-        darkness = [domain for domain in self.domains.values() if domain.kind == 'darkness']
-        require(len(darkness) <= 1, 'Ожидался один разлив тьмы')
-        self.domain = darkness[0] if darkness else None
+        primaries = [domain for domain in self.domains.values() if domain.primary]
+        require(len(primaries) <= 1, 'Ожидался не более чем один основной мобильный домен')
+        self.domain = primaries[0] if primaries else None
         council.domains = {domain.actor: domain for domain in self.domains.values()}
         require(len(council.domains) == len(self.domains), 'Одна угроза не может принадлежать двум фронтам')
         if self.domains:
@@ -128,7 +133,7 @@ class World:
             self.reports.setdefault(successor, list(self.reports.get(parent, [])))
 
     def snapshot(self):
-        roaming = {key: domain.snapshot() for key, domain in self.domains.items() if domain.kind == 'roaming'}
+        roaming = {key: domain.snapshot() for key, domain in self.domains.items() if not domain.primary}
         return {
             **({'domain': self.domain.snapshot()} if self.domain else {}),
             **({'mobile_threats': roaming} if roaming else {}),
@@ -160,7 +165,7 @@ class World:
             self.domain.restore(state["domain"])
         roaming = state.get('mobile_threats', {})
         require(isinstance(roaming, dict)
-                and roaming.keys() == {key for key, domain in self.domains.items() if domain.kind == 'roaming'},
+                and roaming.keys() == {key for key, domain in self.domains.items() if not domain.primary},
                 'Некорректное состояние мобильных угроз')
         for key, saved in roaming.items():
             self.domains[key].restore(saved)

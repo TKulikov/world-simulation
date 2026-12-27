@@ -68,7 +68,7 @@ class Battles:
     def ready(self, key):
         unit = self.units.units[key]
         service = self.units.simulation.service
-        return (unit.readiness > 0 and unit.mobility == 'ground' and key not in self.units.retreats.active
+        return (unit.readiness > 0 and self.units.mobility.can_assault(key) and key not in self.units.retreats.active
                 and (service is None or service.field_ready(key)))
 
     def position_bonus(self, node, defender, military_holder, defenders):
@@ -148,7 +148,7 @@ class Battles:
                          objective=result.objective)
                 continue
             live = self.live_claimants(node)
-            if self.units.simulation.scales.focus.get(node) == 'pf2e':
+            if self.units.simulation.scales.is_tactical(node):
                 del self.disputes[node]
                 note('assault_dispute_closed', node, 'Спор закрыт: узел в детальной сцене',
                      objective=DISPUTE_OBJECTIVE, reason='scale', sides=dispute.sides)
@@ -222,7 +222,7 @@ class Battles:
                 for (owner, _), attackers in sorted(groups.items()):
                     claimants.setdefault(owner, []).extend(attackers)
                 participants = {key for keys in claimants.values() for key in keys}
-                if (len(claimants) >= 2 and self.units.simulation.scales.focus.get(node) != 'pf2e'
+                if (len(claimants) >= 2 and not self.units.simulation.scales.is_tactical(node)
                         and not participants & occupied):
                     sides = {owner: sorted(keys) for owner, keys in sorted(claimants.items())}
                     dispute = AssaultDispute(node, sides, [*sorted(sides), None], turn)
@@ -241,7 +241,7 @@ class Battles:
             present = sorted(key for key, form in self.units.forms.items()
                              if form.owner == opponent and contacts.present(key, node)
                              and (irregular is None or not irregular.concealed(key)))
-            if (self.units.simulation.scales.focus.get(node) == 'pf2e'
+            if (self.units.simulation.scales.is_tactical(node)
                     or any(self.units.forms[key].scale != 'ordinary' or key not in self.units.units
                            for key in present)):
                 note('battle_pending', node, 'Бой за узел требует разрешения ведущего', attackers=attackers)
@@ -416,7 +416,7 @@ class Battles:
             return True
         present_enemies = [key for key, form in units.forms.items()
                            if form.owner in (opponent, *extra.keys()) and contacts.present(key, node)]
-        if (sim.scales.focus.get(node) == 'pf2e'
+        if (sim.scales.is_tactical(node)
                 or any(units.forms[key].scale != 'ordinary' or key not in units.units
                        for key in (*present_enemies, *(k for keys in attack_groups.values() for k in keys)))):
             note('battle_pending', node, 'Бой за узел требует разрешения ведущего',

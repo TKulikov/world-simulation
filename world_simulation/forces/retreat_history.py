@@ -18,7 +18,7 @@ def check_snapshot(retreats, state, posts, tracked=True):
     for key, record in retreats.active.items():
         form, unit = units['formations'].get(key), units['units'].get(key)
         require(form and form['node'] == record.node and form['owner'] == record.owner and form['troops']
-                and unit and unit.get('mobility', 'ground') == 'ground'
+                and unit and retreats.sim.mobility.ground_capable(key)
                 and (unit['target'] is None and not unit['retreating']
                      or unit['target'] is not None and unit['retreating'] and not record.blocked_turns
                      and unit['target'] not in record.approaches)
@@ -41,7 +41,7 @@ def check_defeat(retreats, turn, event, battle, state, reports):
             and isinstance(owner, str) and isinstance(opponent, str)
             and battle['winner'] == opponent and retreats.sim.wars.between(owner, opponent) == war
             and key in battle['sides'].get(owner, ()) and form and form['owner'] == owner
-            and node == form['node'] and unit and unit.get('mobility', 'ground') == 'ground'
+            and node == form['node'] and unit and retreats.sim.mobility.ground_capable(key)
             and combat_rating(before), 'Неверные участники отхода после боя')
     withdrawal = not battle.get('crossing') and node == battle['subject']
     require(event.get('withdrawal') is withdrawal and combat_rating(event.get('readiness'))
@@ -68,7 +68,7 @@ def check_capture(retreats, event, state, orders, previous, surrendered):
     require(isinstance(war, str) and war in rules_wars and state['wars'][war]['status'] == 'war'
             and isinstance(owner, str) and isinstance(captor, str)
             and retreats.sim.wars.between(owner, captor) == war and form and form['owner'] == owner
-            and form['node'] == node and not form['troops'] and unit and unit.get('mobility', 'ground') == 'ground'
+            and form['node'] == node and not form['troops'] and unit and retreats.sim.mobility.ground_capable(key)
             and unit['target'] is None and not unit['readiness'] and counts and troops.valid_counts(counts)
             and integer(event.get('people'), 1) and event['people'] == sum(counts.values())
             and event.get('branches') == troops.by_branch(counts),
@@ -213,7 +213,7 @@ def restore_retreats(retreats, data):
                         and record.node == event.get('node') and record.owner == event.get('owner')
                         and record.opponent == event.get('opponent')
                         and event.get('capture_after') == retreats.rules[record.war].capture_after
-                        and state.get('scales', {}).get(record.node) != 'pf2e',
+                        and state.get('scales', {}).get(record.node) not in retreats.sim.scales.tactical,
                         'Некорректная запись об окружении отряда')
                 counted.add(key)
                 turns_blocked = record.blocked_turns + 1 if kind == 'unit_encircled' else 0

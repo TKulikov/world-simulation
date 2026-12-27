@@ -28,8 +28,8 @@ class Convoys:
         units = self.units()
         caravan = self.sim.caravans.get(caravan_key)
         if (caravan is None or unit_key not in units.units or not units.forms[unit_key].troops
-                or units.units[unit_key].mobility != 'ground'
-                or self.sim.scales.focus.get(units.forms[unit_key].node) == 'pf2e'):
+                or not self.sim.mobility.ground_capable(unit_key)
+                or self.sim.scales.is_tactical(units.forms[unit_key].node)):
             return False
         units.stop(units.units[unit_key])
         units.marches.pop(unit_key, None)
@@ -97,13 +97,13 @@ class Convoys:
         wars = self.sim.wars
         for caravan_key, caravan in sorted(self.sim.caravans.items()):
             if (caravan.cargo <= 0 or caravan.edge is not None
-                    or self.sim.scales.focus.get(caravan.node) == 'pf2e'):
+                    or self.sim.scales.is_tactical(caravan.node)):
                 continue
             by_owner = {}
             for key, unit in units.units.items():
                 form = units.forms[key]
                 if (form.owner == caravan.owner or not wars.enabled or not wars.hostile(form.owner, caravan.owner)
-                        or unit.mobility != 'ground' or unit.target is not None or unit.readiness <= 0
+                        or not self.sim.mobility.ground_capable(key) or unit.target is not None or unit.readiness <= 0
                         or key in units.retreats.active or key in self.escorts
                         or not units.contacts.present(key, caravan.node)):
                     continue

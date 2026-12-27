@@ -54,7 +54,7 @@ class Settlements:
         for key, unit in units.units.items():
             form = units.forms[key]
             state = self.states.get(form.node)
-            if (state and unit.mobility == 'ground' and form.owner == state.holder
+            if (state and self.sim.mobility.ground_capable(key) and form.owner == state.holder
                     and key not in units.retreats.active
                     and units.contacts.present(key, form.node)):
                 count = sum(form.troops.values())
@@ -76,7 +76,7 @@ class Settlements:
             # При нулевом спросе склад не создаёт issue. Вчерашняя нехватка больше не действует.
             if not state.population(site):
                 state.feed(site, 0)
-            if self.sim.scales.focus.get(node) == 'pf2e':
+            if self.sim.scales.is_tactical(node):
                 continue
             sieges = self.sim.units.sieges
             active = sieges.opposing(node, state.holder, established=True)
@@ -92,7 +92,7 @@ class Settlements:
     def under_pressure(self, node):
         state = self.states[node]
         return (state.siege_turns > 0 and state.morale <= self.sites[node].morale.crisis_at
-                and self.sim.scales.focus.get(node) != 'pf2e'
+                and not self.sim.scales.is_tactical(node)
                 and state.holder == self.sim.units.node_holder(node)
                 and bool(self.sim.units.sieges.opposing(node, state.holder)))
 
@@ -103,7 +103,7 @@ class Settlements:
         form = units.forms[key]
         return (form.node in self.states and form.owner == self.states[form.node].holder
                 and key not in units.retreats.active
-                and units.units[key].mobility == 'ground' and units.contacts.present(key, form.node)
+                and self.sim.mobility.ground_capable(key) and units.contacts.present(key, form.node)
                 and self.sim.allegiances.commander(key, form.owner) == form.owner
                 and self.under_pressure(form.node))
 
@@ -142,7 +142,7 @@ class Settlements:
                 continue
             site, state = self.sites[node], self.states[node]
             rules = site.aftermath
-            if rules is None or self.sim.scales.focus.get(node) == 'pf2e':
+            if rules is None or self.sim.scales.is_tactical(node):
                 continue
             defender = state.holder
             if self.sim.care is not None:
@@ -171,8 +171,8 @@ class Settlements:
         site, state = self.sites.get(node), self.states.get(node)
         if (site is None or site.aftermath is None or actor != form.owner or form.owner != state.holder
                 or units.node_holder(node) != form.owner
-                or not state.ruins or unit.mobility != 'ground' or unit.target is not None
-                or unit.readiness <= 0 or unit.missed_streak or self.sim.scales.focus.get(node) == 'pf2e'
+                or not state.ruins or not self.sim.mobility.ground_capable(key) or unit.target is not None
+                or unit.readiness <= 0 or unit.missed_streak or self.sim.scales.is_tactical(node)
                 or key in units.marches or key in units.battles.assaults or key in units.retreats.active
                 or (unit.reserve < unit.upkeep and units.depot(form, unit) is None)):
             return []
@@ -201,7 +201,7 @@ class Settlements:
         policy = getattr(self.sim, 'occupation_policy', None)
         for node, site in sorted(self.sites.items()):
             rules = site.aftermath
-            if rules is None or not rules.refuge_nodes or self.sim.scales.focus.get(node) == 'pf2e':
+            if rules is None or not rules.refuge_nodes or self.sim.scales.is_tactical(node):
                 continue
             state = self.states[node]
             if policy is not None and node in policy.rules:
@@ -211,7 +211,7 @@ class Settlements:
             if threatened:
                 remaining = site.population - sum(state.away.values())
                 target = next((place for place in rules.refuge_nodes
-                               if self.sim.scales.focus.get(place) != 'pf2e'), None)
+                               if not self.sim.scales.is_tactical(place)), None)
                 fled = min(rules.refuge_per_turn, remaining) if target else 0
                 if not fled:
                     continue
@@ -225,7 +225,7 @@ class Settlements:
                   and (policy is None or policy.refugees_can_return(node))):
                 budget = rules.refuge_per_turn
                 for target in sorted(state.away):
-                    if self.sim.scales.focus.get(target) == 'pf2e':
+                    if self.sim.scales.is_tactical(target):
                         continue
                     returned = min(budget, state.away[target])
                     if not returned:
@@ -246,7 +246,7 @@ class Settlements:
         for node, site in sorted(self.sites.items()):
             rules = site.aftermath
             state = self.states[node]
-            if (rules is None or self.sim.scales.focus.get(node) == 'pf2e'
+            if (rules is None or self.sim.scales.is_tactical(node)
                     or state.siege_turns or state.unserved or not state.wounded):
                 continue
             budget = rules.heal_per_turn
@@ -280,7 +280,7 @@ class Settlements:
             state = self.states[node]
             was_crisis = state.crisis
             returned = state.finish(site, besieged=bool(self.sim.units.sieges.opposing(node, state.holder)),
-                                    paused=self.sim.scales.focus.get(node) == 'pf2e',
+                                    paused=self.sim.scales.is_tactical(node),
                                     defended=totals[node] > 0, changed=node in changed)
             if state.crisis and not was_crisis:
                 self.sim.note('morale_crisis', state.holder, 'Гарнизон ожидает решения командира',

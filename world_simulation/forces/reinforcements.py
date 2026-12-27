@@ -88,7 +88,7 @@ class Reinforcements:
             (edge.nodes, seasons.edge_cost(key) if seasons is not None else edge.cost)
             for key, edge in sim.edges.items()
             if roster.movement.allowed(unit, key, owner)
-            and all(roster.node_holder(end) in (None, owner) and sim.scales.focus.get(end) != 'pf2e'
+            and all(roster.node_holder(end) in (None, owner) and not sim.scales.is_tactical(end)
                     for end in edge.nodes)
         )
         distance = shortest_distances(graph, origin, node).get(node)
@@ -121,7 +121,7 @@ class Reinforcements:
         terms = site.recruitment
         return (form.node == node and unit.target is None and key not in roster.marches
                 and key not in roster.retreats.active
-                and key not in roster.battles.assaults and sim.scales.focus.get(node) != 'pf2e'
+                and key not in roster.battles.assaults and not sim.scales.is_tactical(node)
                 and sim.stores[site.store].owner == form.owner and holder in (None, form.owner)
                 and (terms is None or form.owner == terms.actor
                      or holder == form.owner and form.owner in terms.authorized))

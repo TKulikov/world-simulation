@@ -87,7 +87,7 @@ class Irregular:
                 del self.states[key]
                 continue
             node = form.node
-            if sim.scales.focus.get(node) == 'pf2e':
+            if sim.scales.is_tactical(node):
                 continue
             row = self.states[key]
             holder = units.node_holder(node)

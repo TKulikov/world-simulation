@@ -153,8 +153,8 @@ class CrisisProgression:
                 note('crisis_transfer', key, 'Запас перешёл между сторонами', sender=move.sender,
                      recipient=move.recipient, resource=move.resource, amount=amount)
             for source, amount in crisis.mana_loss.items():
-                spent = world.resources.spend_mana(source, amount)
-                note('crisis_effect', key, 'Истощена мана источника', source=source, amount=spent)
+                spent = world.resources.spend_source(source, amount)
+                note('crisis_effect', key, world.resources.loss_text, source=source, amount=spent)
             for store, amount in crisis.inventory_loss.items():
                 lost = lose_inventory(store, amount)
                 note('crisis_effect', key, 'Утрачена добытая партия', store=store, amount=lost)

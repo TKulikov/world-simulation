@@ -11,6 +11,7 @@ if TYPE_CHECKING:
 class Inventory:
     def __init__(self, sim: Simulation):
         self.sim = sim
+        self.extra_destroyed: dict[str, int] = {}
 
     def issue_inventory(self, key: str, amount: int) -> bool:
         sim = self.sim
@@ -27,7 +28,8 @@ class Inventory:
         store = sim.stores[key]
         lost = min(store.grain, amount)
         store.grain -= lost
-        sim.resources.destroyed[store.resource] = sim.resources.destroyed.get(store.resource, 0) + lost
+        target = sim.resources.destroyed if sim.resources is not None else self.extra_destroyed
+        target[store.resource] = target.get(store.resource, 0) + lost
         for caravan, booking in sorted(sim.reservations.items(), key=lambda entry: (-entry[1].created, entry[0])):
             if store.grain >= sim.trade.reserved_stock(key):
                 break
@@ -51,9 +53,9 @@ class Inventory:
         if getattr(sim, 'convoys', None) is not None:
             for resource, amount in sim.convoys.outside_store_totals().items():
                 totals[resource] = totals.get(resource, 0) + amount
+        for resource, lost in sim.inventory_losses().items():
+            totals[resource] += lost
         if sim.resources is not None:
-            for resource, lost in sim.resources.destroyed.items():
-                totals[resource] += lost
             for mine in sim.resources.mines.values():
                 totals[sim.stores[mine.store].resource] += mine.remaining
         return totals

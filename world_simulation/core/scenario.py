@@ -7,6 +7,7 @@ from datetime import date
 from typing import TYPE_CHECKING
 
 from world_simulation.actors.council import Council
+from world_simulation.core.compat import has_resource_blocks, legacy_sources_field
 from world_simulation.core.dispatcher import MessageQueue
 from world_simulation.core.model import integer, named_records, require
 from world_simulation.economy.depot_supply import DepotSupply
@@ -16,6 +17,7 @@ from world_simulation.economy.records import Debt, Depot, Offer, Store
 from world_simulation.economy.resources import Resources
 from world_simulation.forces.encounters import Contacts
 from world_simulation.forces.formations import Units
+from world_simulation.forces.mobility import MobilityProfiles
 from world_simulation.forces.fortifications import Fortifications
 from world_simulation.forces.pockets import Pockets
 from world_simulation.forces.capacity import RoadCapacity
@@ -47,6 +49,7 @@ from world_simulation.transport.records import (
     Caravan, DestinationEvent, Edge, PermitEvent, RoadEvent, Route,
 )
 from world_simulation.world.crises import World
+from world_simulation.world.effects import Effects
 from world_simulation.world.geography import Scales, regional_map
 from world_simulation.world.settlements import Settlements
 from world_simulation.world.surveys import Surveys
@@ -77,7 +80,7 @@ class ScenarioLoader:
                     'political_regions', 'political_jurisdictions', 'political_coalitions', 'political_services',
                     'political_garrisons', 'service_terms', 'diplomatic_accords', 'food_reserves', 'grain_harvests',
                     'formations', 'contacts', 'posts', 'seed', 'credit_limits', 'market_delay', 'crises',
-                    'crisis_orders', 'map', 'scene_resolutions', 'mines', 'mana_sources', 'scale_events',
+                    'crisis_orders', 'map', 'scene_resolutions', 'mines', legacy_sources_field(), 'scale_events',
                     'personalities', 'elite_kits', 'units', 'unit_orders', 'kit_orders', 'survey_results',
                     'actor_reports', 'splits', 'politics', 'political_events', 'government_profiles',
                     'council_mandate', 'house_governance', 'ground_supply_anchors',
@@ -86,7 +89,9 @@ class ScenarioLoader:
                     'rations_per_supply', 'settlements', 'wars', 'war_events', 'reconnaissance',
                     'group_orders', 'field_battle', 'fatigue', 'road_capacity', 'gear', 'convoys',
                     'wounded', 'mobilization', 'occupation_policy', 'war_cost',
-                    'seasons', 'naval', 'irregular', 'morale', 'disease', 'service', 'war_support'}
+                    'seasons', 'naval', 'irregular', 'morale', 'disease', 'service', 'war_support',
+                    'tactical_profile', 'allowed_scales', 'resource_sources', 'extractable_resources',
+                    'losable_resources', 'movement_domains', 'effects', 'effect_events', 'allegiance_contracts'}
         require(isinstance(scenario, dict), 'Сценарий должен быть объектом JSON')
         require(required <= scenario.keys(), f'В сценарии отсутствуют поля: {sorted(required - scenario.keys())}')
         require(scenario.keys() <= required | optional,
@@ -100,7 +105,7 @@ class ScenarioLoader:
         for field in (
             'events', 'permit_events', 'destination_events', 'contacts', 'crisis_orders',
             'scene_resolutions', 'scale_events', 'unit_orders', 'kit_orders', 'survey_results',
-            'actor_reports', 'splits', 'political_events', 'war_events', 'group_orders',
+            'actor_reports', 'splits', 'political_events', 'war_events', 'group_orders', 'effect_events',
         ):
             require(isinstance(scenario.get(field, []), list), f'{field}: ожидается массив событий')
         sim.version = scenario.get('version', 1)
@@ -140,7 +145,7 @@ class ScenarioLoader:
         sim.offers = named_records(scenario, 'offers', Offer)
         sim.caravans = named_records(scenario, 'caravans', Caravan)
         require(sim.version == 2 or 'depots' not in scenario, 'Склады обеспечения требуют версии 2')
-        sim.depots = named_records(scenario, 'depots', Depot) if sim.version == 2 else {}
+        sim.depots = named_records(scenario, 'depots', Depot) if sim.version == 2 and 'depots' in scenario else {}
         sim.events = [RoadEvent(**entry) for entry in scenario.get('events', [])]
         sim.permit_events = [PermitEvent(**entry) for entry in scenario.get('permit_events', [])]
         sim.destination_events = [DestinationEvent(**entry) for entry in scenario.get('destination_events', [])]
@@ -177,6 +182,9 @@ class ScenarioLoader:
                         if sim.map is not None and sim.council is not None else None)
         require(sim.surveys is not None or not scenario.get('survey_results'), 'Нет объявленных связей для разведки')
         sim.units = Units(scenario, sim) if 'units' in scenario else None
+        sim.mobility = MobilityProfiles(sim, scenario.get('movement_domains', {}))
+        if sim.units is not None:
+            sim.units.mobility = sim.mobility
         sim.gear = (Gear(sim, scenario['gear']) if 'gear' in scenario else None)
         sim.convoys = (Convoys(sim, scenario['convoys']) if 'convoys' in scenario else None)
         care_outcomes = ('wounded' in scenario and isinstance(scenario['wounded'], dict)
@@ -246,15 +254,15 @@ class ScenarioLoader:
     def _resources_and_crises(self, scenario: dict, owners: set[str]) -> None:
         sim = self.sim
         sim.resources = (Resources(scenario, sim.stores, sim.nodes, owners)
-                          if 'mines' in scenario or 'mana_sources' in scenario else None)
+                          if has_resource_blocks(scenario) else None)
         sim.production = Production(sim, scenario)
         if sim.council is not None:
             sim.council.energy = sim.resources
             for actor, actions in sim.council.actions.items():
                 for action in actions:
                     require(not action.mana or sim.resources is not None
-                            and action.mana.keys() <= sim.resources.known_mana(actor).keys(),
-                            f'{action.id}: нет полномочий на источник маны')
+                            and action.mana.keys() <= sim.resources.accessible_sources(actor).keys(),
+                            f'{action.id}: нет полномочий на источник ресурса')
         sim.world = (World(scenario, sim.council, sim.nodes, sim.resources, sim.stores)
                       if {'crises', 'personalities', 'elite_kits'} & scenario.keys() else None)
         require(sim.world is not None or not (scenario.get('crisis_orders') or scenario.get('kit_orders')), 'Нет объявленных кризисов или комплектов')
@@ -266,3 +274,7 @@ class ScenarioLoader:
                             f'{action.id}: способность недоступна')
                     require(action.incident is None or sim.world is not None and action.incident in sim.world.crises,
                             f'{action.id}: неизвестный сигнал')
+        require('effects' in scenario or 'effect_events' not in scenario, 'effect_events требует раздела effects')
+        sim.effects = Effects(sim, scenario) if 'effects' in scenario else None
+        if sim.effects is not None and sim.council is not None:
+            sim.council.attach_effects(sim.effects)

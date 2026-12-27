@@ -3,6 +3,7 @@ import json
 from typing import TYPE_CHECKING
 
 from world_simulation.actors.choices import unavailable
+from world_simulation.core.compat import legacy_source_view_key
 from world_simulation.core.dispatcher import record_id
 from world_simulation.core.persistence import fingerprint
 from world_simulation.forces.records import FORT_ORDERS, SETTLEMENT_ORDERS
@@ -34,7 +35,7 @@ def compact_order(event):
 
 ACTION_ALWAYS = ('kind', 'resource', 'amount', 'target')
 ACTION_DEFAULTS = {'duration': 1, 'risk': 0, 'period': 0, 'starts': 1, 'deliveries': 1,
-                   'interval': 1, 'transit_turns': 0, 'cost': {}, 'mana': {}, 'transit_routes': [],
+                   'interval': 1, 'transit_turns': 0, 'cost': {}, legacy_source_view_key(): {}, 'transit_routes': [],
                    'evidence': None, 'incident': None, 'ability': None, 'station': None}
 
 
@@ -181,7 +182,7 @@ class ContextBuilder:
                 if options := sim.settlements.restore_options(key, actor):
                     units[key]['settlement_orders'] = options
                 units[key]['speed'] = sim.units.movement.speed(key)
-                if unit.mobility == 'ground':
+                if sim.mobility.can_assault(key) or sim.mobility.ground_capable(key):
                     if sim.wars.enabled:
                         nearby = {node for edge in edges if form.node in sim.edges[edge].nodes
                                   for node in sim.edges[edge].nodes if node != form.node}
@@ -301,7 +302,7 @@ class ContextBuilder:
         council = sim.council
         if domain := council.domains.get(actor):
             body['domain'] = domain.snapshot()
-            if domain.kind == 'darkness':
+            if domain.detailed_journeys:
                 lengths = {site: duration for (start, site), duration in domain.journeys.items()
                            if start == domain.position}
             else:
@@ -447,7 +448,7 @@ class ContextBuilder:
             'actions': actions, 'action_limits_now': availability, 'requests': requests,
             'relations': view.relations,
             'projects': [asdict(row) for row in view.projects], 'pending': sorted(view.pending),
-            'declined': sorted(view.declined), 'incidents': view.incidents, 'mana': view.mana,
+            'declined': sorted(view.declined), 'incidents': view.incidents, legacy_source_view_key(): view.mana,
             'transit': council.transit_until(actor, known=True),
             'commitments': [asdict(row) for row in council.commitments(actor)],
             'units': units, 'links': links, 'evidence': visible,
@@ -478,6 +479,8 @@ class ContextBuilder:
             body['war_cost'] = sim.war_cost.visible(actor)
         if sim.war_support is not None:
             body['war_support'] = sim.war_support.visible(actor)
+        if sim.effects is not None:
+            body['effects'] = sim.effects.visible(actor)
         if sim.obligations is not None:
             body['obligations'] = sim.obligations.summary(actor)
         if sim.occupation_policy is not None:

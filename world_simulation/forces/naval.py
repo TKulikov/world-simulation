@@ -118,7 +118,7 @@ class Naval:
         for key, edge_key in sorted(on_water.items()):
             if key in self.movement_arrived(units):
                 form = units.forms[key]
-                if units.units[key].mobility == 'ground':
+                if self.sim.mobility.ground_capable(key):
                     note('naval_landing', key, 'Высадка с переправы через водное ребро',
                          edge=edge_key, node=form.node, owner=form.owner)
 

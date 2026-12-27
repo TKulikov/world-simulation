@@ -131,7 +131,7 @@ class Morale:
             target = road.nodes[1 - road.nodes.index(form.node)]
             if (units.node_holder(target) not in (None, owner)
                     or units.entry_restricted(target, owner)
-                    or units.simulation.scales.focus.get(target) == 'pf2e'
+                    or units.simulation.scales.is_tactical(target)
                     or not units.simulation.politics.allows_move(owner, target, unit)):
                 continue
             cost = units.simulation.seasons.edge_cost(edge) if units.simulation.seasons is not None else road.cost

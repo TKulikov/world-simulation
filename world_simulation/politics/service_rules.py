@@ -12,6 +12,9 @@ class ServiceRules:
 
     def can_cede(self, owner, target, node):
         feudal = self.feudal
+        if node in feudal.cross_region_nodes:
+            return (owner != target and node in feudal.controllers
+                    and (not feudal.depots[node] or target in feudal.sim.wallets))
         region = feudal.node_regions.get(node)
         return (region is not None and owner != target
                 and feudal.allegiances.by_actor.get(owner) == feudal.allegiances.by_actor.get(target) == region
@@ -72,7 +75,7 @@ class ServiceRules:
             for resource, amount in term.price.items()
         ):
             return 'покровитель не может выделить оговорённую плату'
-        if not feudal.allegiances.permitted(term.vassal, term.unit, term.patron):
+        if not feudal.unit_mandate_ok(feudal.key_of(term), term):
             return 'вассал утратил право распоряжаться формированием'
         if viewer in (None, term.vassal) and (
             term.unit in feudal.allegiances.pledges or feudal.active_service(term.unit)

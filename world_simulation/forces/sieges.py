@@ -144,7 +144,7 @@ class Sieges:
             target = road.nodes[1 - road.nodes.index(node)]
             if (units.entry_restricted(target, defender)
                     or not units.simulation.politics.allows_move(defender, target, unit)
-                    or units.simulation.scales.focus.get(target) == 'pf2e'
+                    or units.simulation.scales.is_tactical(target)
                     or any(units.simulation.wars.hostile(defender, other.owner)
                            and units.contacts.present(other_key, target)
                            for other_key, other in units.forms.items())):
@@ -188,7 +188,7 @@ class Sieges:
         garrison = sorted(
             group for group, form in units.forms.items()
             if group in units.units and form.owner == defender and form.node == target
-            and units.units[group].mobility == 'ground' and group not in units.retreats.active
+            and units.simulation.mobility.ground_capable(group) and group not in units.retreats.active
             and units.contacts.present(group, target))
         for group in garrison:
             mode = rule.garrison
@@ -227,11 +227,11 @@ class Sieges:
         recipient = order.opponent
         if units.forms[key].node != target or units.units[key].target is not None:
             return False
-        if units.simulation.scales.focus.get(target) == 'pf2e':
+        if units.simulation.scales.is_tactical(target):
             return False
         if units.node_holder(target) != defender:
             return False
-        if target in units.simulation.settlements.sites and units.units[key].mobility != 'ground':
+        if target in units.simulation.settlements.sites and not units.simulation.mobility.ground_capable(key):
             return False
         opposing_sieges = self.opposing(target, defender)
         if ({siege.owner for siege in opposing_sieges.values()} != {recipient}

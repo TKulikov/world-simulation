@@ -339,7 +339,7 @@ class Units:
                         and unit.upkeep == self.supply.upkeep(unit.profile, forms[key].troops),
                         f'{key}: сохранённый расход upkeep не соответствует составу')
         for key, march in marches.items():
-            require(key in units and units[key].mobility == 'ground'
+            require(key in units and self.simulation.mobility.can_march(key)
                     and isinstance(march.authority, str) and bool(march.authority)
                     and march.action in ('move', 'retreat', 'march') and isinstance(march.path, list) and march.path,
                     'Некорректный маршрут формирования в сохранении')

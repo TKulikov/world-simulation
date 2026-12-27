@@ -46,6 +46,7 @@ class Council:
         self.split_parents = set()
         self.posts = None
         self.energy = None
+        self.effects = None
         self.units = None
         self.survey = None
         self.domain = None
@@ -140,10 +141,21 @@ class Council:
         for kind in POLITICAL_ACTIONS:
             self.handlers[kind] = allegiances.apply
 
+    def attach_effects(self, effects):
+        self.effects = effects
+        self.handlers['effect'] = effects.apply_action
+
     def actor_view(self, actor):
         actions = self.actions[actor]
         if domain := self.domains.get(actor):
             actions += domain.actions()
+        limits = ({action.id: self.allegiances.unavailable(actor, action)
+                   for action in actions if action.kind in POLITICAL_ACTIONS or action.kind == 'raid'}
+                  if self.allegiances is not None else {})
+        if self.effects is not None:
+            for action in actions:
+                if action.kind == 'effect':
+                    limits[action.id] = self.effects.unavailable(actor, action)
         return View(actor, self.turn, dict(self.resources[actor]), self.goals[actor],
                     actions, () if actor in self.split_parents else tuple(self.inboxes[actor]),
                     frozenset(self.pending[actor]),
@@ -153,7 +165,7 @@ class Council:
                     dict(self.observations[actor]),
                     self.posts.rotatable_posts(actor) if self.posts is not None else frozenset(),
                     dict(self.incidents[actor]),
-                    self.energy.known_mana(actor) if self.energy is not None else {},
+                    self.energy.accessible_sources(actor) if self.energy is not None else {},
                     self.units.known_moves(actor) if self.units is not None else frozenset(),
                     frozenset(Station(key, form.node) for key, form in self.units.forms.items()
                               if key in self.units.units and form.owner == actor and form.troops
@@ -165,9 +177,7 @@ class Council:
                               for terms in (agreement.terms,)
                               if actor in (terms.sender, terms.recipient)),
                     frozenset(self.ultimatum_refused[actor]),
-                    {action.id: self.allegiances.unavailable(actor, action)
-                     for action in actions if action.kind in POLITICAL_ACTIONS or action.kind == 'raid'}
-                    if self.allegiances is not None else {})
+                    limits)
 
     def choose(self, actor):
         view = self.actor_view(actor)

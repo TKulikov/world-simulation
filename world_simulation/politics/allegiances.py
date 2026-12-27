@@ -97,7 +97,7 @@ class Allegiances:
 
     @property
     def enabled(self):
-        return bool(self.regions or self.accords.terms or self.devastation.food)
+        return bool(self.regions or self.accords.terms or self.devastation.food or self.feudal.enabled)
 
     def participants(self, region):
         record = self.regions[region]
@@ -295,7 +295,7 @@ class Allegiances:
             **({'devastation': self.devastation.snapshot()} if self.devastation.food else {}),
         }
 
-    def restore(self, state):
+    def restore(self, state, journal=None):
         expected = {'pledges', 'declarations', 'recognitions'}
         if self.feudal.enabled:
             expected.add('feudal')
@@ -330,7 +330,7 @@ class Allegiances:
             ), 'Некорректное признание независимости')
         self.recognitions = {key: dict(owners) for key, owners in state['recognitions'].items()}
         if self.feudal.enabled:
-            self.feudal.restore(state['feudal'])
+            self.feudal.restore(state['feudal'], journal)
         if self.succession.titles:
             self.succession.restore(state['succession'])
         if self.accords.terms:

@@ -46,7 +46,7 @@ class SupplyCrises:
 
     def withdrawal_targets(self, key):
         unit = self.units.units[key]
-        if unit.mobility != 'ground' or not self.active(unit):
+        if not self.units.simulation.mobility.ground_capable(key) or not self.active(unit):
             return []
         node = self.units.forms[key].node
         roads = self.units.simulation.edges.values()

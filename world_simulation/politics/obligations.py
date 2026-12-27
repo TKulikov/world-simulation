@@ -45,7 +45,7 @@ class Obligations:
                             if (form is None or unit is None or form.owner != rule['side']
                                     or form.node != rule['from'] or unit.target is not None
                                     or unit_key in units.retreats.active
-                                    or sim.scales.focus.get(rule['from']) == 'pf2e'):
+                                    or sim.scales.is_tactical(rule['from'])):
                                 continue
                             units = sim.units
                             units.stop(unit)

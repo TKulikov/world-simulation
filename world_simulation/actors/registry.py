@@ -2,6 +2,7 @@ from copy import deepcopy
 from typing import TYPE_CHECKING
 
 from world_simulation.actors.choices import Action, Evidence, Goal, Station
+from world_simulation.core.compat import normalize_action_payload
 from world_simulation.politics.allegiances import POLITICAL_ACTIONS
 
 if TYPE_CHECKING:
@@ -38,7 +39,7 @@ class ActorRegistry:
         council.goals[actor] = tuple(Goal(**goal) for goal in record['goals'])
         actions = []
         for entry in record['actions']:
-            payload = dict(entry)
+            payload = normalize_action_payload(entry)
             if payload.get('evidence') is not None:
                 payload['evidence'] = Evidence(**payload['evidence'])
             if payload.get('station') is not None:
@@ -89,7 +90,7 @@ class ActorRegistry:
         for action in actions:
             require(isinstance(action.id, str) and action.id
                     and (action.resource in pool
-                         or action.kind in ('observe', 'rotate', 'deploy', 'survey', 'raid', 'terminate')
+                         or action.kind in ('observe', 'rotate', 'deploy', 'survey', 'raid', 'terminate', 'effect')
                          or action.kind in POLITICAL_ACTIONS)
                     and integer(action.amount, 1) and isinstance(action.cost, dict)
                     and integer(action.starts, 1) and integer(action.duration, 1)
@@ -119,6 +120,11 @@ class ActorRegistry:
                 and action.duration == 1 and not action.period and action.deliveries == action.amount == 1
             )
             valid = valid or (
+                action.kind == 'effect' and (action.target is None or isinstance(action.target, str))
+                and action.duration == action.deliveries == action.amount == 1
+                and action.station is None
+            )
+            valid = valid or (
                 action.kind == 'observe' and action.target in council.resources and action.target != actor
                 and action.resource in council.public_resources[action.target]
                 and action.duration == 1 and action.deliveries == 1 and action.period >= 1
@@ -138,7 +144,7 @@ class ActorRegistry:
                          and all(isinstance(route, str) and route for route in action.transit_routes)
                          and len(set(action.transit_routes)) == len(action.transit_routes)),
                     f'{actor}: неверные условия транзита')
-            require(isinstance(action.mana, dict) and (not action.mana or action.kind == 'produce')
+            require(isinstance(action.mana, dict) and (not action.mana or action.kind in ('produce', 'effect'))
                     and all(integer(amount, 1) for amount in action.mana.values()),
                     f'{action.id}: некорректный расход маны')
             evidence = action.evidence

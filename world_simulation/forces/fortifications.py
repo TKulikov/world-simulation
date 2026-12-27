@@ -116,7 +116,7 @@ class Fortifications:
         for node, site in sorted(self.sites.items()):
             level = self.current(node)
             if (not level or not level.upkeep or not self.remaining(node)
-                    or self.sim.scales.focus.get(node) == 'pf2e'):
+                    or self.sim.scales.is_tactical(node)):
                 continue
             holder = self.sim.units.node_holder(node)
             store = self.sim.stores[site.store]
@@ -136,7 +136,7 @@ class Fortifications:
         return (form.node == node and units.node_holder(node) == form.owner
                 and units.units[key].target is None and units.battles.ready(key)
                 and key not in units.marches and key not in units.battles.assaults
-                and self.sim.scales.focus.get(node) != 'pf2e')
+                and not self.sim.scales.is_tactical(node))
 
     def report_damage(self, previous, note):
         """Одно донесение держателю о потерях прочности, оставшихся после ремонта."""
@@ -205,7 +205,7 @@ class Fortifications:
         if node in self.sites and 'repair_fort' not in self.options(key, order.authority):
             return False
         if (repair is None or node != form.node or unit.target is not None or not units.battles.ready(key)
-                or unit.missed_streak or sim.scales.focus.get(node) == 'pf2e'):
+                or unit.missed_streak or sim.scales.is_tactical(node)):
             return False
         holder = units.node_holder(node)
         damage = self.damage_taken.get(node, 0)

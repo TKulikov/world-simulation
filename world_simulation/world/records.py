@@ -19,7 +19,7 @@ class Kit:
     source: str
     mandate: str
     carrier: str | None = None
-    resource: str = 'singularity'
+    resource: str | None = None
     overload: str | None = None
     scene: str | None = None
 

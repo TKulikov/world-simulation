@@ -41,7 +41,7 @@ class CaravanExecution:
                 return
             edge = sim.edges[edge_id]
             other = edge.nodes[1 - edge.nodes.index(caravan.node)]
-            if sim.scales.focus.get(other) == 'pf2e':
+            if sim.scales.is_tactical(other):
                 sim.note('scale_pending', other, 'Переход ждёт разрешения детальной сцены', caravan=key)
                 if caravan.progress == 0:
                     self.stop_crossing(caravan)

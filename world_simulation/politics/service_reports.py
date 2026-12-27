@@ -18,6 +18,8 @@ class ServiceReports:
             if actor not in (term.patron, term.vassal):
                 continue
             result[key] = asdict(term)
+            for extra_key, value in feudal.extra_of(key).items():
+                result[key][extra_key] = value
             if term.counter_to is None:
                 del result[key]['counter_to']
             if not term.demand:

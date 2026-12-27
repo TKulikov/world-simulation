@@ -166,10 +166,10 @@ def restore_settlements(settlements, saved, journal, planning):
         besieged = {s['target'] for s in forces.get('sieges', {}).values()}
         defended = {form['node'] for key, form in forces['formations'].items()
                     if form['node'] in states and form['owner'] == states[form['node']].holder and form['troops']
-                    and key in forces['units'] and forces['units'][key].get('mobility', 'ground') == 'ground'
+                    and key in forces['units'] and sim.mobility.ground_capable(key)
                     and forces['units'][key]['target'] is None}
         for node, site in sites.items():
-            paused = snapshot.get('scales', {}).get(node) == 'pf2e'
+            paused = snapshot.get('scales', {}).get(node) in sim.scales.tactical
             require((node in fed) == (turn_demands[node] > 0) and (node in counted) == (not paused),
                     'Неполный журнал поселения')
             returned = states[node].finish(site, besieged=node in besieged, paused=paused,
