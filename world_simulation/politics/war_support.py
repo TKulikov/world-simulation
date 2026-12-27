@@ -155,11 +155,15 @@ class WarSupport:
     def support_for(self, side, node=None):
         """Минимальная поддержка стороны по настроенным войнам (приоритет идущих войн)."""
         keys = [wk for (wk, s) in self.war_rules if s == side]
-        if not keys:
-            return None
-        active = [wk for wk in keys if self.sim.wars.states[wk].status == 'war']
-        use = active or keys
-        return min(self.value(wk, side, node) for wk in use)
+        base = None
+        if keys:
+            active = [wk for wk in keys if self.sim.wars.states[wk].status == 'war']
+            use = active or keys
+            base = min(self.value(wk, side, node) for wk in use)
+        soc = getattr(self.sim, 'society', None)
+        if soc is not None:
+            return soc.war_support_value(side, node, base)
+        return base
 
     def _metrics(self, *, war_key, side, scope, status, character, claims, other_side, entries, settlements):
         node_filter = (lambda node: node == scope) if scope is not None else (lambda node: True)

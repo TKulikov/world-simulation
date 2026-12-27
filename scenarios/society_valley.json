@@ -1,0 +1,749 @@
+{
+  "version": 2,
+  "start": "0100-01-01",
+  "days_per_turn": 1,
+  "seed": 55,
+  "nodes": [
+    "столица",
+    "долина",
+    "грань",
+    "крепость",
+    "сосед"
+  ],
+  "edges": {
+    "дорога_1": {
+      "nodes": [
+        "столица",
+        "долина"
+      ],
+      "cost": 1
+    },
+    "дорога_2": {
+      "nodes": [
+        "долина",
+        "грань"
+      ],
+      "cost": 1
+    },
+    "дорога_3": {
+      "nodes": [
+        "грань",
+        "сосед"
+      ],
+      "cost": 1
+    },
+    "дорога_4": {
+      "nodes": [
+        "столица",
+        "крепость"
+      ],
+      "cost": 1
+    }
+  },
+  "routes": {
+    "тракт": {
+      "edges": [
+        "дорога_1",
+        "дорога_2",
+        "дорога_3",
+        "дорога_4"
+      ],
+      "authority": "alpha"
+    }
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "столица": {
+        "label": "столица",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "долина": {
+        "label": "долина",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "грань": {
+        "label": "грань",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "крепость": {
+        "label": "крепость",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "alpha"
+      },
+      "сосед": {
+        "label": "сосед",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "beta"
+      }
+    },
+    "links": {
+      "дорога_1": {
+        "nodes": [
+          "столица",
+          "долина"
+        ],
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "edge": "дорога_1"
+      },
+      "дорога_2": {
+        "nodes": [
+          "долина",
+          "грань"
+        ],
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "edge": "дорога_2"
+      },
+      "дорога_3": {
+        "nodes": [
+          "грань",
+          "сосед"
+        ],
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "edge": "дорога_3"
+      },
+      "дорога_4": {
+        "nodes": [
+          "столица",
+          "крепость"
+        ],
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "edge": "дорога_4"
+      }
+    }
+  },
+  "wallets": {
+    "alpha": 300,
+    "beta": 300,
+    "казна_alpha": 50
+  },
+  "stores": {
+    "амбар_столицы": {
+      "owner": "alpha",
+      "node": "столица",
+      "grain": 300,
+      "resource": "grain"
+    },
+    "амбар_долины": {
+      "owner": "alpha",
+      "node": "долина",
+      "grain": 300,
+      "resource": "grain"
+    },
+    "склад_изделия": {
+      "owner": "alpha",
+      "node": "долина",
+      "grain": 10,
+      "resource": "изделие"
+    },
+    "амбар_грани": {
+      "owner": "alpha",
+      "node": "грань",
+      "grain": 300,
+      "resource": "grain"
+    },
+    "амбар_крепости": {
+      "owner": "alpha",
+      "node": "крепость",
+      "grain": 200,
+      "resource": "grain"
+    },
+    "амбар_соседа": {
+      "owner": "beta",
+      "node": "сосед",
+      "grain": 300,
+      "resource": "grain"
+    },
+    "склад_продв": {
+      "owner": "alpha",
+      "node": "долина",
+      "grain": 0,
+      "resource": "изделие_2"
+    }
+  },
+  "production_sites": {
+    "амбар_столицы": {
+      "amount": 25,
+      "starts": 1
+    },
+    "амбар_долины": {
+      "amount": 25,
+      "starts": 1
+    },
+    "амбар_грани": {
+      "amount": 25,
+      "starts": 1
+    },
+    "амбар_крепости": {
+      "amount": 20,
+      "starts": 1
+    },
+    "амбар_соседа": {
+      "amount": 25,
+      "starts": 1
+    },
+    "склад_изделия": {
+      "amount": 10,
+      "starts": 1
+    }
+  },
+  "offers": {},
+  "caravans": {},
+  "depots": {},
+  "actors": {
+    "alpha": {
+      "provenance": "example",
+      "resources": {
+        "admin": 300,
+        "запас": 300,
+        "серебро": 50
+      },
+      "goals": [],
+      "actions": []
+    },
+    "beta": {
+      "provenance": "example",
+      "resources": {
+        "admin": 100,
+        "запас": 100
+      },
+      "goals": [],
+      "actions": []
+    }
+  },
+  "troop_types": {
+    "страж": {
+      "branch": "стража",
+      "quality": 100
+    }
+  },
+  "formations": {
+    "отряд_0": {
+      "owner": "alpha",
+      "node": "столица",
+      "control": 1,
+      "troops": {
+        "страж": 20
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "отряд_1": {
+      "owner": "alpha",
+      "node": "долина",
+      "control": 1,
+      "troops": {
+        "страж": 20
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "отряд_2": {
+      "owner": "alpha",
+      "node": "грань",
+      "control": 1,
+      "troops": {
+        "страж": 20
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "отряд_3": {
+      "owner": "alpha",
+      "node": "крепость",
+      "control": 1,
+      "troops": {
+        "страж": 20
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "отряд_4": {
+      "owner": "beta",
+      "node": "сосед",
+      "control": 1,
+      "troops": {
+        "страж": 20
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    }
+  },
+  "units": {
+    "отряд_0": {
+      "role": "стража",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "routes": [
+        "тракт"
+      ]
+    },
+    "отряд_1": {
+      "role": "стража",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "routes": [
+        "тракт"
+      ]
+    },
+    "отряд_2": {
+      "role": "стража",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "routes": [
+        "тракт"
+      ]
+    },
+    "отряд_3": {
+      "role": "стража",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "routes": [
+        "тракт"
+      ]
+    },
+    "отряд_4": {
+      "role": "стража",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "routes": [
+        "тракт"
+      ]
+    }
+  },
+  "settlements": {
+    "столица": {
+      "store": "амбар_столицы",
+      "population": 60,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 12,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    },
+    "долина": {
+      "store": "амбар_долины",
+      "population": 60,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 12,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    },
+    "грань": {
+      "store": "амбар_грани",
+      "population": 60,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 12,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    },
+    "крепость": {
+      "store": "амбар_крепости",
+      "population": 60,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 12,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    },
+    "сосед": {
+      "store": "амбар_соседа",
+      "population": 60,
+      "people_per_unit": 4,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 12,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 10,
+        "garrison_shortage_loss": 10,
+        "recovery": 10
+      }
+    }
+  },
+  "unit_orders": [],
+  "extractable_resources": [
+    "заряд"
+  ],
+  "losable_resources": [
+    "заряд"
+  ],
+  "resource_sources": {
+    "источник_заряда": {
+      "node": "крепость",
+      "owner": "alpha",
+      "capacity": 200,
+      "available": 50,
+      "recovery": 1,
+      "resource": "заряд"
+    }
+  },
+  "movement_domains": {
+    "profiles": {
+      "линия": {
+        "locomotion": "ground",
+        "assault": true,
+        "garrison": true,
+        "march": true
+      }
+    },
+    "units": {}
+  },
+  "effects": {
+    "эффект_открытие": {
+      "actors": [
+        "alpha"
+      ],
+      "target": "actor",
+      "cost": {},
+      "primitives": [
+        {
+          "op": "actor_resource",
+          "resource": "серебро",
+          "delta": 5
+        }
+      ]
+    }
+  },
+  "reconnaissance": {
+    "delivery_delay": 1,
+    "channels": {
+      "пост_канал": {
+        "nodes": [
+          "крепость"
+        ],
+        "radius": 1,
+        "delay": 1,
+        "reliability": 75
+      }
+    }
+  },
+  "recipes": {
+    "базовый_цех": {
+      "inputs": [],
+      "outputs": [
+        {
+          "store": "склад_изделия",
+          "amount": 4
+        }
+      ],
+      "duration": 1,
+      "workers": 0,
+      "node": "долина"
+    },
+    "продвинутый_цех": {
+      "inputs": [],
+      "outputs": [
+        {
+          "store": "склад_продв",
+          "amount": 5
+        }
+      ],
+      "duration": 1,
+      "workers": 0,
+      "node": "долина"
+    }
+  },
+  "fiscal": {
+    "polities": {
+      "alpha": {
+        "treasury": "казна_alpha",
+        "production_tax": {
+          "rate": 0.3,
+          "unit_value": {
+            "изделие": 4
+          }
+        },
+        "efficiency": 1.0
+      }
+    }
+  },
+  "institutions": {
+    "polities": {
+      "alpha": {
+        "stability": {
+          "legitimacy": 60,
+          "obedience": 70,
+          "unrest_policy_weights": {},
+          "legitimacy_policy_weights": {}
+        },
+        "factions": {
+          "общество": {
+            "support": 60,
+            "weights": {}
+          }
+        },
+        "organs": {
+          "круг": {
+            "seats": 2,
+            "formation": "appoint",
+            "appoint_faction": "общество",
+            "quorum": 1,
+            "majority": 1
+          }
+        }
+      }
+    }
+  },
+  "occupation_policy": {
+    "nodes": {
+      "грань": {
+        "support_step": 0,
+        "resistance_step": 0,
+        "supply_required": false
+      }
+    }
+  },
+  "society": {
+    "groups": [
+      "коренные",
+      "переселенцы",
+      "ремесло"
+    ],
+    "relations": {
+      "коренные": {
+        "alpha": 45,
+        "beta": -10,
+        "*": 0
+      },
+      "переселенцы": {
+        "alpha": -35,
+        "beta": 40,
+        "*": 0
+      },
+      "ремесло": {
+        "alpha": 10,
+        "beta": 10,
+        "*": 0
+      }
+    },
+    "inter": {
+      "коренные": {
+        "переселенцы": -20,
+        "ремесло": 30
+      },
+      "переселенцы": {
+        "коренные": -20,
+        "ремесло": 10
+      }
+    },
+    "nodes": {
+      "столица": {
+        "shares": {
+          "коренные": 0.5,
+          "переселенцы": 0.2,
+          "ремесло": 0.3
+        }
+      },
+      "долина": {
+        "shares": {
+          "коренные": 0.4,
+          "переселенцы": 0.2,
+          "ремесло": 0.4
+        }
+      },
+      "грань": {
+        "shares": {
+          "коренные": 0.45,
+          "переселенцы": 0.45,
+          "ремесло": 0.1
+        }
+      },
+      "крепость": {
+        "shares": {
+          "коренные": 0.5,
+          "переселенцы": 0.0,
+          "ремесло": 0.5
+        }
+      },
+      "сосед": {
+        "shares": {
+          "коренные": 0.2,
+          "переселенцы": 0.6,
+          "ремесло": 0.2
+        }
+      }
+    },
+    "channels": {
+      "контакт": {
+        "mechanic": "diffusion",
+        "source_group": "переселенцы",
+        "rate": 0.2,
+        "range": 1,
+        "nodes": [
+          "столица",
+          "долина",
+          "грань"
+        ],
+        "resistance": {
+          "cultural": 0.5
+        }
+      },
+      "принуд_сдвиг": {
+        "mechanic": "assimilation",
+        "target_group": "переселенцы",
+        "payer": "alpha",
+        "cost": {
+          "admin": 4
+        },
+        "rate": 0.05,
+        "nodes": [],
+        "pressure_gain": 0.4,
+        "trust_loss": 3.0,
+        "resistance": {
+          "cultural": 0.3,
+          "pressure": 2.0
+        }
+      }
+    },
+    "policy_templates": {
+      "равные_права": {
+        "cost": {
+          "admin": 1
+        },
+        "labor_factor": 1.05,
+        "tax_factor": 1.0,
+        "attitude_delta": 0.8,
+        "legitimacy_delta": 0.5,
+        "reputation_delta": 0.5
+      },
+      "принуждение": {
+        "cost": {
+          "admin": 3
+        },
+        "labor_factor": 0.85,
+        "tax_factor": 1.6,
+        "migration_push": 0.2,
+        "attitude_delta": -5.0,
+        "other_attitude_delta": -5.0,
+        "legitimacy_delta": -2.0,
+        "reputation_delta": -3.0,
+        "support_offset": -10,
+        "warmup_turns": 2
+      }
+    },
+    "active_policies": {},
+    "policy_changes": [
+      {
+        "turn": 1,
+        "polity": "alpha",
+        "policy": "равные_права",
+        "target": "all"
+      }
+    ],
+    "desertion": {
+      "support_below": 38,
+      "percent": 4,
+      "interval": 2
+    }
+  },
+  "knowledge": {
+    "locked_effects": [
+      "эффект_открытие"
+    ],
+    "locked_recipes": [
+      "продвинутый_цех"
+    ],
+    "site_tags": {
+      "крепость": [
+        "школа_знаний"
+      ]
+    },
+    "projects": {
+      "цех_рецепт": {
+        "owner": "alpha",
+        "node": "крепость",
+        "cost": {
+          "запас": 2
+        },
+        "duration": 3,
+        "starts": 1,
+        "result": {
+          "unlock_recipes": [
+            "продвинутый_цех"
+          ],
+          "troop_quality": {
+            "страж": 1.25
+          }
+        }
+      },
+      "приборный_проект": {
+        "owner": "alpha",
+        "node": "крепость",
+        "cost": {
+          "запас": 1
+        },
+        "duration": 4,
+        "starts": 1,
+        "requires_tags": [
+          "школа_знаний"
+        ],
+        "result": {
+          "unlock_effects": [
+            "эффект_открытие"
+          ],
+          "mobility_profile": {
+            "линия": "flight"
+          },
+          "source_boost": {
+            "источник_заряда": 2
+          },
+          "sensor_boost": {
+            "пост_канал": {
+              "radius_add": 1,
+              "reliability_add": 10
+            }
+          }
+        }
+      }
+    },
+    "capture": {
+      "keep_chance": 1.0,
+      "origin_keeps": true
+    }
+  }
+}

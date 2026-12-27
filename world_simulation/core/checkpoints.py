@@ -41,6 +41,8 @@ class SimulationCheckpoint:
             **({'fiscal': sim.fiscal.snapshot()} if sim.fiscal is not None else {}),
             **({'finance': sim.finance.snapshot()} if sim.finance is not None else {}),
             **({'institutions': sim.institutions.snapshot()} if sim.institutions is not None else {}),
+            **({'society': sim.society.snapshot()} if sim.society is not None else {}),
+            **({'knowledge': sim.knowledge.snapshot()} if sim.knowledge is not None else {}),
             **({'money_external': sim.money_external} if getattr(sim, 'money_external', 0) else {}),
             **({'surveys': sim.surveys.snapshot()} if sim.surveys is not None and (sim.surveys.requests or sim.surveys.findings) else {}),
             **({'recon': sim.recon.snapshot()} if sim.recon is not None else {}),

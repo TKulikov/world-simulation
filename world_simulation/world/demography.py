@@ -648,8 +648,12 @@ class Demography:
         siege = 1.0 if st.siege_turns > 0 else 0.0
         epi = 1.0 if node in self.epidemics else 0.0
         morale_low = (100 - st.morale) / 100
-        return (w['unserved'] * unserved_r + w['siege'] * siege + w['epidemic'] * epi
+        push = (w['unserved'] * unserved_r + w['siege'] * siege + w['epidemic'] * epi
                 + w['morale'] * morale_low)
+        soc = getattr(self.sim, 'society', None)
+        if soc is not None:
+            push += soc.migration_push(node)
+        return push
 
     def _migrate_departures(self, turn):
         cfg = self.migration

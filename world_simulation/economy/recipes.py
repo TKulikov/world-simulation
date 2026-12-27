@@ -95,6 +95,10 @@ class Recipes:
         inst = getattr(self.sim, 'institutions', None)
         return inst.output_factor(node) if inst is not None else 1.0
 
+    def _soc_factor(self, node):
+        soc = getattr(self.sim, 'society', None)
+        return soc.labor_policy_factor(node) if soc is not None else 1.0
+
     def _active_for(self, rid):
         return sum(1 for b in self.batches if b['recipe'] == rid)
 
@@ -111,7 +115,7 @@ class Recipes:
             cfg = self.recipes[b['recipe']]
             factor = ((b['scale_ppm'] / 1_000_000) * cfg['efficiency'] * b['cond_factor']
                       * self._season_mult(cfg) * b['labor_factor'] * self._fiscal_factor(b['node'])
-                      * self._inst_factor(b['node']))
+                      * self._inst_factor(b['node']) * self._soc_factor(b['node']))
             delivered = {}
             for out in cfg['outputs']:
                 amt = max(0, int(out['amount'] * factor + 1e-9))
@@ -136,6 +140,10 @@ class Recipes:
 
         for rid, cfg in sorted(self.recipes.items()):
             if turn < self.cooldown.get(rid, 1) or self._active_for(rid) >= cfg['slots']:
+                continue
+            know = getattr(self.sim, 'knowledge', None)
+            if know is not None and not know.recipe_unlocked(rid):
+                note('recipe_blocked', rid, 'Рецепт ещё не открыт для этого производства', recipe=rid, reason='knowledge')
                 continue
             inputs = cfg['inputs']
             avails = [self._free_stock(i['store']) for i in inputs]

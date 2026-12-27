@@ -285,6 +285,8 @@ class SimulationReports:
             **({'fiscal': sim.fiscal.visible(actor)} if sim.fiscal is not None else {}),
             **({'finance': sim.finance.visible(actor)} if sim.finance is not None else {}),
             **({'institutions': sim.institutions.visible(actor)} if sim.institutions is not None else {}),
+            **({'society': sim.society.visible(actor)} if sim.society is not None else {}),
+            **({'knowledge': sim.knowledge.visible(actor)} if sim.knowledge is not None else {}),
             **({'local_control': control} if (control := sim.allegiances.feudal.known_nodes(actor)) else {}),
             'transit': sim.council.transit_until(actor, known=True),
             'commitments': self.commitments(actor),

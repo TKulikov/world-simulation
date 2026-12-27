@@ -173,6 +173,7 @@ class Fiscal:
                 prod_by_store[e['subject']][res] = prod_by_store[e['subject']].get(res, 0) + e['amount']
 
         inst = getattr(sim, 'institutions', None)
+        soc = getattr(sim, 'society', None)
         for actor, cfg in sorted(self.polities.items()):
             held = self._held_nodes(actor)
             # 1. Налог с выпуска
@@ -190,8 +191,11 @@ class Fiscal:
                         continue
                     val = sum(amount * ptax['unit_value'].get(res, 1) for res, amount in amounts.items())
                     assessed = (val * ptax['rate_ppm']) // 1_000_000
-                    if inst is not None:
-                        assessed = int(assessed * inst.tax_factor(store.node))
+                    if inst is not None or soc is not None:
+                        tf = (inst.tax_factor(store.node) if inst is not None else 1.0)
+                        if soc is not None:
+                            tf *= soc.tax_policy_factor(store.node)
+                        assessed = int(assessed * tf)
                     if assessed > 0:
                         assessed_by_payer[payer] = assessed_by_payer.get(payer, 0) + assessed
                         gross_assessed += assessed

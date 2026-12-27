@@ -150,6 +150,9 @@ class Effects:
         row = self.defs.get(effect_id)
         if row is None:
             return 'Неизвестный сценарный эффект', None
+        know = getattr(self.sim, 'knowledge', None)
+        if know is not None and not know.effect_unlocked(actor, effect_id):
+            return 'Эффект ещё не открыт развитием возможностей', None
         valid_actors = (set(self.sim.council.resources) if self.sim.council is not None else set(self.sim.wallets))
         if actor not in valid_actors or ('actors' in row and actor not in row['actors']):
             return 'Актор не имеет полномочий на этот эффект', None

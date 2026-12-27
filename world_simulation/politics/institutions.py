@@ -751,6 +751,9 @@ class Institutions:
         prev_leg = pol['legitimacy']
         leg_delta = sum(coef * pol['policies'].get(k, 0.0) for k, coef in st_cfg['legitimacy_policy_weights'].items())
         leg_delta += (avg_support - 50.0) * st_cfg['support_leg_weight']
+        soc = getattr(self.sim, 'society', None)
+        if soc is not None:
+            leg_delta += soc.legitimacy_contrib(actor)
         if pol['active_form'] != pol['constitutional_form']:
             leg_delta -= st_cfg['gap_penalty']
         n_count = max(1, len(pol['unrest']))

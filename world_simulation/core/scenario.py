@@ -60,6 +60,8 @@ from world_simulation.economy.pricing import MarketPricing
 from world_simulation.economy.fiscal import Fiscal
 from world_simulation.economy.finance import Finance
 from world_simulation.politics.institutions import Institutions
+from world_simulation.world.society import Society
+from world_simulation.world.knowledge import Knowledge
 from world_simulation.world.infrastructure import Infrastructure
 from world_simulation.world.spaces import SpaceHierarchy, parse_space_layers
 from world_simulation.world.geography import Scales, regional_map
@@ -111,7 +113,8 @@ class ScenarioLoader:
                     'tactical_profile', 'allowed_scales', 'resource_sources', 'extractable_resources',
                     'losable_resources', 'movement_domains', 'effects', 'effect_events', 'allegiance_contracts',
                     'command', 'group_order_templates', 'covert', 'space_layers', 'climate', 'infrastructure',
-                    'demography', 'labor', 'recipes', 'market_pricing', 'fiscal', 'finance', 'institutions'}
+                    'demography', 'labor', 'recipes', 'market_pricing', 'fiscal', 'finance', 'institutions',
+                    'society', 'knowledge'}
         require(isinstance(scenario, dict), 'Сценарий должен быть объектом JSON')
         require(required <= scenario.keys(), f'В сценарии отсутствуют поля: {sorted(required - scenario.keys())}')
         require(scenario.keys() <= required | optional,
@@ -346,6 +349,8 @@ class ScenarioLoader:
         sim.fiscal = Fiscal(sim, scenario['fiscal']) if 'fiscal' in scenario else None
         sim.finance = Finance(sim, scenario['finance']) if 'finance' in scenario else None
         sim.institutions = Institutions(sim, scenario['institutions']) if 'institutions' in scenario else None
+        sim.society = Society(sim, scenario['society']) if 'society' in scenario else None
         sim.covert = Covert(sim, scenario['covert']) if 'covert' in scenario else None
         if sim.covert is not None and sim.council is not None:
             sim.council.attach_covert(sim.covert)
+        sim.knowledge = Knowledge(sim, scenario['knowledge']) if 'knowledge' in scenario else None
