@@ -119,10 +119,20 @@ class Production:
             totals[resource] = totals.get(resource, 0) + amount
         return totals
 
-    def restore(self, state, turn):
+    def restore(self, state, turn, journal=None, planning=()):
+        dem = getattr(self.sim, 'demography', None)
+        tiered = dem is not None and dem.tiers_cfg is not None and journal is not None
+        sums = {}
+        if tiered:
+            batches = [record['entries'] for record in journal] + [planning]
+            for entries in batches:
+                for entry in entries:
+                    if entry['kind'] in ('production', 'grain_harvest') and entry.get('subject') in self.sites:
+                        sums[entry['subject']] = sums.get(entry['subject'], 0) + entry['amount']
         require(isinstance(state, dict) and state.keys() == self.sites.keys()
-                and all(integer(amount)
-                        and amount <= (self.sites[key].total_through(turn)
-                                       + self.sim.harvests.total_through(key, turn))
+                and all(integer(amount) and (
+                    amount == sums.get(key, 0) if tiered else
+                    amount <= (self.sites[key].total_through(turn)
+                               + self.sim.harvests.total_through(key, turn)))
                         for key, amount in state.items()), 'Некорректный учёт выпуска')
         self.produced = dict(state)

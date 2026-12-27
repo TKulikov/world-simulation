@@ -71,7 +71,7 @@ class CheckpointReader:
             # До структурных расколов доступны исходные полномочия сторон.
             restore_wars(simulation, data)
         self._actors(simulation, state)
-        self._world(simulation, state, completed)
+        self._world(simulation, state, completed, data['journal'], data.get('planning', ()))
         if data['version'] == 2 and simulation.contacts is not None:
             upgrade_formations(simulation, data)
             simulation.contacts.legacy_through = completed
@@ -80,8 +80,12 @@ class CheckpointReader:
                     and data['legacy_contacts_through'] <= completed, 'Некорректная граница старых столкновений')
             simulation.contacts.legacy_through = data['legacy_contacts_through']
         self._forces(simulation, data)
+        dem_series, dem_final = (simulation.demography.restore_prepare(data['journal'], data.get('planning', ()))
+                                 if simulation.demography is not None else (None, None))
         if simulation.settlements.sites:
-            simulation.settlements.restore(state, data['journal'], data.get('planning', ()))
+            simulation.settlements.restore(state, data['journal'], data.get('planning', ()), dem_series=dem_series)
+        if simulation.demography is not None:
+            simulation.demography.finish_restore(dem_final, state.get('demography'))
         if simulation.infrastructure is not None:
             simulation.infrastructure.restore(state.get('infrastructure'), data['journal'], simulation.turn)
         if simulation.climate is not None:
@@ -219,7 +223,7 @@ class CheckpointReader:
             simulation.council.restore(state['council'], simulation.turn, require)
 
     @staticmethod
-    def _world(simulation: Simulation, state: dict, completed: int) -> None:
+    def _world(simulation: Simulation, state: dict, completed: int, journal: list, planning: list = ()) -> None:
         if 'surveys' in state:
             require(simulation.surveys is not None and simulation.units is not None, 'Неизвестный реестр разведки')
             survey_owners = {**simulation.units.origin,
@@ -230,7 +234,7 @@ class CheckpointReader:
         if simulation.resources is not None:
             simulation.resources.restore(state['resources'])
         if simulation.production.sites:
-            simulation.production.restore(state['production'], simulation.turn)
+            simulation.production.restore(state['production'], simulation.turn, journal, planning)
         if simulation.depot_supply.rules:
             simulation.depot_supply.restore(state['depot_replenishment'], completed)
         if simulation.world is not None:

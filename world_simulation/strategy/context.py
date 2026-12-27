@@ -356,7 +356,7 @@ class ContextBuilder:
 
     @staticmethod
     def _trim_history(body, keep):
-        for section in ('fortifications', 'settlements'):
+        for section in ('fortifications', 'settlements', 'demography'):
             if section not in body:
                 continue
             # Сохраняем узлы у своих отрядов. Полный список доступен в inspect.
@@ -497,6 +497,8 @@ class ContextBuilder:
             body['covert'] = sim.covert.visible(actor)
         if sim.infrastructure is not None:
             body['infrastructure'] = sim.infrastructure.visible(actor)
+        if sim.demography is not None:
+            body['demography'] = sim.demography.visible(actor)
         if sim.obligations is not None:
             body['obligations'] = sim.obligations.summary(actor)
         if sim.occupation_policy is not None:

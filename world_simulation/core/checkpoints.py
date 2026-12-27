@@ -34,6 +34,7 @@ class SimulationCheckpoint:
             **({'covert': sim.covert.snapshot()} if sim.covert is not None else {}),
             **({'infrastructure': sim.infrastructure.snapshot()} if sim.infrastructure is not None else {}),
             **({'climate': sim.climate.snapshot()} if sim.climate is not None else {}),
+            **({'demography': sim.demography.snapshot()} if sim.demography is not None else {}),
             **({'surveys': sim.surveys.snapshot()} if sim.surveys is not None and (sim.surveys.requests or sim.surveys.findings) else {}),
             **({'recon': sim.recon.snapshot()} if sim.recon is not None else {}),
             **({'units': sim.units.snapshot()} if sim.units is not None else {}),

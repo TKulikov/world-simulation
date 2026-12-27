@@ -278,6 +278,7 @@ class SimulationReports:
             **({'reconnaissance': sim.recon.visible(actor)} if sim.recon is not None else {}),
             **({'covert': sim.covert.visible(actor)} if sim.covert is not None else {}),
             **({'infrastructure': sim.infrastructure.visible(actor)} if sim.infrastructure is not None else {}),
+            **({'demography': sim.demography.visible(actor)} if sim.demography is not None else {}),
             **({'local_control': control} if (control := sim.allegiances.feudal.known_nodes(actor)) else {}),
             'transit': sim.council.transit_until(actor, known=True),
             'commitments': self.commitments(actor),

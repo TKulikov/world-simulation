@@ -103,6 +103,8 @@ class Simulation:
             self.climate.advance_turn(self.turn, self.note)
         if self.infrastructure is not None:
             self.infrastructure.advance_turn(self.turn, self.note)
+        if self.demography is not None:
+            self.demography.begin_turn(self.turn, self.note)
         self.production.advance(self.turn)
         self.scales.step(self.turn, self.note)
         if self.effects is not None:
@@ -191,6 +193,8 @@ class Simulation:
                 raise RuntimeError('Нарушен баланс численности или штата формирований')
         self._finish_operations()
         self.settlements.finish()
+        if self.demography is not None:
+            self.demography.end_turn(self.turn, self.note)
         if self.war_goals is not None:
             self.war_goals.advance()
         if self.occupation_policy is not None:

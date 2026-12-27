@@ -1,0 +1,509 @@
+{
+  "version": 2,
+  "start": "0100-01-01",
+  "days_per_turn": 30,
+  "seed": 42,
+  "nodes": [
+    "хутор",
+    "мост",
+    "низ",
+    "пристань"
+  ],
+  "edges": {
+    "переправа_зап": {
+      "nodes": [
+        "хутор",
+        "мост"
+      ],
+      "cost": 1
+    },
+    "долина_путь": {
+      "nodes": [
+        "мост",
+        "низ"
+      ],
+      "cost": 1
+    },
+    "морской_тракт": {
+      "nodes": [
+        "низ",
+        "пристань"
+      ],
+      "cost": 1
+    }
+  },
+  "routes": {
+    "тракт": {
+      "edges": [
+        "переправа_зап",
+        "долина_путь",
+        "морской_тракт"
+      ],
+      "authority": "запад"
+    }
+  },
+  "map": {
+    "scale": "regional",
+    "places": {
+      "хутор": {
+        "label": "хутор",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "запад"
+      },
+      "мост": {
+        "label": "мост",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "запад"
+      },
+      "низ": {
+        "label": "низ",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "запад"
+      },
+      "пристань": {
+        "label": "пристань",
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "owner": "восток"
+      }
+    },
+    "links": {
+      "переправа_зап": {
+        "nodes": [
+          "хутор",
+          "мост"
+        ],
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "edge": "переправа_зап"
+      },
+      "долина_путь": {
+        "nodes": [
+          "мост",
+          "низ"
+        ],
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "edge": "долина_путь"
+      },
+      "морской_тракт": {
+        "nodes": [
+          "низ",
+          "пристань"
+        ],
+        "source": "Учебная карта",
+        "provenance": "hypothesis",
+        "edge": "морской_тракт"
+      }
+    }
+  },
+  "wallets": {
+    "запад": 100,
+    "восток": 100
+  },
+  "stores": {
+    "амбар_хутор": {
+      "owner": "запад",
+      "node": "хутор",
+      "grain": 30,
+      "resource": "провизия"
+    },
+    "амбар_мост": {
+      "owner": "запад",
+      "node": "мост",
+      "grain": 50,
+      "resource": "провизия"
+    },
+    "амбар_низ": {
+      "owner": "запад",
+      "node": "низ",
+      "grain": 180,
+      "resource": "провизия"
+    },
+    "соль_низ": {
+      "owner": "запад",
+      "node": "низ",
+      "grain": 0,
+      "resource": "соль"
+    },
+    "дичь_низ": {
+      "owner": "запад",
+      "node": "низ",
+      "grain": 12,
+      "resource": "дичь"
+    },
+    "амбар_пристань": {
+      "owner": "восток",
+      "node": "пристань",
+      "grain": 250,
+      "resource": "провизия"
+    }
+  },
+  "production_sites": {
+    "амбар_хутор": {
+      "amount": 4,
+      "starts": 1
+    },
+    "амбар_мост": {
+      "amount": 10,
+      "starts": 1
+    },
+    "амбар_низ": {
+      "amount": 12,
+      "starts": 1
+    },
+    "амбар_пристань": {
+      "amount": 10,
+      "starts": 1
+    }
+  },
+  "offers": {
+    "предложение_порт": {
+      "source": "амбар_пристань",
+      "amount": 4,
+      "price": 2
+    },
+    "предложение_низ": {
+      "source": "амбар_низ",
+      "amount": 4,
+      "price": 2
+    }
+  },
+  "caravans": {
+    "обоз_запад": {
+      "owner": "запад",
+      "node": "пристань",
+      "destination": "амбар_мост",
+      "supply_nodes": [],
+      "permits": {},
+      "allowed_routes": [],
+      "reserve": 8,
+      "capacity": 8,
+      "toll_limit": 0
+    }
+  },
+  "depots": {},
+  "actors": {
+    "запад": {
+      "provenance": "example",
+      "resources": {
+        "admin_points": 200,
+        "renown": 50
+      },
+      "goals": [
+        {
+          "id": "g_renown",
+          "resource": "renown",
+          "minimum": 20,
+          "priority": 1,
+          "deadline": 500,
+          "review_every": 5
+        }
+      ],
+      "actions": []
+    },
+    "восток": {
+      "provenance": "example",
+      "resources": {
+        "admin_points": 200,
+        "renown": 50
+      },
+      "goals": [
+        {
+          "id": "g_renown",
+          "resource": "renown",
+          "minimum": 20,
+          "priority": 1,
+          "deadline": 500,
+          "review_every": 5
+        }
+      ],
+      "actions": []
+    }
+  },
+  "troop_types": {
+    "ополченцы": {
+      "branch": "стража",
+      "quality": 100
+    }
+  },
+  "formations": {
+    "гарнизон_0": {
+      "owner": "запад",
+      "node": "хутор",
+      "control": 1,
+      "troops": {
+        "ополченцы": 10
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "гарнизон_1": {
+      "owner": "запад",
+      "node": "мост",
+      "control": 1,
+      "troops": {
+        "ополченцы": 10
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "гарнизон_2": {
+      "owner": "запад",
+      "node": "низ",
+      "control": 1,
+      "troops": {
+        "ополченцы": 10
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    },
+    "гарнизон_3": {
+      "owner": "восток",
+      "node": "пристань",
+      "control": 1,
+      "troops": {
+        "ополченцы": 10
+      },
+      "scale": "ordinary",
+      "provenance": "example"
+    }
+  },
+  "units": {
+    "гарнизон_0": {
+      "role": "стража",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "routes": [
+        "тракт"
+      ]
+    },
+    "гарнизон_1": {
+      "role": "стража",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "routes": [
+        "тракт"
+      ]
+    },
+    "гарнизон_2": {
+      "role": "стража",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "routes": [
+        "тракт"
+      ]
+    },
+    "гарнизон_3": {
+      "role": "стража",
+      "profile": "обычный",
+      "speed": 1,
+      "reserve": 12,
+      "capacity": 12,
+      "routes": [
+        "тракт"
+      ]
+    }
+  },
+  "settlements": {
+    "хутор": {
+      "store": "амбар_хутор",
+      "population": 70,
+      "people_per_unit": 2,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 12,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 20,
+        "garrison_shortage_loss": 15,
+        "recovery": 10
+      }
+    },
+    "мост": {
+      "store": "амбар_мост",
+      "population": 80,
+      "people_per_unit": 2,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 12,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 20,
+        "garrison_shortage_loss": 15,
+        "recovery": 10
+      }
+    },
+    "низ": {
+      "store": "амбар_низ",
+      "population": 200,
+      "people_per_unit": 2,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 12,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 20,
+        "garrison_shortage_loss": 15,
+        "recovery": 10
+      }
+    },
+    "пристань": {
+      "store": "амбар_пристань",
+      "population": 100,
+      "people_per_unit": 2,
+      "morale": {
+        "initial": 100,
+        "crisis_at": 60,
+        "siege_loss": 12,
+        "isolation_loss": 8,
+        "civilian_shortage_loss": 20,
+        "garrison_shortage_loss": 15,
+        "recovery": 10
+      }
+    }
+  },
+  "wounded": {
+    "hospitals": {
+      "низ": 10
+    }
+  },
+  "unit_orders": [],
+  "demography": {
+    "groups": {
+      "дети": 0.25,
+      "трудящие": 0.6,
+      "пожилые": 0.15
+    },
+    "labor_group": "трудящие",
+    "birth_group": "дети",
+    "defaults": {
+      "birth_per_mille": 12,
+      "death_per_mille": 8,
+      "hungry_death_per_mille": 40
+    },
+    "nodes": {
+      "низ": {
+        "capacity": 260
+      }
+    },
+    "transitions": {
+      "дети": {
+        "трудящие": 5
+      },
+      "трудящие": {
+        "пожилые": 3
+      }
+    },
+    "baskets": {
+      "низ": {
+        "items": [
+          {
+            "store": "амбар_низ",
+            "people_per_unit": 2,
+            "weight": 3.0
+          },
+          {
+            "store": "соль_низ",
+            "people_per_unit": 10,
+            "weight": 1.0,
+            "critical": false,
+            "substitutes": [
+              {
+                "store": "дичь_низ",
+                "people_per_unit": 5
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "migration": {
+      "per_turn": 8,
+      "rate": 0.05,
+      "min_pop": 25,
+      "transit_turns": 1,
+      "max_hops": 4,
+      "min_push": 0.15,
+      "food_per_person": 0,
+      "weights": {
+        "unserved": 1.5,
+        "siege": 1.0,
+        "epidemic": 3.0,
+        "morale": 0.2
+      },
+      "allow": {
+        "хутор": [
+          "низ"
+        ]
+      }
+    },
+    "epidemics": {
+      "initial": [
+        "пристань"
+      ],
+      "initial_sick": {
+        "пристань": 25
+      },
+      "infection_per_mille": 40,
+      "recovery_per_mille": 60,
+      "mortality_per_mille": 25,
+      "spread_chance": 0.95,
+      "spread_delay": 2,
+      "quarantine_migration": true,
+      "trade_block": true
+    },
+    "tiers": {
+      "order": [
+        "hamlet",
+        "town",
+        "metropolis"
+      ],
+      "check_every": 1,
+      "levels": {
+        "hamlet": {
+          "min_population": 0,
+          "min_output": 0,
+          "production_mult": 0.5,
+          "store_cap": 35,
+          "admin_cost": {},
+          "goal_minimum": {}
+        },
+        "town": {
+          "min_population": 50,
+          "min_output": 0,
+          "production_mult": 1.0,
+          "store_cap": 400,
+          "admin_cost": {
+            "admin_points": 1
+          },
+          "goal_minimum": {
+            "renown": 25
+          }
+        },
+        "metropolis": {
+          "min_population": 225,
+          "min_output": 40,
+          "production_mult": 1.5,
+          "store_cap": 600,
+          "hospital_add": 6,
+          "admin_cost": {
+            "admin_points": 3
+          },
+          "goal_minimum": {
+            "renown": 80
+          }
+        }
+      }
+    }
+  }
+}

@@ -90,6 +90,9 @@ class Mobilization:
         bounds = []
         if rule['settlement'] is not None and self.sim.settlements is not None:
             bounds.append(('population', self.sim.settlements.population(rule['settlement'])))
+            dem = getattr(self.sim, 'demography', None)
+            if dem is not None:
+                bounds.append(('labor', dem.working_people(rule['settlement'])))
         if rule['money_per_person']:
             bounds.append(('money', max(0, self.sim.wallets.get(owner, 0) // rule['money_per_person'])))
         limit, reason = people, None
@@ -304,6 +307,9 @@ class Mobilization:
                    'money_per_person': rule['money_per_person']}
             if rule['settlement'] is not None and self.sim.settlements is not None:
                 row['population'] = self.sim.settlements.population(rule['settlement'])
+                dem = getattr(self.sim, 'demography', None)
+                if dem is not None:
+                    row['labor'] = dem.working_people(rule['settlement'])
             if actor is None or rule['actor'] == actor:
                 row['resource'] = rule['resource']
             rows.append(row)

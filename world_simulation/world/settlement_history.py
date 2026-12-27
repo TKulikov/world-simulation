@@ -9,6 +9,11 @@ from world_simulation.core.model import integer, require
 AFTERMATH_FIELDS = ('wounded', 'away', 'sheltered', 'ruins')
 
 
+def pre_check_feed(turn_pre, key, event):
+    upt, short = turn_pre[key]
+    return event.get('pre_upt') == upt and event.get('pre_short') == short
+
+
 def check_snapshot(states, sites, snapshot):
     saved = snapshot.get('settlements')
     require(isinstance(saved, dict) and saved.keys() == states.keys(), 'Изменился список поселений')
@@ -106,8 +111,9 @@ def healed_event(state, site, event):
         del state.wounded[owner]
 
 
-def restore_settlements(settlements, saved, journal, planning):
+def restore_settlements(settlements, saved, journal, planning, dem_series=None):
     sim, sites = settlements.sim, settlements.sites
+    base_sites = settlements.sites
     states = {node: replace(state, wounded={o: dict(p) for o, p in state.wounded.items()},
                             away=dict(state.away))
               for node, state in settlements.states.items()}
@@ -116,11 +122,15 @@ def restore_settlements(settlements, saved, journal, planning):
     for turn, row in enumerate(journal, 1):
         fed, counted, changed, returns = set(), set(), set(), {}
         fled_today = Counter()
+        turn_issued = {}
+        if dem_series is not None:
+            base_map = dem_series.get(turn, dem_series['final'])
+            sites = {n: (replace(s, population=base_map[n]) if n in base_map else s)
+                     for n, s in base_sites.items()}
         turn_demands = {node: site.demand_for(states[node].population(site)) for node, site in sites.items()}
+        turn_pre = {node: (st.unserved_person_turns, st.shortage_turns) for node, st in states.items()}
         for node, site in sites.items():
             demanded[site.store] += turn_demands[node]
-            if not turn_demands[node]:
-                states[node].feed(site, 0)
         for event in row['entries']:
             kind, key = event['kind'], event['subject']
             if kind == 'issue' and key in settlements.by_store:
@@ -135,10 +145,27 @@ def restore_settlements(settlements, saved, journal, planning):
                         unserved=state.unserved, shortage_turns=state.shortage_turns),
                         'Выдача жителям расходится с журналом')
                 issued[key] += amount
+                turn_issued[key] = amount
                 fed.add(node)
+            elif kind == 'demography_basket':
+                require(dem_series is not None and key in sites, 'Корзина без блока демографии')
+                from world_simulation.world.demography import calc_basket_unserved
+                st = states[key]
+                items = sim.demography.baskets[key]
+                expected_b = calc_basket_unserved(event['pop'], items, event['draws'])
+                require(event['pop'] == st.population(sites[key]) and expected_b == event['basket_unserved']
+                        and pre_check_feed(turn_pre, key, event)
+                        and event['after_upt'] == event['pre_upt'] + expected_b
+                        and event['after_short'] == event['pre_short'] + (1 if expected_b else 0),
+                        'Некорректный расчёт потребительской корзины')
+                st.unserved = expected_b
+                st.unserved_person_turns = event['after_upt']
+                st.shortage_turns = event['after_short']
             elif kind == 'garrison_morale':
                 require(key in sites and (key in fed or not turn_demands[key]) and key not in counted,
                         'Нарушен порядок расчёта морали гарнизона')
+                if not turn_demands[key]:
+                    states[key].feed(sites[key], 0)
                 morale(states[key], sites[key], event)
                 counted.add(key)
             elif kind == 'settlement_control':
@@ -170,6 +197,8 @@ def restore_settlements(settlements, saved, journal, planning):
                     and forces['units'][key]['target'] is None}
         for node, site in sites.items():
             paused = snapshot.get('scales', {}).get(node) in sim.scales.tactical
+            if not turn_demands[node] and node not in counted:
+                states[node].feed(site, 0)
             require((node in fed) == (turn_demands[node] > 0) and (node in counted) == (not paused),
                     'Неполный журнал поселения')
             returned = states[node].finish(site, besieged=node in besieged, paused=paused,
@@ -179,6 +208,12 @@ def restore_settlements(settlements, saved, journal, planning):
                 states[node].displaced = max(0, states[node].displaced - fled_today[node])
         check_snapshot(states, sites, snapshot)
 
+    if dem_series is not None:
+        final_map = dem_series['final']
+        sites = {n: (replace(s, population=final_map[n]) if n in final_map else s)
+                 for n, s in base_sites.items()}
+        for node, base in final_map.items():
+            settlements.sites[node] = sites[node]
     for event in planning:
         if event['kind'] == 'settlement_control':
             node = event['subject']

@@ -26,7 +26,11 @@ class Settlements:
             return {}
         site, state = self.sites[node], self.states[node]
         was_short = bool(state.unserved)
+        pre_upt, pre_short = state.unserved_person_turns, state.shortage_turns
         state.feed(site, issued)
+        dem = getattr(self.sim, 'demography', None)
+        if dem is not None:
+            dem.pre_issue(node, pre_upt, pre_short, issued)
         if was_short != bool(state.unserved):
             for actor in {state.holder, self.sim.stores[key].owner}:
                 self.supply_changes[actor][node] = state.unserved
@@ -70,6 +74,9 @@ class Settlements:
 
     def advance(self):
         """После снабжения обеих групп, до расчёта боя за узел."""
+        dem = getattr(self.sim, 'demography', None)
+        if dem is not None:
+            dem.apply_baskets()
         totals, shortages = self.garrisons()
         for node, site in sorted(self.sites.items()):
             state = self.states[node]
@@ -302,8 +309,8 @@ class Settlements:
     def snapshot(self):
         return {node: self.record(node) for node in self.states}
 
-    def restore(self, state, journal, planning):
-        self.states = restore_settlements(self, state, journal, planning)
+    def restore(self, state, journal, planning, dem_series=None):
+        self.states = restore_settlements(self, state, journal, planning, dem_series=dem_series)
 
     def summary(self, actor=None):
         result = {}

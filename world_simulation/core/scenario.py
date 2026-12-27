@@ -53,6 +53,7 @@ from world_simulation.world.crises import World
 from world_simulation.world.covert import Covert
 from world_simulation.world.effects import Effects
 from world_simulation.world.climate import Climate
+from world_simulation.world.demography import Demography
 from world_simulation.world.infrastructure import Infrastructure
 from world_simulation.world.spaces import SpaceHierarchy, parse_space_layers
 from world_simulation.world.geography import Scales, regional_map
@@ -103,7 +104,8 @@ class ScenarioLoader:
                     'seasons', 'naval', 'irregular', 'morale', 'disease', 'service', 'war_support',
                     'tactical_profile', 'allowed_scales', 'resource_sources', 'extractable_resources',
                     'losable_resources', 'movement_domains', 'effects', 'effect_events', 'allegiance_contracts',
-                    'command', 'group_order_templates', 'covert', 'space_layers', 'climate', 'infrastructure'}
+                    'command', 'group_order_templates', 'covert', 'space_layers', 'climate', 'infrastructure',
+                    'demography'}
         require(isinstance(scenario, dict), 'Сценарий должен быть объектом JSON')
         require(required <= scenario.keys(), f'В сценарии отсутствуют поля: {sorted(required - scenario.keys())}')
         require(scenario.keys() <= required | optional,
@@ -326,6 +328,8 @@ class ScenarioLoader:
         sim.climate = Climate(sim, scenario['climate']) if 'climate' in scenario else None
         if sim.climate is not None:
             sim.harvests.factor_fn = sim.climate.harvest_factor
+        sim.demography = (Demography(sim, scenario['demography'])
+                          if 'demography' in scenario else None)
         sim.infrastructure = (Infrastructure(sim, scenario['infrastructure'])
                               if 'infrastructure' in scenario else None)
         if sim.infrastructure is not None and sim.council is not None:

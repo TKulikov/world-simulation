@@ -45,6 +45,10 @@ class Trade:
         return sim.credit_limits.get(owner, 0) - outstanding - committed
 
     def can_buy(self, owner: str, offer: Offer, *, toll: int = 0, except_key: str | None = None) -> bool:
+        sim = self.sim
+        dem = getattr(sim, 'demography', None)
+        if dem is not None and dem.trade_blocked(offer.source):
+            return False
         cash = self.available_funds(owner, except_key)
         if offer.payment_delay:
             return cash >= toll and self.available_credit(owner, except_key) >= offer.price
